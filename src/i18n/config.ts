@@ -150,12 +150,10 @@ const resources = {
       storePopup: {
         badge: "Boutique & Delivery Notice",
         title: "Exclusive Store Locations",
-        message: "Our stores are available in Dubai, Lebanon, and Miami, Istanbul with same-day delivery and cash on delivery options!",
+        message: "Our stores are available in Dubai and Istanbul with same-day delivery and cash on delivery options!",
         cities: {
           dubai: "Dubai",
-          istanbul: "Istanbul",
-          lebanon: "Lebanon",
-          miami: "Miami"
+          istanbul: "Istanbul"
         },
         sameDayDelivery: "Same-Day Delivery",
         cashOnDelivery: "Cash on Delivery",
@@ -387,12 +385,10 @@ const resources = {
       storePopup: {
         badge: "Mağaza & Teslimat Bilgisi",
         title: "Seçkin Mağazalarımız",
-        message: "Dubai, Lübnan, Miami ve İstanbul'da aynı gün teslimat ve kapıda ödeme imkanıyla, mağazamız mevcuttur!",
+        message: "Dubai ve İstanbul'da aynı gün teslimat ve kapıda ödeme imkanıyla mağazamız mevcuttur!",
         cities: {
           dubai: "Dubai",
-          istanbul: "İstanbul",
-          lebanon: "Lübnan",
-          miami: "Miami"
+          istanbul: "İstanbul"
         },
         sameDayDelivery: "Aynı Gün Teslimat",
         cashOnDelivery: "Kapıda Ödeme İmkânı",
@@ -624,12 +620,10 @@ const resources = {
       storePopup: {
         badge: "المتاجر والتوصيل",
         title: "متاجرنا الحصرية",
-        message: "تتوفر متاجرنا في دبي ولبنان وميامي وإسطنبول مع خدمة التوصيل في نفس اليوم والدفع عند الاستلام!",
+        message: "تتوفر متاجرنا في دبي وإسطنبول مع خدمة التوصيل في نفس اليوم والدفع عند الاستلام!",
         cities: {
           dubai: "دبي",
-          istanbul: "إسطنبول",
-          lebanon: "لبنان",
-          miami: "ميامي"
+          istanbul: "إسطنبول"
         },
         sameDayDelivery: "توصيل في نفس اليوم",
         cashOnDelivery: "الدفع عند الاستلام متاح",
