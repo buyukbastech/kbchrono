@@ -351,7 +351,7 @@ function LuxuryDivCard({
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-xl sm:rounded-2xl"
+      className="group relative flex flex-col justify-between overflow-hidden rounded-lg sm:rounded-xl md:rounded-2xl"
       style={{
         background:
           "linear-gradient(165deg, #111116 0%, #0A0A0E 48%, #060609 100%)",
@@ -402,7 +402,7 @@ function LuxuryDivCard({
       />
 
       {/* Transparent PNG Front Showcase Stage with Breathing Studio Halo */}
-      <div className="relative w-full aspect-square flex items-center justify-center p-2.5 sm:p-4 md:p-7 bg-transparent overflow-hidden z-10">
+      <div className="relative w-full aspect-square flex items-center justify-center p-1.5 sm:p-4 md:p-7 bg-transparent overflow-hidden z-10">
         {/* Soft Studio Halo Behind Watch */}
         <div
           aria-hidden="true"
@@ -468,7 +468,7 @@ function LuxuryDivCard({
       {/* Editorial Haute Horlogerie Footer Plaque */}
       <Link
         to={`/watch/${watch.id}`}
-        className="relative z-10 px-2 pb-2.5 pt-2 sm:px-3.5 sm:pb-3.5 sm:pt-3 md:px-5 md:pb-5 md:pt-4 block transition-colors duration-500"
+        className="relative z-10 px-1.5 pb-2 pt-1.5 sm:px-3.5 sm:pb-3.5 sm:pt-3 md:px-5 md:pb-5 md:pt-4 block transition-colors duration-500"
         style={{
           textDecoration: "none",
           background:
@@ -477,16 +477,16 @@ function LuxuryDivCard({
         }}
       >
         {/* Top Row: Cinzel Maison Name + Glass Reference Pill */}
-        <div className="flex items-center justify-between gap-1 md:gap-2 mb-1 md:mb-2">
+        <div className="flex items-center justify-between gap-1 md:gap-2 mb-0.5 sm:mb-1 md:mb-2">
           <div className="flex items-center gap-1 md:gap-1.5 min-w-0">
             <span
               aria-hidden="true"
-              className="text-[5px] md:text-[7px] text-[#D4AF37] opacity-80 group-hover:rotate-45 transition-transform duration-500"
+              className="hidden sm:inline text-[5px] md:text-[7px] text-[#D4AF37] opacity-80 group-hover:rotate-45 transition-transform duration-500"
             >
               ◆
             </span>
             <p
-              className="text-[7.5px] sm:text-[9px] md:text-[10px] tracking-[0.1em] md:tracking-[0.26em] uppercase font-semibold truncate"
+              className="text-[6.5px] sm:text-[9px] md:text-[10px] tracking-[0.06em] sm:tracking-[0.12em] md:tracking-[0.26em] uppercase font-semibold truncate"
               style={{
                 fontFamily: "'Cinzel', 'Playfair Display', serif",
                 background:
@@ -515,7 +515,7 @@ function LuxuryDivCard({
 
         {/* Timepiece Title */}
         <h3
-          className="text-[10.5px] sm:text-[13px] md:text-[15.5px] leading-tight md:leading-normal font-medium text-[#F8F8FA] group-hover:text-[#F3E5AB] transition-colors duration-300 line-clamp-2 min-h-[26px] sm:min-h-[32px] md:min-h-0 md:line-clamp-none md:truncate mb-1.5"
+          className="text-[9px] sm:text-[12.5px] md:text-[15.5px] leading-[1.2] md:leading-normal font-medium text-[#F8F8FA] group-hover:text-[#F3E5AB] transition-colors duration-300 line-clamp-2 min-h-[22px] sm:min-h-[30px] md:min-h-0 md:line-clamp-none md:truncate mb-1 md:mb-1.5"
           style={{
             fontFamily: "'Plus Jakarta Sans', sans-serif",
             letterSpacing: "0.015em",
@@ -540,7 +540,7 @@ function LuxuryDivCard({
 
         {/* Collector Value & Interactive Dossier Capsule */}
         <div
-          className="flex items-center justify-between gap-1 pt-1.5 md:pt-3"
+          className="flex items-center justify-between gap-1 pt-1 sm:pt-1.5 md:pt-3"
           style={{
             borderTop: "1px solid rgba(255, 255, 255, 0.06)",
           }}
@@ -553,7 +553,7 @@ function LuxuryDivCard({
               {isTr ? "KOLEKSİYON DEĞERİ" : isAr ? "القيمة" : "COLLECTOR PRICE"}
             </span>
             <span
-              className="text-[10.5px] sm:text-[13px] md:text-[15px] font-semibold text-white tracking-[0.02em] md:tracking-[0.06em] tabular-nums truncate"
+              className="text-[9.5px] sm:text-[13px] md:text-[15px] font-semibold text-white tracking-tight sm:tracking-[0.02em] md:tracking-[0.06em] tabular-nums truncate"
               style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
             >
               {watch.price || "Price on Request"}
@@ -562,7 +562,7 @@ function LuxuryDivCard({
 
           <span
             aria-hidden="true"
-            className="md:hidden text-[#D4AF37] text-[10px] sm:text-xs flex-shrink-0"
+            className="hidden sm:inline md:hidden text-[#D4AF37] text-xs flex-shrink-0"
           >
             →
           </span>
@@ -938,7 +938,7 @@ export default function CollectionGrid({
           maxWidth: 1600,
           margin: "0 auto",
         }}
-        className="px-2.5 pt-10 pb-20 sm:px-8 lg:px-16"
+        className="px-1.5 pt-10 pb-20 sm:px-8 lg:px-16"
       >
         {/* Centered Gold Title (same style as JEWELLERY COLLECTION) */}
         {!fixedCollection && (
@@ -1236,7 +1236,7 @@ export default function CollectionGrid({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-5 lg:gap-6">
+          <div className="grid grid-cols-4 gap-1.5 sm:gap-4 lg:gap-6">
             {filtered.map((w: any) => (
               <LuxuryDivCard
                 key={w.id}
