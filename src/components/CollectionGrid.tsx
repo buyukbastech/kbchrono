@@ -6,7 +6,9 @@ import { supabase } from "@/lib/supabase";
 import { useReveal } from "@/hooks/useReveal";
 import { useAutoTranslate } from "@/hooks/useAutoTranslate";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, Eye, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Eye, X } from "lucide-react";
+
+const ITEMS_PER_PAGE = 12;
 
 type FilterKey =
   | "collection"
@@ -602,17 +604,24 @@ export default function CollectionGrid({
   });
   const [openKey, setOpenKey] = useState<FilterKey | null>(null);
   const [quickViewWatch, setQuickViewWatch] = useState<any>(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const barRef = useRef<HTMLDivElement>(null);
   const { t, i18n } = useTranslation();
 
-  // Reset sub-filters when switching menu route
+  // Reset sub-filters & page when switching menu route
   useEffect(() => {
     setFilters({
       ...FILTER_DEFAULTS,
       collection: fixedCollection || "All",
     });
+    setCurrentPage(1);
   }, [fixedCollection]);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters]);
 
   const getFilterLabel = useCallback(
     (key: FilterKey) => {
@@ -884,7 +893,41 @@ export default function CollectionGrid({
     return opts;
   }, [baseProducts]);
 
-  const ref = useReveal([filtered]);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const paginated = useMemo(() => {
+    const start = (safePage - 1) * ITEMS_PER_PAGE;
+    return filtered.slice(start, start + ITEMS_PER_PAGE);
+  }, [filtered, safePage]);
+
+  const pageNumbers = useMemo(() => {
+    if (totalPages <= 5) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const pages: (number | "...")[] = [1];
+    if (safePage > 3) pages.push("...");
+    const start = Math.max(2, safePage - 1);
+    const end = Math.min(totalPages - 1, safePage + 1);
+    for (let i = start; i <= end; i++) {
+      pages.push(i);
+    }
+    if (safePage < totalPages - 2) pages.push("...");
+    pages.push(totalPages);
+    return pages;
+  }, [totalPages, safePage]);
+
+  const handlePageChange = useCallback(
+    (page: number) => {
+      const next = Math.max(1, Math.min(totalPages, page));
+      if (next === safePage) return;
+      setCurrentPage(next);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [totalPages, safePage]
+  );
+
+  const ref = useReveal([paginated]);
   const isTr = i18n.language === "tr";
   const isAr = i18n.language === "ar";
 
@@ -1236,15 +1279,81 @@ export default function CollectionGrid({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-4 gap-1.5 sm:gap-4 lg:gap-6">
-            {filtered.map((w: any) => (
-              <LuxuryDivCard
-                key={w.id}
-                watch={w}
-                onQuickView={setQuickViewWatch}
-              />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-4 gap-1.5 sm:gap-4 lg:gap-6">
+              {paginated.map((w: any) => (
+                <LuxuryDivCard
+                  key={w.id}
+                  watch={w}
+                  onQuickView={setQuickViewWatch}
+                />
+              ))}
+            </div>
+
+            {totalPages > 1 && (
+              <nav
+                aria-label="Pagination"
+                className="mt-12 sm:mt-16 flex flex-col items-center gap-4"
+              >
+                <div className="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => handlePageChange(safePage - 1)}
+                    disabled={safePage <= 1}
+                    aria-label={isTr ? "Önceki sayfa" : isAr ? "الصفحة السابقة" : "Previous page"}
+                    className="h-9 w-9 sm:h-10 sm:w-10 rounded-full flex items-center justify-center border border-[#D4AF37]/30 bg-[#0A0A0E] text-white/80 hover:border-[#D4AF37] hover:text-[#D4AF37] disabled:opacity-30 disabled:pointer-events-none transition-all duration-300 cursor-pointer"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+
+                  {pageNumbers.map((item, idx) =>
+                    item === "..." ? (
+                      <span
+                        key={`ellipsis-${idx}`}
+                        className="px-1.5 sm:px-2 text-xs text-white/40 select-none"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => handlePageChange(item)}
+                        aria-current={item === safePage ? "page" : undefined}
+                        className={`h-9 min-w-[36px] px-2.5 sm:h-10 sm:min-w-[40px] sm:px-3 rounded-full text-xs tracking-[0.12em] font-medium tabular-nums transition-all duration-300 cursor-pointer ${
+                          item === safePage
+                            ? "bg-gradient-gold text-black font-semibold shadow-[0_0_20px_rgba(212,175,55,0.45)] border border-[#D4AF37]"
+                            : "bg-[#0A0A0E] border border-[#D4AF37]/25 text-white/75 hover:border-[#D4AF37] hover:text-[#D4AF37]"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    )
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => handlePageChange(safePage + 1)}
+                    disabled={safePage >= totalPages}
+                    aria-label={isTr ? "Sonraki sayfa" : isAr ? "الصفحة التالية" : "Next page"}
+                    className="h-9 w-9 sm:h-10 sm:w-10 rounded-full flex items-center justify-center border border-[#D4AF37]/30 bg-[#0A0A0E] text-white/80 hover:border-[#D4AF37] hover:text-[#D4AF37] disabled:opacity-30 disabled:pointer-events-none transition-all duration-300 cursor-pointer"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+
+                <p className="text-[10px] tracking-[0.28em] uppercase text-white/40 tabular-nums">
+                  {(() => {
+                    const start = (safePage - 1) * ITEMS_PER_PAGE + 1;
+                    const end = Math.min(safePage * ITEMS_PER_PAGE, filtered.length);
+                    if (isTr) return `${filtered.length} ÜRÜNDEN ${start}–${end} ARASI • SAYFA ${safePage} / ${totalPages}`;
+                    if (isAr) return `عرض ${start}–${end} من ${filtered.length} • صفحة ${safePage} / ${totalPages}`;
+                    return `SHOWING ${start}–${end} OF ${filtered.length} • PAGE ${safePage} / ${totalPages}`;
+                  })()}
+                </p>
+              </nav>
+            )}
+          </>
         )}
       </div>
 
