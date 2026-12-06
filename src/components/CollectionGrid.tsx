@@ -88,7 +88,7 @@ function TransparentImage({
         const natH = img.naturalHeight || img.height;
         if (!natW || !natH) return;
 
-        // 1. Ultra-fast 48x48 probe (0.05ms) to check if the image is ALREADY transparent
+        // 1. Ultra-fast 48x48 probe to check if image is ALREADY transparent or has a solid white background
         const probeSize = 48;
         const probeCanvas = document.createElement("canvas");
         probeCanvas.width = probeSize;
@@ -99,64 +99,53 @@ function TransparentImage({
         pCtx.drawImage(img, 0, 0, probeSize, probeSize);
         const pData = pCtx.getImageData(0, 0, probeSize, probeSize).data;
 
-        let pMinX = probeSize,
-          pMinY = probeSize,
-          pMaxX = 0,
-          pMaxY = 0;
-        for (let y = 0; y < probeSize; y++) {
-          for (let x = 0; x < probeSize; x++) {
-            if (pData[(y * probeSize + x) * 4 + 3] > 25) {
-              if (x < pMinX) pMinX = x;
-              if (x > pMaxX) pMaxX = x;
-              if (y < pMinY) pMinY = y;
-              if (y > pMaxY) pMaxY = y;
-            }
-          }
-        }
-
-        if (pMinX >= pMaxX || pMinY >= pMaxY) {
-          processedImageCache.set(src, src);
-          return;
-        }
-
-        const pInsetX = Math.min(2, Math.floor((pMaxX - pMinX) * 0.05));
-        const pInsetY = Math.min(2, Math.floor((pMaxY - pMinY) * 0.05));
-        const pMidX = Math.floor((pMinX + pMaxX) / 2);
-        const pMidY = Math.floor((pMinY + pMaxY) / 2);
-
-        const probeSamples = [
-          [pMinX + pInsetX, pMinY + pInsetY],
-          [pMaxX - pInsetX, pMinY + pInsetY],
-          [pMinX + pInsetX, pMaxY - pInsetY],
-          [pMaxX - pInsetX, pMaxY - pInsetY],
-          [pMinX + pInsetX, pMidY],
-          [pMaxX - pInsetX, pMidY],
-          [pMidX, pMinY + pInsetY],
-          [pMidX, pMaxY - pInsetY],
+        const cornerCoords = [
+          [1, 1],
+          [probeSize - 2, 1],
+          [1, probeSize - 2],
+          [probeSize - 2, probeSize - 2],
         ];
 
-        let whiteBoxCorners = 0;
-        for (const [sx, sy] of probeSamples) {
-          const idx = (sy * probeSize + sx) * 4;
+        let transparentCorners = 0;
+        let whiteCorners = 0;
+        let bgRSum = 0;
+        let bgGSum = 0;
+        let bgBSum = 0;
+
+        for (const [cx, cy] of cornerCoords) {
+          const idx = (cy * probeSize + cx) * 4;
           const r = pData[idx];
           const g = pData[idx + 1];
           const b = pData[idx + 2];
           const a = pData[idx + 3];
-          const maxC = Math.max(r, g, b);
-          const minC = Math.min(r, g, b);
-          if (a > 150 && r > 205 && g > 205 && b > 205 && maxC - minC < 30) {
-            whiteBoxCorners++;
+          if (a < 25) {
+            transparentCorners++;
+          } else if (
+            a > 240 &&
+            r > 235 &&
+            g > 235 &&
+            b > 235 &&
+            Math.max(r, g, b) - Math.min(r, g, b) < 18
+          ) {
+            whiteCorners++;
+            bgRSum += r;
+            bgGSum += g;
+            bgBSum += b;
           }
         }
 
-        // FAST PATH (98% of images): Already transparent! Keep original src with 0ms overhead!
-        if (whiteBoxCorners < 2) {
+        // FAST PATH: Already a transparent cutout OR not a solid white-box background -> keep pristine original!
+        if (transparentCorners >= 2 || whiteCorners < 3) {
           processedImageCache.set(src, src);
           return;
         }
 
-        // 2. ONLY for images that actually have a white background: strip background on a fast 520px canvas
-        const maxDim = 520;
+        const bgR = Math.round(bgRSum / whiteCorners);
+        const bgG = Math.round(bgGSum / whiteCorners);
+        const bgB = Math.round(bgBSum / whiteCorners);
+
+        // 2. ONLY for opaque white-background images: safe contiguous border flood-fill (never eats interior highlights)
+        const maxDim = 640;
         const scale = Math.min(1, maxDim / Math.max(natW, natH));
         const w = Math.max(1, Math.round(natW * scale));
         const h = Math.max(1, Math.round(natH * scale));
@@ -170,21 +159,6 @@ function TransparentImage({
         ctx.drawImage(img, 0, 0, w, h);
         const imageData = ctx.getImageData(0, 0, w, h);
         const data = imageData.data;
-
-        let initMinX = w,
-          initMinY = h,
-          initMaxX = 0,
-          initMaxY = 0;
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            if (data[(y * w + x) * 4 + 3] > 25) {
-              if (x < initMinX) initMinX = x;
-              if (x > initMaxX) initMaxX = x;
-              if (y < initMinY) initMinY = y;
-              if (y > initMaxY) initMaxY = y;
-            }
-          }
-        }
 
         const totalPixels = w * h;
         const visited = new Uint8Array(totalPixels);
@@ -201,7 +175,15 @@ function TransparentImage({
           const b = data[i + 2];
           const maxC = Math.max(r, g, b);
           const minC = Math.min(r, g, b);
-          return r > 212 && g > 212 && b > 212 && maxC - minC < 28;
+          return (
+            r > 236 &&
+            g > 236 &&
+            b > 236 &&
+            maxC - minC < 16 &&
+            Math.abs(r - bgR) < 22 &&
+            Math.abs(g - bgG) < 22 &&
+            Math.abs(b - bgB) < 22
+          );
         };
 
         const enqueue = (pIdx: number) => {
@@ -211,6 +193,7 @@ function TransparentImage({
           }
         };
 
+        // Seed ONLY from the outer image perimeter
         for (let x = 0; x < w; x++) {
           enqueue(x);
           enqueue((h - 1) * w + x);
@@ -218,16 +201,6 @@ function TransparentImage({
         for (let y = 1; y < h - 1; y++) {
           enqueue(y * w);
           enqueue(y * w + (w - 1));
-        }
-        if (initMinX < initMaxX && initMinY < initMaxY) {
-          for (let x = initMinX; x <= initMaxX; x++) {
-            enqueue(initMinY * w + x);
-            enqueue(initMaxY * w + x);
-          }
-          for (let y = initMinY; y <= initMaxY; y++) {
-            enqueue(y * w + initMinX);
-            enqueue(y * w + initMaxX);
-          }
         }
 
         while (head < tail) {
@@ -241,17 +214,29 @@ function TransparentImage({
           if (cy < h - 1) enqueue(curr + w);
         }
 
-        for (let i = 0; i < data.length; i += 4) {
-          const r = data[i];
-          const g = data[i + 1];
-          const b = data[i + 2];
-          if (
-            r > 236 &&
-            g > 236 &&
-            b > 236 &&
-            Math.max(r, g, b) - Math.min(r, g, b) < 20
-          ) {
-            data[i + 3] = 0;
+        // Gentle 1px outer-fringe softening ONLY on pixels directly adjacent to removed background
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const pIdx = y * w + x;
+            if (visited[pIdx] === 1) continue;
+            if (
+              visited[pIdx - 1] === 1 ||
+              visited[pIdx + 1] === 1 ||
+              visited[pIdx - w] === 1 ||
+              visited[pIdx + w] === 1
+            ) {
+              const i = pIdx * 4;
+              const r = data[i];
+              const g = data[i + 1];
+              const b = data[i + 2];
+              const maxC = Math.max(r, g, b);
+              const minC = Math.min(r, g, b);
+              if (r > 225 && g > 225 && b > 225 && maxC - minC < 16) {
+                const avg = (r + g + b) / 3;
+                const keepRatio = Math.max(0, Math.min(1, (252 - avg) / 28));
+                data[i + 3] = Math.round(data[i + 3] * keepRatio);
+              }
+            }
           }
         }
 
