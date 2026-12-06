@@ -1,10 +1,10 @@
 import { useParams, Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { watches } from "@/data/watches";
 import { supabase } from "@/lib/supabase";
 import LuxuryNav from "@/components/LuxuryNav";
 import LuxuryFooter from "@/components/LuxuryFooter";
-import WatchQuickView from "@/components/WatchQuickView";
+import WatchQuickView, { getProductDetailImages } from "@/components/WatchQuickView";
 import { useReveal } from "@/hooks/useReveal";
 import { useAutoTranslate } from "@/hooks/useAutoTranslate";
 import { ArrowLeft, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
@@ -17,23 +17,36 @@ const WatchDetail = () => {
   const [watch, setWatch] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [showQuickView, setShowQuickView] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { loop: true },
-    [Autoplay({ delay: 4000, stopOnInteraction: false })]
+    [Autoplay({ delay: 4000, stopOnInteraction: true })]
   );
-  const ref = useReveal();
+  const ref = useReveal([watch]);
   const { t, i18n } = useTranslation();
 
   // ── Load product from Supabase (or local fallback) ────────────────────────
   useEffect(() => {
+    window.scrollTo(0, 0);
+    setActiveIndex(0);
+
     async function getWatch() {
       setLoading(true);
       try {
-        const { data } = await supabase
+        let { data } = await supabase
           .from("products")
           .select("*")
           .eq("slug", id)
-          .single();
+          .maybeSingle();
+
+        if (!data && id) {
+          const fallbackRes = await supabase
+            .from("products")
+            .select("*")
+            .eq("id", id)
+            .maybeSingle();
+          data = fallbackRes.data;
+        }
 
         if (data) {
           setWatch({
@@ -103,6 +116,35 @@ const WatchDetail = () => {
       (window as any).dataLayer = dataLayer;
     }
   }, [watch, id]);
+
+  const galleryImages = useMemo(() => getProductDetailImages(watch), [watch]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    emblaApi.reInit();
+    emblaApi.scrollTo(0, true);
+    setActiveIndex(0);
+
+    const onSelect = () => {
+      setActiveIndex(emblaApi.selectedScrollSnap());
+    };
+    emblaApi.on("select", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect);
+    };
+  }, [emblaApi, galleryImages]);
+
+  const handleSelectImage = useCallback(
+    (idx: number) => {
+      setActiveIndex(idx);
+      if (emblaApi) {
+        const autoplay = (emblaApi.plugins() as any)?.autoplay;
+        autoplay?.stop?.();
+        emblaApi.scrollTo(idx);
+      }
+    },
+    [emblaApi]
+  );
 
   // ── Auto-translate all text content ──────────────────────────────────────
   // Build translatable content object from watch data (always from Turkish source)
@@ -186,70 +228,121 @@ const WatchDetail = () => {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 overflow-hidden">
-          {/* Image / Carousel */}
-          <div 
-            className="relative overflow-hidden bg-black aspect-[3/4] lg:h-[75vh] w-full max-w-[56.25vh] mx-auto rounded-lg border border-border/30 shadow-2xl lg:sticky lg:top-24 relative z-10 group cursor-pointer"
-            onClick={() => setShowQuickView(true)}
-          >
-            {watch.images && watch.images.length > 0 ? (
-              <div className="embla h-full w-full" ref={emblaRef} dir="ltr">
-                <div
-                  className="embla__container h-full w-full flex"
-                  style={{ direction: "ltr" }}
-                >
-                  {(watch.images.length > 1 ? watch.images.slice(1) : watch.images).map((img: string, idx: number) => (
-                    <div
-                      className="embla__slide flex-[0_0_100%] h-full min-w-0"
-                      key={idx}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+          {/* Image Showcase + Ordered Uploaded Gallery */}
+          <div className="w-full max-w-[560px] mx-auto lg:sticky lg:top-24 z-10 flex flex-col gap-3.5">
+            <div
+              className="relative overflow-hidden bg-black aspect-[4/5] w-full rounded-xl border border-primary/20 shadow-2xl group cursor-pointer"
+              onClick={() => setShowQuickView(true)}
+            >
+              {galleryImages.length > 0 ? (
+                <div className="embla h-full w-full" ref={emblaRef} dir="ltr">
+                  <div
+                    className="embla__container h-full w-full flex"
+                    style={{ direction: "ltr" }}
+                  >
+                    {galleryImages.map((img: string, idx: number) => (
+                      <div
+                        className="embla__slide flex-[0_0_100%] h-full min-w-0"
+                        key={`${img}-${idx}`}
+                      >
+                        <img
+                          src={img}
+                          alt={`${watch.name} - ${idx + 1}`}
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {galleryImages.length > 1 && (
+                    <>
+                      <div className="absolute top-4 right-4 z-10 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-[11px] tracking-[0.2em] text-white/90 tabular-nums pointer-events-none">
+                        {activeIndex + 1} / {galleryImages.length}
+                      </div>
+
+                      <div
+                        className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-3 z-10 pointer-events-auto"
+                        dir="ltr"
+                      >
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            (emblaApi?.plugins() as any)?.autoplay?.stop?.();
+                            emblaApi?.scrollPrev();
+                          }}
+                          className="h-10 w-10 flex items-center justify-center rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-white hover:bg-primary hover:text-black hover:border-primary transition-colors"
+                          aria-label="Previous image"
+                        >
+                          <ChevronLeft size={20} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            (emblaApi?.plugins() as any)?.autoplay?.stop?.();
+                            emblaApi?.scrollNext();
+                          }}
+                          className="h-10 w-10 flex items-center justify-center rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-white hover:bg-primary hover:text-black hover:border-primary transition-colors"
+                          aria-label="Next image"
+                        >
+                          <ChevronRight size={20} />
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <img
+                  src={watch.image}
+                  alt={watch.name}
+                  width={800}
+                  height={1000}
+                  className="w-full h-full object-cover animate-fade-in transition-transform duration-700 group-hover:scale-105"
+                />
+              )}
+
+              {/* Center Hint */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
+                <span className="text-white text-xs tracking-widest uppercase border border-white/30 bg-black/40 px-6 py-2 rounded-full backdrop-blur-sm">
+                  {t("common.quickView")}
+                </span>
+              </div>
+            </div>
+
+            {/* Ordered Gallery Thumbnails Grid */}
+            {galleryImages.length > 1 && (
+              <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 sm:gap-2.5 w-full">
+                {galleryImages.map((img: string, idx: number) => {
+                  const isSelected = idx === activeIndex;
+                  return (
+                    <button
+                      key={`thumb-${img}-${idx}`}
+                      type="button"
+                      onClick={() => handleSelectImage(idx)}
+                      className={`relative aspect-square overflow-hidden rounded-lg bg-black transition-all duration-300 cursor-pointer ${
+                        isSelected
+                          ? "border-2 border-[#D4AF37] shadow-[0_0_16px_rgba(212,175,55,0.45)] opacity-100"
+                          : "border border-white/10 opacity-60 hover:opacity-100 hover:border-primary/40"
+                      }`}
+                      aria-label={`${watch.name} - ${idx + 1}`}
                     >
                       <img
                         src={img}
-                        alt={`${watch.name} - ${idx}`}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        alt={`${watch.name} - ${idx + 1}`}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
                       />
-                    </div>
-                  ))}
-                </div>
-                <div
-                  className="absolute bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-4 z-10 pointer-events-auto"
-                  dir="ltr"
-                >
-                  <button
-                    onClick={(e) => { e.stopPropagation(); emblaApi?.scrollPrev(); }}
-                    className="h-10 w-10 flex items-center justify-center rounded-full glass hover:bg-white/20 transition-colors"
-                  >
-                    <ChevronLeft size={20} />
-                  </button>
-                  <button
-                    onClick={(e) => { e.stopPropagation(); emblaApi?.scrollNext(); }}
-                    className="h-10 w-10 flex items-center justify-center rounded-full glass hover:bg-white/20 transition-colors"
-                  >
-                    <ChevronRight size={20} />
-                  </button>
-                </div>
+                    </button>
+                  );
+                })}
               </div>
-            ) : (
-              <img
-                src={watch.image}
-                alt={watch.name}
-                width={800}
-                height={1000}
-                className="w-full h-full object-cover animate-fade-in transition-transform duration-700 group-hover:scale-105"
-              />
             )}
-            
-
-            {/* Center Hint */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
-              <span className="text-white text-xs tracking-widest uppercase border border-white/30 bg-black/30 px-6 py-2 rounded-full backdrop-blur-sm">
-                {t("common.quickView")}
-              </span>
-            </div>
           </div>
 
           {/* Info */}
-          <div className="px-6 lg:px-16 py-16 lg:py-24 flex flex-col justify-center">
+          <div className="px-2 lg:px-4 py-6 lg:py-16 flex flex-col justify-center">
             <p className="text-primary text-xs tracking-[0.4em] uppercase mb-4 reveal">
               {getVal("collection", watch.collection)}
             </p>
@@ -327,7 +420,11 @@ const WatchDetail = () => {
       <LuxuryFooter />
       
       {showQuickView && (
-        <WatchQuickView watch={watch} onClose={() => setShowQuickView(false)} />
+        <WatchQuickView
+          watch={watch}
+          initialIndex={activeIndex}
+          onClose={() => setShowQuickView(false)}
+        />
       )}
     </div>
   );

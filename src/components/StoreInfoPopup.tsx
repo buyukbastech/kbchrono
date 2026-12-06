@@ -8,14 +8,19 @@ export const StoreInfoPopup = () => {
   const location = useLocation();
   const { t } = useTranslation();
 
-  // Open modal on route change / page navigation
+  // Open modal only on homepage
   useEffect(() => {
+    if (location.pathname !== "/") {
+      setIsOpen(false);
+      return;
+    }
+
     const timer = setTimeout(() => {
       setIsOpen(true);
     }, 400);
 
     return () => clearTimeout(timer);
-  }, [location.pathname, location.search]);
+  }, [location.pathname]);
 
   // Keyboard accessibility
   useEffect(() => {

@@ -1,9 +1,9 @@
 import { ArrowLeft, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAutoTranslate } from "@/hooks/useAutoTranslate";
-import { Link } from "react-router-dom";
+import { supabase } from "@/lib/supabase";
 import useEmblaCarousel from "embla-carousel-react";
-import { useCallback } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import '@google/model-viewer';
 
 declare global {
@@ -14,8 +14,92 @@ declare global {
   }
 }
 
-export default function WatchQuickView({ watch, onClose }: { watch: any, onClose: () => void }) {
+export function getProductDetailImages(
+  watch: any,
+  fetchedImages?: string[]
+): string[] {
+  if (!watch) return [];
+  const sourceImages =
+    Array.isArray(fetchedImages) && fetchedImages.length > 0
+      ? fetchedImages
+      : Array.isArray(watch.images)
+      ? watch.images
+      : [];
+
+  const unique = Array.from(
+    new Set(
+      sourceImages.filter(
+        (img: unknown): img is string =>
+          typeof img === "string" && img.trim().length > 0
+      )
+    )
+  );
+
+  if (unique.length > 1) {
+    const withoutCover = watch.image
+      ? unique.filter((img) => img !== watch.image)
+      : unique.slice(1);
+    return withoutCover.length > 0 ? withoutCover : unique.slice(1);
+  }
+
+  if (unique.length === 1) return unique;
+  return watch.image ? [watch.image] : [];
+}
+
+export default function WatchQuickView({
+  watch,
+  onClose,
+  initialIndex = 0,
+}: {
+  watch: any;
+  onClose: () => void;
+  initialIndex?: number;
+}) {
   const { t, i18n } = useTranslation();
+  const [fetchedImages, setFetchedImages] = useState<string[] | undefined>(
+    undefined
+  );
+  const [activeSlide, setActiveSlide] = useState(initialIndex);
+
+  // If opened from CollectionGrid where `images` wasn't selected for speed, fetch full gallery on demand
+  useEffect(() => {
+    let active = true;
+    if (
+      watch?.is_from_db &&
+      (!Array.isArray(watch.images) || watch.images.length === 0)
+    ) {
+      (async () => {
+        try {
+          const { data: bySlug } = await supabase
+            .from("products")
+            .select("images")
+            .eq("slug", watch.id)
+            .maybeSingle();
+
+          if (active && Array.isArray(bySlug?.images) && bySlug.images.length > 0) {
+            setFetchedImages(bySlug.images);
+            return;
+          }
+
+          const { data: byId } = await supabase
+            .from("products")
+            .select("images")
+            .eq("id", watch.id)
+            .maybeSingle();
+
+          if (active && Array.isArray(byId?.images) && byId.images.length > 0) {
+            setFetchedImages(byId.images);
+          }
+        } catch {
+          // Keep fallback cover image
+        }
+      })();
+    }
+    return () => {
+      active = false;
+    };
+  }, [watch]);
+
   const { translated } = useAutoTranslate({
     name: watch.name || "", 
     collection: watch.collection || "", 
@@ -30,25 +114,43 @@ export default function WatchQuickView({ watch, onClose }: { watch: any, onClose
     return `$ ${formatted}`;
   })() : '';
 
-  const slides: { type: '3d' | 'image', src: string }[] = [];
+  const slides = useMemo(() => {
+    const items: { type: '3d' | 'image'; src: string }[] = [];
 
-  if (watch.model3d) {
-    slides.push({ type: '3d', src: watch.model3d });
-  }
-  
-  if (watch.image) {
-    slides.push({ type: 'image', src: watch.image });
-  }
+    if (watch.model3d) {
+      items.push({ type: '3d', src: watch.model3d });
+    }
 
-  if (watch.images && Array.isArray(watch.images)) {
-    watch.images.forEach((img: string) => {
-      if (!slides.some(s => s.src === img)) {
-        slides.push({ type: 'image', src: img });
+    const detailImages = getProductDetailImages(watch, fetchedImages);
+    detailImages.forEach((img) => {
+      if (!items.some((s) => s.src === img)) {
+        items.push({ type: 'image', src: img });
       }
     });
-  }
 
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
+    return items;
+  }, [watch, fetchedImages]);
+
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    loop: slides.length > 1,
+    startIndex: Math.max(0, Math.min(initialIndex, Math.max(slides.length - 1, 0))),
+  });
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    emblaApi.reInit();
+    const target = Math.max(0, Math.min(initialIndex, Math.max(slides.length - 1, 0)));
+    emblaApi.scrollTo(target, true);
+    setActiveSlide(target);
+
+    const onSelect = () => {
+      setActiveSlide(emblaApi.selectedScrollSnap());
+    };
+    emblaApi.on("select", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect);
+    };
+  }, [emblaApi, slides.length, initialIndex]);
   
   const scrollPrev = useCallback(() => {
     if (emblaApi) emblaApi.scrollPrev();
@@ -58,6 +160,16 @@ export default function WatchQuickView({ watch, onClose }: { watch: any, onClose
     if (emblaApi) emblaApi.scrollNext();
   }, [emblaApi]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft") scrollPrev();
+      if (e.key === "ArrowRight") scrollNext();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose, scrollPrev, scrollNext]);
+
   return (
     <div className="fixed inset-0 z-[200] flex flex-col bg-black animate-in fade-in zoom-in-95 duration-300">
       
@@ -66,9 +178,16 @@ export default function WatchQuickView({ watch, onClose }: { watch: any, onClose
          <button onClick={onClose} className="flex items-center gap-2 text-white/70 hover:text-white text-[10px] sm:text-xs tracking-[0.2em] uppercase transition-colors pointer-events-auto">
            <ArrowLeft size={16} /> {t("common.back", "BACK TO COLLECTION")}
          </button>
-         <button onClick={onClose} className="text-white/70 hover:text-white p-2 pointer-events-auto">
-           <X size={24} />
-         </button>
+         <div className="flex items-center gap-3 pointer-events-auto">
+           {slides.length > 1 && (
+             <span className="px-3 py-1 rounded-full bg-black/70 border border-white/15 text-[11px] tracking-[0.2em] text-white/80 tabular-nums">
+               {activeSlide + 1} / {slides.length}
+             </span>
+           )}
+           <button onClick={onClose} className="text-white/70 hover:text-white p-2">
+             <X size={24} />
+           </button>
+         </div>
       </div>
 
       {/* Slider */}

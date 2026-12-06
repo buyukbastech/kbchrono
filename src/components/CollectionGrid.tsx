@@ -38,81 +38,6 @@ const FILTER_KEYS: FilterKey[] = [
   "color",
 ];
 
-const CATEGORY_NAMES = new Set([
-  "all",
-  "collections",
-  "rare bags",
-  "jewellery",
-  "personalization",
-  "old money",
-]);
-
-const KNOWN_LUXURY_BRANDS = [
-  "Patek Philippe",
-  "Richard Mille",
-  "Audemars Piguet",
-  "Vacheron Constantin",
-  "Jaeger-LeCoultre",
-  "Jaeger LeCoultre",
-  "A. Lange & Söhne",
-  "Van Cleef & Arpels",
-  "Louis Vuitton",
-  "Bottega Veneta",
-  "Tag Heuer",
-  "Franck Muller",
-  "Jacob & Co",
-  "Girard-Perregaux",
-  "Roger Dubuis",
-  "Ulysse Nardin",
-  "Rolex",
-  "Hermès",
-  "Hermes",
-  "Cartier",
-  "Omega",
-  "Chanel",
-  "Dior",
-  "Goyard",
-  "Gucci",
-  "Prada",
-  "Fendi",
-  "Celine",
-  "Loro Piana",
-  "Hublot",
-  "Bvlgari",
-  "Bulgari",
-  "Chopard",
-  "Breguet",
-  "IWC",
-  "Panerai",
-  "Tudor",
-  "Zenith",
-  "Breitling",
-  "Blancpain",
-  "Piaget",
-  "Tiffany & Co",
-];
-
-function extractMainBrand(w: any): string {
-  const col = String(w?.collection || "").trim();
-  if (col && !CATEGORY_NAMES.has(col.toLowerCase())) {
-    if (col.toLowerCase() === "hermes") return "Hermès";
-    return col;
-  }
-  const name = String(w?.name || "").trim();
-  const nameLower = name.toLowerCase();
-  if (nameLower.includes("blvgari")) return "Bulgari";
-  for (const brand of KNOWN_LUXURY_BRANDS) {
-    if (nameLower.includes(brand.toLowerCase())) {
-      if (brand.toLowerCase() === "hermes") return "Hermès";
-      if (brand.toLowerCase() === "bvlgari") return "Bulgari";
-      return brand;
-    }
-  }
-  if (w?.model) return String(w.model).trim();
-  const firstWord = name.split(/\s+/)[0];
-  return firstWord || col || "KBChrono";
-}
-
 // Instant in-memory caches (persist across all route navigations with zero delay)
 let memoryProductsCache: any[] | null = null;
 const processedImageCache = new Map<string, string>();
@@ -441,14 +366,13 @@ function LuxuryDivCard({
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}
-      className="group relative flex flex-col justify-between overflow-hidden"
+      className="group relative flex flex-col justify-between overflow-hidden rounded-xl sm:rounded-2xl"
       style={{
         background:
           "linear-gradient(165deg, #111116 0%, #0A0A0E 48%, #060609 100%)",
         border: isHovered
           ? "2px solid rgba(212, 175, 55, 0.58)"
           : "2px solid rgba(212, 175, 55, 0.26)",
-        borderRadius: "16px",
         transform: isHovered
           ? `perspective(1100px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(-6px) scale(1.012)`
           : "perspective(1100px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1)",
@@ -493,7 +417,7 @@ function LuxuryDivCard({
       />
 
       {/* Transparent PNG Front Showcase Stage with Breathing Studio Halo */}
-      <div className="relative w-full aspect-square flex items-center justify-center p-7 bg-transparent overflow-hidden z-10">
+      <div className="relative w-full aspect-square flex items-center justify-center p-2.5 sm:p-4 md:p-7 bg-transparent overflow-hidden z-10">
         {/* Soft Studio Halo Behind Watch */}
         <div
           aria-hidden="true"
@@ -529,7 +453,7 @@ function LuxuryDivCard({
         </Link>
 
         {/* Bottom Quick-View Glass Capsule Revealed Smoothly on Hover */}
-        <div className="absolute inset-x-5 bottom-3.5 z-20 flex justify-center opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-400 ease-out">
+        <div className="hidden md:flex absolute inset-x-5 bottom-3.5 z-20 justify-center opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-400 ease-out">
           <button
             type="button"
             onClick={(e) => {
@@ -559,7 +483,7 @@ function LuxuryDivCard({
       {/* Editorial Haute Horlogerie Footer Plaque */}
       <Link
         to={`/watch/${watch.id}`}
-        className="relative z-10 px-5 pb-5 pt-4 block transition-colors duration-500"
+        className="relative z-10 px-2 pb-2.5 pt-2 sm:px-3.5 sm:pb-3.5 sm:pt-3 md:px-5 md:pb-5 md:pt-4 block transition-colors duration-500"
         style={{
           textDecoration: "none",
           background:
@@ -568,16 +492,16 @@ function LuxuryDivCard({
         }}
       >
         {/* Top Row: Cinzel Maison Name + Glass Reference Pill */}
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <div className="flex items-center gap-1.5 min-w-0">
+        <div className="flex items-center justify-between gap-1 md:gap-2 mb-1 md:mb-2">
+          <div className="flex items-center gap-1 md:gap-1.5 min-w-0">
             <span
               aria-hidden="true"
-              className="text-[7px] text-[#D4AF37] opacity-80 group-hover:rotate-45 transition-transform duration-500"
+              className="text-[5px] md:text-[7px] text-[#D4AF37] opacity-80 group-hover:rotate-45 transition-transform duration-500"
             >
               ◆
             </span>
             <p
-              className="text-[10px] tracking-[0.26em] uppercase font-semibold truncate"
+              className="text-[7.5px] sm:text-[9px] md:text-[10px] tracking-[0.1em] md:tracking-[0.26em] uppercase font-semibold truncate"
               style={{
                 fontFamily: "'Cinzel', 'Playfair Display', serif",
                 background:
@@ -592,7 +516,7 @@ function LuxuryDivCard({
 
           {watch.sku && (
             <span
-              className="px-2.5 py-0.5 rounded-full text-[8.5px] tracking-[0.16em] uppercase text-white/45 flex-shrink-0"
+              className="hidden md:inline-flex px-2.5 py-0.5 rounded-full text-[8.5px] tracking-[0.16em] uppercase text-white/45 flex-shrink-0"
               style={{
                 fontFamily: "'Plus Jakarta Sans', sans-serif",
                 background: "rgba(255, 255, 255, 0.035)",
@@ -606,7 +530,7 @@ function LuxuryDivCard({
 
         {/* Timepiece Title */}
         <h3
-          className="text-[15px] sm:text-[15.5px] font-medium text-[#F8F8FA] group-hover:text-[#F3E5AB] transition-colors duration-300 truncate mb-1.5"
+          className="text-[10.5px] sm:text-[13px] md:text-[15.5px] leading-tight md:leading-normal font-medium text-[#F8F8FA] group-hover:text-[#F3E5AB] transition-colors duration-300 line-clamp-2 min-h-[26px] sm:min-h-[32px] md:min-h-0 md:line-clamp-none md:truncate mb-1.5"
           style={{
             fontFamily: "'Plus Jakarta Sans', sans-serif",
             letterSpacing: "0.015em",
@@ -618,7 +542,7 @@ function LuxuryDivCard({
         {/* Editorial Curated Note */}
         {tag && (
           <p
-            className="text-[11.5px] font-light text-white/45 truncate mb-3.5 pl-2.5"
+            className="hidden md:block text-[11.5px] font-light text-white/45 truncate mb-3.5 pl-2.5"
             style={{
               fontFamily: "'Plus Jakarta Sans', sans-serif",
               letterSpacing: "0.02em",
@@ -631,20 +555,20 @@ function LuxuryDivCard({
 
         {/* Collector Value & Interactive Dossier Capsule */}
         <div
-          className="flex items-center justify-between pt-3"
+          className="flex items-center justify-between gap-1 pt-1.5 md:pt-3"
           style={{
             borderTop: "1px solid rgba(255, 255, 255, 0.06)",
           }}
         >
-          <div className="flex flex-col">
+          <div className="flex flex-col min-w-0">
             <span
-              className="text-[7.5px] tracking-[0.28em] uppercase text-white/35 mb-0.5"
+              className="hidden md:block text-[7.5px] tracking-[0.28em] uppercase text-white/35 mb-0.5"
               style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
             >
               {isTr ? "KOLEKSİYON DEĞERİ" : isAr ? "القيمة" : "COLLECTOR PRICE"}
             </span>
             <span
-              className="text-sm sm:text-[15px] font-semibold text-white tracking-[0.06em] tabular-nums"
+              className="text-[10.5px] sm:text-[13px] md:text-[15px] font-semibold text-white tracking-[0.02em] md:tracking-[0.06em] tabular-nums truncate"
               style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
             >
               {watch.price || "Price on Request"}
@@ -652,7 +576,14 @@ function LuxuryDivCard({
           </div>
 
           <span
-            className="px-3.5 py-1.5 rounded-full text-[8.5px] tracking-[0.22em] uppercase font-semibold transition-all duration-500 flex items-center gap-1.5 text-[#D4AF37] group-hover:text-black group-hover:bg-[#D4AF37] group-hover:shadow-[0_0_20px_rgba(212,175,55,0.45)]"
+            aria-hidden="true"
+            className="md:hidden text-[#D4AF37] text-[10px] sm:text-xs flex-shrink-0"
+          >
+            →
+          </span>
+
+          <span
+            className="hidden md:flex px-3.5 py-1.5 rounded-full text-[8.5px] tracking-[0.22em] uppercase font-semibold transition-all duration-500 items-center gap-1.5 text-[#D4AF37] group-hover:text-black group-hover:bg-[#D4AF37] group-hover:shadow-[0_0_20px_rgba(212,175,55,0.45)] flex-shrink-0"
             style={{
               fontFamily: "'Plus Jakarta Sans', sans-serif",
               border: "1px solid rgba(212, 175, 55, 0.35)",
@@ -684,7 +615,6 @@ export default function CollectionGrid({
     ...FILTER_DEFAULTS,
     collection: fixedCollection || "All",
   });
-  const [selectedBrand, setSelectedBrand] = useState<string>("All");
   const [openKey, setOpenKey] = useState<FilterKey | null>(null);
   const [quickViewWatch, setQuickViewWatch] = useState<any>(null);
 
@@ -697,7 +627,6 @@ export default function CollectionGrid({
       ...FILTER_DEFAULTS,
       collection: fixedCollection || "All",
     });
-    setSelectedBrand("All");
   }, [fixedCollection]);
 
   const getFilterLabel = useCallback(
@@ -769,14 +698,12 @@ export default function CollectionGrid({
 
   const reset = useCallback(() => {
     setFilters({ ...FILTER_DEFAULTS, collection: fixedCollection || "All" });
-    setSelectedBrand("All");
     setOpenKey(null);
   }, [fixedCollection]);
 
-  const activeCount =
-    Object.values(filters).filter(
-      (v) => v !== "All" && v !== fixedCollection
-    ).length + (selectedBrand !== "All" ? 1 : 0);
+  const activeCount = Object.values(filters).filter(
+    (v) => v !== "All" && v !== fixedCollection
+  ).length;
 
   // Fetch Supabase once and keep in memoryProductsCache for instant 0ms route switches
   useEffect(() => {
@@ -856,34 +783,9 @@ export default function CollectionGrid({
     });
   }, [allWatches, fixedCollection]);
 
-  // 2. Extract unique main brands from all uploaded products for Instagram Highlights bar
-  const brandHighlights = useMemo(() => {
-    const brands: string[] = [];
-    baseProducts.forEach((w) => {
-      const brand = extractMainBrand(w);
-      if (
-        brand &&
-        !brands.some((b) => b.toLowerCase() === brand.toLowerCase())
-      ) {
-        brands.push(brand);
-      }
-    });
-    return brands;
-  }, [baseProducts]);
-
-  // 3. Filter the base products according to user selected filters & brand highlight
+  // 2. Filter the base products according to user selected filters
   const filtered = useMemo(() => {
     return baseProducts.filter((w) => {
-      if (selectedBrand !== "All") {
-        const selB = selectedBrand.toLowerCase().trim();
-        const wBrand = extractMainBrand(w).toLowerCase().trim();
-        const wCol = String(w.collection || "").toLowerCase().trim();
-        const wName = String(w.name || "").toLowerCase().trim();
-        if (wBrand !== selB && wCol !== selB && !wName.includes(selB)) {
-          return false;
-        }
-      }
-
       if (
         filters.collection !== "All" &&
         String(w.collection || "")
@@ -956,7 +858,7 @@ export default function CollectionGrid({
         conceptMatch && rangeMatch && typeMatch && materialMatch && colorMatch
       );
     });
-  }, [baseProducts, filters, selectedBrand]);
+  }, [baseProducts, filters]);
 
   // 4. Extract dynamic options present in the base products
   const dynamicOptions = useMemo(() => {
@@ -1050,9 +952,8 @@ export default function CollectionGrid({
           zIndex: 1,
           maxWidth: 1600,
           margin: "0 auto",
-          padding: "40px 16px 80px",
         }}
-        className="sm:px-8 lg:px-16"
+        className="px-2.5 pt-10 pb-20 sm:px-8 lg:px-16"
       >
         {/* Centered Gold Title (same style as JEWELLERY COLLECTION) */}
         {!fixedCollection && (
@@ -1063,148 +964,6 @@ export default function CollectionGrid({
                 ? "Collections"
                 : t("nav.collections", { defaultValue: "Collections" })}
             </h1>
-          </div>
-        )}
-
-        {/* ── Instagram Highlights-Style Brand Circles Bar (Centered) ───── */}
-        {brandHighlights.length > 0 && (
-          <div className="mb-8 pt-1 w-full flex justify-center">
-            <div
-              className="flex items-center justify-center flex-wrap gap-5 sm:gap-8 pb-3 pt-1"
-              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-            >
-              {/* "All" Highlight Circle */}
-              {(() => {
-                const isAllActive = selectedBrand === "All";
-                const allLabel = isTr ? "Tümü" : isAr ? "الكل" : "All";
-                return (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedBrand("All")}
-                    className="group flex flex-col items-center gap-2.5 flex-shrink-0 cursor-pointer bg-transparent border-none outline-none"
-                  >
-                    <div
-                      className="w-[76px] h-[76px] sm:w-[88px] sm:h-[88px] rounded-full p-[2.5px] transition-all duration-300 group-hover:scale-105"
-                      style={{
-                        background: isAllActive
-                          ? "linear-gradient(135deg, #FFF3B0 0%, #F59E0B 35%, #D4AF37 70%, #FDE047 100%)"
-                          : "linear-gradient(135deg, rgba(212,175,55,0.85) 0%, rgba(170,119,28,0.5) 50%, rgba(212,175,55,0.85) 100%)",
-                        boxShadow: isAllActive
-                          ? "0 0 22px rgba(212, 175, 55, 0.55), 0 6px 16px rgba(0, 0, 0, 0.85)"
-                          : "0 0 12px rgba(212, 175, 55, 0.2), 0 6px 16px rgba(0, 0, 0, 0.8)",
-                      }}
-                    >
-                      <div className="w-full h-full rounded-full bg-black p-[3px] flex items-center justify-center">
-                        <div
-                          className="w-full h-full rounded-full flex items-center justify-center px-2 overflow-hidden"
-                          style={{
-                            background:
-                              "radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.1) 0%, #030304 75%)",
-                          }}
-                        >
-                          <span
-                            className="text-[18px] sm:text-[21px] font-bold select-none -rotate-3 transition-transform duration-300 group-hover:scale-105"
-                            style={{
-                              fontFamily:
-                                "'Dancing Script', 'Playfair Display', Georgia, cursive",
-                              background:
-                                "linear-gradient(95deg, #FDE047 0%, #F59E0B 55%, #EA580C 100%)",
-                              WebkitBackgroundClip: "text",
-                              WebkitTextFillColor: "transparent",
-                            }}
-                          >
-                            {allLabel}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <span
-                      className="text-[10px] tracking-[0.16em] uppercase font-medium transition-colors"
-                      style={{
-                        color: isAllActive
-                          ? "#D4AF37"
-                          : "rgba(255, 255, 255, 0.65)",
-                      }}
-                    >
-                      {allLabel}
-                    </span>
-                  </button>
-                );
-              })()}
-
-              {/* Dynamic Main Brand Highlight Circles */}
-              {brandHighlights.map((brand) => {
-                const isSelected =
-                  selectedBrand.toLowerCase().trim() ===
-                  brand.toLowerCase().trim();
-                const isLongName = brand.length > 10;
-
-                return (
-                  <button
-                    key={brand}
-                    type="button"
-                    onClick={() =>
-                      setSelectedBrand(isSelected ? "All" : brand)
-                    }
-                    className="group flex flex-col items-center gap-2.5 flex-shrink-0 cursor-pointer bg-transparent border-none outline-none"
-                  >
-                    {/* Golden Instagram Highlight Ring */}
-                    <div
-                      className="w-[76px] h-[76px] sm:w-[88px] sm:h-[88px] rounded-full p-[2.5px] transition-all duration-300 group-hover:scale-105"
-                      style={{
-                        background: isSelected
-                          ? "linear-gradient(135deg, #FFF3B0 0%, #F59E0B 35%, #D4AF37 70%, #FDE047 100%)"
-                          : "linear-gradient(135deg, #FDE08D 0%, #D4AF37 45%, #9A6F1A 80%, #F3E5AB 100%)",
-                        boxShadow: isSelected
-                          ? "0 0 24px rgba(212, 175, 55, 0.65), 0 6px 16px rgba(0, 0, 0, 0.9)"
-                          : "0 0 14px rgba(212, 175, 55, 0.24), 0 6px 16px rgba(0, 0, 0, 0.85)",
-                      }}
-                    >
-                      {/* Inner Story Black Gap + Obsidian Circle */}
-                      <div className="w-full h-full rounded-full bg-black p-[3px] flex items-center justify-center">
-                        <div
-                          className="w-full h-full rounded-full flex items-center justify-center px-2 text-center overflow-hidden"
-                          style={{
-                            background:
-                              "radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.09) 0%, #030304 75%)",
-                          }}
-                        >
-                          <span
-                            className={`font-bold select-none -rotate-3 transition-transform duration-300 group-hover:scale-105 leading-[1.1] ${
-                              isLongName
-                                ? "text-[13px] sm:text-[15px]"
-                                : "text-[17px] sm:text-[20px]"
-                            }`}
-                            style={{
-                              fontFamily:
-                                "'Dancing Script', 'Playfair Display', Georgia, cursive",
-                              background:
-                                "linear-gradient(95deg, #FDE047 0%, #F59E0B 52%, #EA580C 100%)",
-                              WebkitBackgroundClip: "text",
-                              WebkitTextFillColor: "transparent",
-                            }}
-                          >
-                            {brand}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Instagram Highlight Title Under Circle */}
-                    <span
-                      className="text-[10px] tracking-[0.15em] uppercase font-medium max-w-[96px] truncate transition-colors group-hover:text-[#D4AF37]"
-                      style={{
-                        color: isSelected
-                          ? "#D4AF37"
-                          : "rgba(255, 255, 255, 0.72)",
-                      }}
-                    >
-                      {brand}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
           </div>
         )}
 
@@ -1492,7 +1251,7 @@ export default function CollectionGrid({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+          <div className="grid grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-5 lg:gap-6">
             {filtered.map((w: any) => (
               <LuxuryDivCard
                 key={w.id}
