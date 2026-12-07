@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import WatchQuickView from "./WatchQuickView";
+import BrandLogoMark from "./BrandLogoMark";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { watches as localWatches } from "@/data/watches";
 import { supabase } from "@/lib/supabase";
@@ -39,6 +40,109 @@ const FILTER_KEYS: FilterKey[] = [
   "material",
   "color",
 ];
+
+const CATEGORY_NAMES = new Set([
+  "all",
+  "collections",
+  "rare bags",
+  "jewellery",
+  "personalization",
+  "old money",
+]);
+
+const KNOWN_LUXURY_BRANDS = [
+  "Patek Philippe",
+  "Richard Mille",
+  "Audemars Piguet",
+  "Vacheron Constantin",
+  "Jaeger-LeCoultre",
+  "Jaeger LeCoultre",
+  "A. Lange & Söhne",
+  "Van Cleef & Arpels",
+  "Van Cleef",
+  "Louis Vuitton",
+  "Bottega Veneta",
+  "Tag Heuer",
+  "Franck Muller",
+  "Jacob & Co",
+  "Girard-Perregaux",
+  "Roger Dubuis",
+  "Ulysse Nardin",
+  "F.P. Journe",
+  "F.P Journe",
+  "Rolex",
+  "Hermès",
+  "Hermes",
+  "Loro Piana",
+  "Cartier",
+  "Omega",
+  "Chanel",
+  "Dior",
+  "Goyard",
+  "Gucci",
+  "Prada",
+  "Fendi",
+  "Celine",
+  "Hublot",
+  "Bvlgari",
+  "Bulgari",
+  "Blvgari",
+  "Chopard",
+  "Breguet",
+  "IWC",
+  "Panerai",
+  "Tudor",
+  "Zenith",
+  "Breitling",
+  "Blancpain",
+  "Piaget",
+  "Tiffany & Co",
+  "Whoop",
+];
+
+function normalizeBrandName(raw: string): string {
+  const lower = raw.toLowerCase().trim();
+  if (lower === "hermes" || lower === "hermès") return "Hermès";
+  if (lower === "bvlgari" || lower === "bulgari" || lower === "blvgari") return "Bvlgari";
+  if (lower === "f.p journe" || lower === "f.p. journe") return "F.P. Journe";
+  if (lower === "van cleef" || lower === "van cleef & arpels") return "Van Cleef & Arpels";
+  return raw.trim();
+}
+
+function extractMainBrand(w: any): string {
+  const col = String(w?.collection || "").trim();
+  if (col && !CATEGORY_NAMES.has(col.toLowerCase())) {
+    return normalizeBrandName(col);
+  }
+  const name = String(w?.name || "").trim();
+  const nameLower = name.toLowerCase();
+
+  for (const brand of KNOWN_LUXURY_BRANDS) {
+    if (nameLower.includes(brand.toLowerCase())) {
+      return normalizeBrandName(brand);
+    }
+  }
+
+  // Iconic house model cues
+  if (
+    nameLower.includes("birkin") ||
+    nameLower.includes("kelly") ||
+    nameLower.includes("hac a dos") ||
+    nameLower.includes("constance") ||
+    nameLower.includes("picotin") ||
+    nameLower.includes("bolide")
+  ) {
+    return "Hermès";
+  }
+  if (nameLower.includes("royal oak") || nameLower.includes("ap ")) {
+    return "Audemars Piguet";
+  }
+  if (nameLower.includes("panthere")) {
+    return "Cartier";
+  }
+
+  return "KBChrono";
+}
 
 // Instant in-memory caches (persist across all route navigations with zero delay)
 let memoryProductsCache: any[] | null = null;
@@ -602,6 +706,7 @@ export default function CollectionGrid({
     ...FILTER_DEFAULTS,
     collection: fixedCollection || "All",
   });
+  const [selectedBrand, setSelectedBrand] = useState<string>("All");
   const [openKey, setOpenKey] = useState<FilterKey | null>(null);
   const [quickViewWatch, setQuickViewWatch] = useState<any>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -615,13 +720,14 @@ export default function CollectionGrid({
       ...FILTER_DEFAULTS,
       collection: fixedCollection || "All",
     });
+    setSelectedBrand("All");
     setCurrentPage(1);
   }, [fixedCollection]);
 
-  // Reset to page 1 when filters change
+  // Reset to page 1 when filters or brand highlight change
   useEffect(() => {
     setCurrentPage(1);
-  }, [filters]);
+  }, [filters, selectedBrand]);
 
   const getFilterLabel = useCallback(
     (key: FilterKey) => {
@@ -692,12 +798,14 @@ export default function CollectionGrid({
 
   const reset = useCallback(() => {
     setFilters({ ...FILTER_DEFAULTS, collection: fixedCollection || "All" });
+    setSelectedBrand("All");
     setOpenKey(null);
   }, [fixedCollection]);
 
-  const activeCount = Object.values(filters).filter(
-    (v) => v !== "All" && v !== fixedCollection
-  ).length;
+  const activeCount =
+    Object.values(filters).filter(
+      (v) => v !== "All" && v !== fixedCollection
+    ).length + (selectedBrand !== "All" ? 1 : 0);
 
   // Fetch Supabase once and keep in memoryProductsCache for instant 0ms route switches
   useEffect(() => {
@@ -777,9 +885,34 @@ export default function CollectionGrid({
     });
   }, [allWatches, fixedCollection]);
 
-  // 2. Filter the base products according to user selected filters
+  // 2. Extract unique main brands from products for Instagram Highlights Brand Logos bar
+  const brandHighlights = useMemo(() => {
+    const brands: string[] = [];
+    baseProducts.forEach((w) => {
+      const brand = extractMainBrand(w);
+      if (
+        brand &&
+        !brands.some((b) => b.toLowerCase() === brand.toLowerCase())
+      ) {
+        brands.push(brand);
+      }
+    });
+    return brands;
+  }, [baseProducts]);
+
+  // 3. Filter the base products according to user selected filters & brand highlight
   const filtered = useMemo(() => {
     return baseProducts.filter((w) => {
+      if (selectedBrand !== "All") {
+        const selB = selectedBrand.toLowerCase().trim();
+        const wBrand = extractMainBrand(w).toLowerCase().trim();
+        const wCol = normalizeBrandName(String(w.collection || "")).toLowerCase().trim();
+        const wName = String(w.name || "").toLowerCase().trim();
+        if (wBrand !== selB && wCol !== selB && !wName.includes(selB)) {
+          return false;
+        }
+      }
+
       if (
         filters.collection !== "All" &&
         String(w.collection || "")
@@ -852,7 +985,7 @@ export default function CollectionGrid({
         conceptMatch && rangeMatch && typeMatch && materialMatch && colorMatch
       );
     });
-  }, [baseProducts, filters]);
+  }, [baseProducts, filters, selectedBrand]);
 
   // 4. Extract dynamic options present in the base products
   const dynamicOptions = useMemo(() => {
@@ -992,6 +1125,116 @@ export default function CollectionGrid({
                 ? "Collections"
                 : t("nav.collections", { defaultValue: "Collections" })}
             </h1>
+          </div>
+        )}
+
+        {/* ── Instagram Highlights-Style Brand Logos Bar ─────────────── */}
+        {brandHighlights.length > 0 && (
+          <div className="mb-7 sm:mb-8 pt-1 w-full flex justify-center">
+            <div
+              className="flex items-center justify-start sm:justify-center flex-nowrap sm:flex-wrap overflow-x-auto max-w-full gap-4 sm:gap-7 pb-3 pt-1 px-2"
+              style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            >
+              {/* "All" Highlight Circle with KBChrono Logo */}
+              {(() => {
+                const isAllActive = selectedBrand === "All";
+                const allLabel = isTr ? "Tümü" : isAr ? "الكل" : "All";
+                return (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedBrand("All")}
+                    className="group flex flex-col items-center gap-2 flex-shrink-0 cursor-pointer bg-transparent border-none outline-none"
+                  >
+                    <div
+                      className="w-[70px] h-[70px] sm:w-[86px] sm:h-[86px] rounded-full p-[2.5px] transition-all duration-300 group-hover:scale-105"
+                      style={{
+                        background: isAllActive
+                          ? "linear-gradient(135deg, #FFF3B0 0%, #F59E0B 35%, #D4AF37 70%, #FDE047 100%)"
+                          : "linear-gradient(135deg, rgba(212,175,55,0.85) 0%, rgba(170,119,28,0.45) 50%, rgba(212,175,55,0.85) 100%)",
+                        boxShadow: isAllActive
+                          ? "0 0 22px rgba(212, 175, 55, 0.55), 0 6px 16px rgba(0, 0, 0, 0.85)"
+                          : "0 0 12px rgba(212, 175, 55, 0.18), 0 6px 16px rgba(0, 0, 0, 0.8)",
+                      }}
+                    >
+                      <div className="w-full h-full rounded-full bg-black p-[3px] flex items-center justify-center">
+                        <div
+                          className="w-full h-full rounded-full flex items-center justify-center overflow-hidden"
+                          style={{
+                            background:
+                              "radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.14) 0%, #050507 78%)",
+                          }}
+                        >
+                          <BrandLogoMark brand="All" />
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      className="text-[9.5px] sm:text-[10px] tracking-[0.16em] uppercase font-medium transition-colors"
+                      style={{
+                        color: isAllActive
+                          ? "#D4AF37"
+                          : "rgba(255, 255, 255, 0.65)",
+                      }}
+                    >
+                      {allLabel}
+                    </span>
+                  </button>
+                );
+              })()}
+
+              {/* Dynamic Brand Logo Highlight Circles */}
+              {brandHighlights.map((brand) => {
+                const isSelected =
+                  selectedBrand.toLowerCase().trim() ===
+                  brand.toLowerCase().trim();
+
+                return (
+                  <button
+                    key={brand}
+                    type="button"
+                    onClick={() =>
+                      setSelectedBrand(isSelected ? "All" : brand)
+                    }
+                    className="group flex flex-col items-center gap-2 flex-shrink-0 cursor-pointer bg-transparent border-none outline-none"
+                  >
+                    <div
+                      className="w-[70px] h-[70px] sm:w-[86px] sm:h-[86px] rounded-full p-[2.5px] transition-all duration-300 group-hover:scale-105"
+                      style={{
+                        background: isSelected
+                          ? "linear-gradient(135deg, #FFF3B0 0%, #F59E0B 35%, #D4AF37 70%, #FDE047 100%)"
+                          : "linear-gradient(135deg, #FDE08D 0%, #D4AF37 45%, #9A6F1A 80%, #F3E5AB 100%)",
+                        boxShadow: isSelected
+                          ? "0 0 24px rgba(212, 175, 55, 0.65), 0 6px 16px rgba(0, 0, 0, 0.9)"
+                          : "0 0 14px rgba(212, 175, 55, 0.22), 0 6px 16px rgba(0, 0, 0, 0.85)",
+                      }}
+                    >
+                      <div className="w-full h-full rounded-full bg-black p-[3px] flex items-center justify-center">
+                        <div
+                          className="w-full h-full rounded-full flex items-center justify-center p-1 overflow-hidden"
+                          style={{
+                            background:
+                              "radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.12) 0%, #050507 78%)",
+                          }}
+                        >
+                          <BrandLogoMark brand={brand} />
+                        </div>
+                      </div>
+                    </div>
+
+                    <span
+                      className="text-[9.5px] sm:text-[10px] tracking-[0.15em] uppercase font-medium max-w-[82px] sm:max-w-[96px] truncate transition-colors group-hover:text-[#D4AF37]"
+                      style={{
+                        color: isSelected
+                          ? "#D4AF37"
+                          : "rgba(255, 255, 255, 0.72)",
+                      }}
+                    >
+                      {brand}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 
