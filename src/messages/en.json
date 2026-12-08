@@ -1,0 +1,263 @@
+{
+  "brand": {
+    "name": "kbchrono",
+    "tagline": "Time, kept beautifully.",
+    "metaDescription": "Private luxury house in Dubai and Istanbul. Timepieces, rare bags, fine jewellery, tailored wardrobe, and bespoke personalization."
+  },
+  "nav": {
+    "collections": "Collections",
+    "rareBags": "Rare Bags",
+    "jewellery": "Jewellery",
+    "oldMoney": "Old Money",
+    "personalization": "Personalization",
+    "contact": "Contact",
+    "about": "The House",
+    "search": "Search",
+    "bag": "Bag",
+    "wishlist": "Saved",
+    "concierge": "Private Concierge",
+    "menu": "Menu",
+    "close": "Close",
+    "newThisWeek": "New arrivals"
+  },
+  "hero": {
+    "discover": "Discover the piece",
+    "askConcierge": "Ask the concierge",
+    "scrollToExplore": "Scroll to explore",
+    "pause": "Pause",
+    "play": "Play",
+    "scenes": {
+      "MIDNIGHT": {
+        "word": "MIDNIGHT",
+        "chapter": "01 — Signature",
+        "headline": "Stillness cut in steel and shadow",
+        "copy": "Selected for proportion, weight, and quiet mechanical precision. Ready for private viewing in Dubai."
+      },
+      "SAHARA": {
+        "word": "SAHARA",
+        "chapter": "02 — Golden Hour",
+        "headline": "Warm light over brushed metal",
+        "copy": "Tones drawn from late afternoon travertine and dune sand. Balanced on the wrist from dusk to night."
+      },
+      "EMERALD": {
+        "word": "EMERALD",
+        "chapter": "03 — Club Room",
+        "headline": "Deep green lacquer, measured calm",
+        "copy": "A study in restrained colour and clean geometry. Curated for collectors who prefer discretion."
+      },
+      "OXBLOOD": {
+        "word": "OXBLOOD",
+        "chapter": "04 — The Archive",
+        "headline": "Structured leather, kept for decades",
+        "copy": "Rare archive bags chosen for grain, stitch tension, and hardware poise. Available by private request."
+      },
+      "PEARL": {
+        "word": "PEARL",
+        "chapter": "05 — Daylight",
+        "headline": "Diffused light and clean settings",
+        "copy": "Fine jewellery shaped for quiet daily wear. Precision settings that catch light without noise."
+      }
+    }
+  },
+  "home": {
+    "manifesto": [
+      "We keep few things.",
+      "Each one is chosen to outlast",
+      "the season it was bought in."
+    ],
+    "worlds": {
+      "eyebrow": "Four Worlds",
+      "collections": { "title": "Timepieces", "note": "Mechanical proportion" },
+      "rareBags": { "title": "Rare Bags", "note": "The Archive" },
+      "jewellery": { "title": "Jewellery", "note": "Light and glint" },
+      "oldMoney": { "title": "Old Money", "note": "The quiet wardrobe" }
+    },
+    "macro": {
+      "eyebrow": "Close Study",
+      "headline": "Every finish answers to daylight.",
+      "cta": "Explore Collections"
+    },
+    "colourStage": {
+      "eyebrow": "The Hour Stage",
+      "addToBag": "Add to bag",
+      "viewPiece": "View details"
+    },
+    "rail": {
+      "eyebrow": "The Archive Rail",
+      "headline": "Rare bags, suspended in quiet order.",
+      "hint": "Drag the rail or hover to turn a piece",
+      "cta": "Enter the Archive"
+    },
+    "personalization": {
+      "eyebrow": "Personalization",
+      "headline": "Mark what stays with you.",
+      "copy": "Type initials in Latin or Arabic script to preview live engraving on metal or grained leather.",
+      "placeholder": "K · B",
+      "cta": "Open Configurator"
+    },
+    "tray": {
+      "eyebrow": "The Velvet Tray",
+      "headline": "Six pieces, laid out for evening.",
+      "note": "Select any piece to inspect."
+    },
+    "lookbook": {
+      "eyebrow": "Old Money Editorial",
+      "headline": "Dressed without announcement.",
+      "cta": "Read the Editorial"
+    },
+    "salon": {
+      "eyebrow": "Dubai & Istanbul",
+      "headline": "Viewed in private.",
+      "copy": "Private appointments at Business Bay, Nobles Tower in Dubai and Bebek in Istanbul.",
+      "cta": "Book a viewing",
+      "hoursTodo": "[TODO: Confirm private salon viewing hours]"
+    },
+    "promises": {
+      "p1": { "title": "Dubai & Istanbul", "copy": "Same-day delivery and cash on delivery available in Dubai and Istanbul." },
+      "p2": { "title": "Insured Delivery", "copy": "[TODO: Confirm insured worldwide courier terms and transit times]" },
+      "p3": { "title": "Private Concierge", "copy": "Direct WhatsApp consultation with a dedicated specialist." },
+      "p4": { "title": "Discreet Presentation", "copy": "Sealed archival packaging prepared to order." }
+    },
+    "journal": {
+      "eyebrow": "Journal & Instagram",
+      "headline": "From the salon at dusk.",
+      "handle": "@chrono.kb"
+    },
+    "privateList": {
+      "eyebrow": "The Private List",
+      "headline": "First to see what arrives.",
+      "placeholder": "Email address",
+      "submit": "Join",
+      "confirmed": "Recorded. You will hear from us when new pieces arrive."
+    }
+  },
+  "catalog": {
+    "all": "All",
+    "world": "World",
+    "scene": "Tone",
+    "material": "Material",
+    "color": "Colour",
+    "price": "Price",
+    "reset": "Reset",
+    "gridView": "Grid",
+    "listView": "List",
+    "loadMore": "Load more",
+    "quickAdd": "Quick add",
+    "quickView": "Quick view",
+    "noResults": "No pieces match the current selection.",
+    "priceOnRequest": "Price on request",
+    "pieces": "pieces",
+    "showing": "Showing"
+  },
+  "product": {
+    "addToBag": "Add to bag",
+    "reserveWhatsApp": "Reserve on WhatsApp",
+    "personalize": "Personalize",
+    "requestPiece": "Request this piece",
+    "details": "Details",
+    "dimensions": "Dimensions & Specs",
+    "materials": "Materials & Finish",
+    "care": "Care",
+    "delivery": "Delivery & Returns",
+    "pairsWell": "Pairs well with",
+    "recentlyViewed": "Recently viewed",
+    "gallery": "Gallery",
+    "reference": "Reference",
+    "careCopy": "Store away from direct heat and humidity. Wipe metal surfaces with an untreated dry cloth.",
+    "deliveryCopy": "Same-day delivery and cash on delivery in Dubai and Istanbul. [TODO: Confirm international duties, taxes, and return window policy.]"
+  },
+  "bag": {
+    "title": "Your Bag",
+    "empty": "Your bag is empty.",
+    "explore": "Explore collections",
+    "giftWrap": "Include archival gift wrap",
+    "giftNote": "Gift note",
+    "giftPlaceholder": "Optional handwritten card message",
+    "subtotal": "Subtotal",
+    "dutiesNote": "[TODO: Confirm duties & taxes note for international destinations]",
+    "checkout": "Checkout",
+    "completeWhatsApp": "Complete on WhatsApp",
+    "remove": "Remove",
+    "added": "Added to bag"
+  },
+  "search": {
+    "placeholder": "Search by reference, material, or colour",
+    "suggested": "Worlds",
+    "recent": "Recent",
+    "noResults": "No matching pieces found.",
+    "escHint": "ESC to close"
+  },
+  "personalizationPage": {
+    "title": "Personalization",
+    "subtitle": "Live Atelier Configurator",
+    "step1": "01 — Piece",
+    "step2": "02 — Engraving",
+    "step3": "03 — Packaging",
+    "pieces": {
+      "caseback": "Watch Caseback",
+      "bagTag": "Leather Bag Tag",
+      "band": "Inside of Band"
+    },
+    "script": "Script",
+    "latin": "Latin",
+    "arabic": "Arabic",
+    "font": "Typeface",
+    "placement": "Placement",
+    "center": "Centre",
+    "lower": "Lower Arc",
+    "textLabel": "Initials or inscription",
+    "giftBox": "Archival Gift Box",
+    "cardMessage": "Card Message",
+    "leadTime": "Estimated lead time: [TODO: Confirm X business days]",
+    "sendRequest": "Send request via WhatsApp"
+  },
+  "jewelleryPage": {
+    "title": "Jewellery",
+    "subtitle": "Light and Glint",
+    "sizeGuide": "Ring Size Guide",
+    "stackBuilder": "Stack Builder",
+    "stackHint": "Select up to three pieces to preview stacked together.",
+    "addStack": "Add stack to bag"
+  },
+  "rareBagsPage": {
+    "title": "The Archive",
+    "subtitle": "Rare Bags",
+    "plinthView": "Plinth View",
+    "railView": "Rail View",
+    "requestTitle": "Request Archive Piece",
+    "name": "Full name",
+    "whatsapp": "WhatsApp number",
+    "country": "Country / City",
+    "preferredTime": "Preferred consultation time",
+    "submitRequest": "Send via WhatsApp"
+  },
+  "oldMoneyPage": {
+    "title": "Old Money",
+    "subtitle": "The Editorial",
+    "chapters": {
+      "c1": { "num": "I.", "title": "The Club", "lead": "Camel, bottle green, and brushed calfskin built for quiet mornings." },
+      "c2": { "num": "II.", "title": "The Weekend", "lead": "Unstructured silhouettes, soft suede, and leather that softens with travel." },
+      "c3": { "num": "III.", "title": "The Evening", "lead": "Onyx, midnight navy, and restrained hardware after dark." }
+    },
+    "capsuleTitle": "The Wardrobe of Ten",
+    "capsuleCopy": "Ten pieces selected to work together across seasons."
+  },
+  "footer": {
+    "shop": "Shop",
+    "clientCare": "Client Care",
+    "theHouse": "The House",
+    "contact": "Contact",
+    "faq": "FAQ",
+    "deliveryReturns": "Delivery & Returns",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "dubai": "Dubai — Business Bay, Nobles Tower",
+    "istanbul": "Istanbul — Bebek, Vezirköşkü Sokak",
+    "rights": "© 2026 kbchrono. All rights reserved."
+  },
+  "notFound": {
+    "code": "4:04",
+    "headline": "This hour is not in our collection.",
+    "cta": "Return to collections"
+  }
+}

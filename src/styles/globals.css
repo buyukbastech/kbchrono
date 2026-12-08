@@ -1,0 +1,269 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Section 4: Core Palette & Scene Design Tokens ─────────────────────────── */
+:root {
+  --onyx: #0B0B0C;
+  --ivory: #F3EFE7;
+  --smoke: #615B53;
+  --ash: #A9A39A;
+  --champagne: #C9A96E;
+  --bronze: #7D5F2F;
+
+  /* Active scene tokens (default: MIDNIGHT) */
+  --scene-bg: #0F1626;
+  --scene-fg: #F3EFE7;
+  --scene-fg-muted: #A9A39A;
+  --scene-accent: #C9A96E;
+  --scene-surface: rgba(243, 239, 231, 0.04);
+  --scene-hairline: rgba(243, 239, 231, 0.14);
+  --scene-ghost-opacity: 0.07;
+  --scene-grain-opacity: 0.04;
+  --scene-vignette: radial-gradient(ellipse at center, transparent 42%, rgba(5, 7, 12, 0.72) 100%);
+
+  /* Motion tokens */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.76, 0, 0.24, 1);
+  --dur-micro: 180ms;
+  --dur-ui: 380ms;
+  --dur-reveal: 1000ms;
+  --dur-scene: 800ms;
+
+  /* Typography */
+  --font-display: var(--font-bodoni), Georgia, serif;
+  --font-sans: var(--font-inter-tight), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-mono), ui-monospace, monospace;
+}
+
+/* Arabic RTL typography overrides (+10% line-height, zero letter-spacing) */
+[dir="rtl"] {
+  --font-display: var(--font-amiri), Georgia, serif;
+  --font-sans: var(--font-ibm-arabic), system-ui, sans-serif;
+}
+
+[dir="rtl"] body {
+  line-height: 1.76;
+  letter-spacing: 0 !important;
+}
+
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] .tracking-editorial,
+[dir="rtl"] .small-caps-label {
+  letter-spacing: 0 !important;
+}
+
+/* ── 5 Scene Themes (WCAG AA Verified) ─────────────────────────────────────── */
+[data-scene="MIDNIGHT"] {
+  --scene-bg: #0F1626;
+  --scene-fg: #F3EFE7;
+  --scene-fg-muted: #A9A39A;
+  --scene-accent: #C9A96E;
+  --scene-surface: rgba(243, 239, 231, 0.045);
+  --scene-hairline: rgba(243, 239, 231, 0.14);
+  --scene-ghost-opacity: 0.07;
+  --scene-grain-opacity: 0.045;
+  --scene-vignette: radial-gradient(ellipse at center, transparent 40%, rgba(5, 8, 16, 0.75) 100%);
+}
+
+[data-scene="EMERALD"] {
+  --scene-bg: #0E3B2E;
+  --scene-fg: #F3EFE7;
+  --scene-fg-muted: #C2CCC6;
+  --scene-accent: #C9A96E;
+  --scene-surface: rgba(243, 239, 231, 0.05);
+  --scene-hairline: rgba(243, 239, 231, 0.15);
+  --scene-ghost-opacity: 0.07;
+  --scene-grain-opacity: 0.04;
+  --scene-vignette: radial-gradient(ellipse at center, transparent 42%, rgba(4, 22, 16, 0.7) 100%);
+}
+
+[data-scene="OXBLOOD"] {
+  --scene-bg: #4A1218;
+  --scene-fg: #F3EFE7;
+  --scene-fg-muted: #D2C3C0;
+  --scene-accent: #C9A96E;
+  --scene-surface: rgba(243, 239, 231, 0.05);
+  --scene-hairline: rgba(243, 239, 231, 0.15);
+  --scene-ghost-opacity: 0.075;
+  --scene-grain-opacity: 0.045;
+  --scene-vignette: radial-gradient(ellipse at center, transparent 40%, rgba(28, 5, 8, 0.72) 100%);
+}
+
+[data-scene="SAHARA"] {
+  --scene-bg: #B4824E;
+  --scene-fg: #0B0B0C;
+  --scene-fg-muted: #2B231A;
+  --scene-accent: #0B0B0C;
+  --scene-surface: rgba(11, 11, 12, 0.05);
+  --scene-hairline: rgba(11, 11, 12, 0.15);
+  --scene-ghost-opacity: 0.07;
+  --scene-grain-opacity: 0.035;
+  --scene-vignette: radial-gradient(ellipse at center, transparent 52%, rgba(88, 56, 26, 0.35) 100%);
+}
+
+[data-scene="PEARL"] {
+  --scene-bg: #E9E6E1;
+  --scene-fg: #0B0B0C;
+  --scene-fg-muted: #615B53;
+  --scene-accent: #7D5F2F;
+  --scene-surface: rgba(11, 11, 12, 0.035);
+  --scene-hairline: rgba(11, 11, 12, 0.13);
+  --scene-ghost-opacity: 0.06;
+  --scene-grain-opacity: 0.03;
+  --scene-vignette: none;
+}
+
+/* ── Base Document Styling ─────────────────────────────────────────────────── */
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-color: var(--scene-hairline);
+  }
+
+  html {
+    background-color: var(--scene-bg);
+    color: var(--scene-fg);
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--scene-bg);
+    color: var(--scene-fg);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: clip;
+    transition: background-color var(--dur-scene) var(--ease-out),
+      color var(--dur-scene) var(--ease-out);
+  }
+
+  ::selection {
+    background-color: var(--champagne);
+    color: var(--onyx);
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--scene-accent);
+    outline-offset: 3px;
+  }
+}
+
+/* ── Editorial Utilities ───────────────────────────────────────────────────── */
+.scene-word {
+  font-family: var(--font-display);
+  font-size: clamp(64px, 13vw, 240px);
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.headline-display {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4.5vw, 72px);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  font-weight: 400;
+}
+
+.small-caps-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.hairline-t {
+  border-top: 1px solid var(--scene-hairline);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--scene-hairline);
+}
+
+.hairline-all {
+  border: 1px solid var(--scene-hairline);
+}
+
+/* Contact shadow under every product cutout */
+.product-contact-shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.58) 0%,
+    rgba(0, 0, 0, 0.24) 42%,
+    transparent 74%
+  );
+  filter: blur(8px);
+}
+
+/* Film-grain SVG noise overlay (3–5%, soft-light) */
+.film-grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: var(--scene-grain-opacity);
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* Specular light sweep for Jewellery cards */
+@keyframes specularSweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-22deg);
+  }
+}
+
+.group:hover .specular-sweep {
+  animation: specularSweep 950ms var(--ease-out) forwards;
+}
+
+/* Link underline draw (LTR & RTL logical) */
+.editorial-link {
+  position: relative;
+  display: inline-block;
+}
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 320ms var(--ease-out);
+}
+[dir="rtl"] .editorial-link::after {
+  transform-origin: right center;
+}
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Reduced Motion — Section 8 & WCAG 2.2 AA */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 180ms !important;
+    scroll-behavior: auto !important;
+  }
+  .film-grain-overlay {
+    display: none;
+  }
+}

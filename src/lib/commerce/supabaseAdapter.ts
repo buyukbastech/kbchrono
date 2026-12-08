@@ -1,0 +1,252 @@
+import fs from "fs";
+import path from "path";
+import { createClient } from "@supabase/supabase-js";
+import { parseUsdPrice } from "@/lib/currency";
+import { SCENES, type SceneId } from "@/lib/scenes";
+import {
+  buildProprietaryName,
+  getDetailGalleryImages,
+  inferSceneFromProduct,
+  sanitizeCopy,
+} from "./sanitize";
+import type { CommerceProvider, Product, ProductVariant, WorldSlug } from "./types";
+
+const SUPABASE_URL =
+  process.env.NEXT_PUBLIC_SUPABASE_URL ||
+  "https://oghxgtjnibzfxnzhddye.supabase.co";
+const SUPABASE_KEY =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9naHhndGpuaWJ6ZnhuemhkZHllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MDQxODAsImV4cCI6MjA5MjE4MDE4MH0.rXRG65ZwDKsZYYHf9uogPT9fuvheDk3DxRVgLuQxnf4";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+interface RawRow {
+  id: string;
+  slug?: string | null;
+  name?: string | null;
+  sku?: string | null;
+  collection?: string | null;
+  category?: string | null;
+  price?: string | number | null;
+  stock?: number | null;
+  tagline?: string | null;
+  description?: string | null;
+  story?: string | null;
+  image?: string | null;
+  coverImage?: string | null;
+  images?: string[] | null;
+  galleryImages?: string[] | null;
+  movement?: string | null;
+  case_material?: string | null;
+  case_size?: string | null;
+  water_resistance?: string | null;
+  power_reserve?: string | null;
+  crystal?: string | null;
+  specs?: Record<string, string | null> | null;
+  translations?: any;
+  views_count?: number | null;
+  status?: string | null;
+}
+
+function classifyWorld(rawCategory: string): { world: WorldSlug; label: string } {
+  const c = rawCategory.toLowerCase().trim();
+  if (c === "rare bags") return { world: "rare-bags", label: "Rare Bags" };
+  if (c === "jewellery") return { world: "jewellery", label: "Jewellery" };
+  if (c === "personalization")
+    return { world: "personalization", label: "Personalization" };
+  if (c === "old money") return { world: "old-money", label: "Old Money" };
+  return { world: "collections", label: "Timepieces" };
+}
+
+function mapRawRowsToProducts(rows: RawRow[]): Product[] {
+  const worldCounters: Record<WorldSlug, number> = {
+    collections: 0,
+    "rare-bags": 0,
+    jewellery: 0,
+    personalization: 0,
+    "old-money": 0,
+  };
+
+  return rows.map((row) => {
+    const rawCat = String(row.collection ?? row.category ?? "").trim();
+    const { world, label } = classifyWorld(rawCat);
+    const idx = worldCounters[world]++;
+    const rawName = String(row.name || "");
+    const scene = inferSceneFromProduct(
+      `${rawName} ${row.translations?.metadata?.color || ""} ${row.translations?.metadata?.material || ""}`,
+      world
+    );
+
+    const { name, reference, subtitle } = buildProprietaryName(
+      world,
+      idx,
+      scene,
+      rawName
+    );
+    const coverImage = row.image || row.coverImage || "/og-image.png";
+    const galleryImages = getDetailGalleryImages(
+      coverImage,
+      row.images || row.galleryImages
+    );
+    const priceUsd = parseUsdPrice(row.price);
+
+    const cleanDesc =
+      sanitizeCopy(row.description || row.tagline) ||
+      `${subtitle}. Available through private concierge in Dubai and Istanbul.`;
+
+    const meta = row.translations?.metadata || {};
+    const specs = {
+      movement: sanitizeCopy(row.movement || row.specs?.movement) || undefined,
+      caseMaterial:
+        sanitizeCopy(row.case_material || row.specs?.case_material) || undefined,
+      caseSize: sanitizeCopy(row.case_size || row.specs?.case_size) || undefined,
+      waterResistance:
+        sanitizeCopy(row.water_resistance || row.specs?.water_resistance) ||
+        undefined,
+      powerReserve:
+        sanitizeCopy(row.power_reserve || row.specs?.power_reserve) || undefined,
+      crystal: sanitizeCopy(row.crystal || row.specs?.crystal) || undefined,
+      material: sanitizeCopy(meta.material) || undefined,
+      color: sanitizeCopy(meta.color) || undefined,
+      gender: sanitizeCopy(meta.range) || undefined,
+      type: sanitizeCopy(meta.type) || undefined,
+    };
+
+    const slug = `${reference.toLowerCase()}-${scene.toLowerCase()}`;
+    const legacySlug = row.slug ? String(row.slug) : null;
+
+    // Build real photo-based scene variants from the product's actual gallery angles
+    const variantScenes: SceneId[] = [
+      scene,
+      scene === "MIDNIGHT" ? "SAHARA" : "MIDNIGHT",
+      scene === "EMERALD" ? "OXBLOOD" : "EMERALD",
+      scene === "PEARL" ? "OXBLOOD" : "PEARL",
+    ];
+    const variantPool = [coverImage, ...galleryImages].slice(0, 4);
+    const variants: ProductVariant[] = variantPool.map((img, vIdx) => {
+      const vScene = variantScenes[vIdx % variantScenes.length];
+      return {
+        id: `${row.id}-v${vIdx}`,
+        label: vIdx === 0 ? SCENES[vScene].id : `${SCENES[vScene].id} · 0${vIdx + 1}`,
+        scene: vScene,
+        colorHex: SCENES[vScene].bg,
+        image: img,
+        priceUsd,
+      };
+    });
+
+    return {
+      id: String(row.id),
+      slug,
+      legacySlug,
+      reference,
+      name,
+      subtitle,
+      description: cleanDesc,
+      world,
+      worldLabel: label,
+      scene,
+      priceUsd,
+      stock: row.stock != null ? Number(row.stock) : null,
+      coverImage,
+      galleryImages,
+      specs,
+      variants,
+      viewsCount: Number(row.views_count || 0),
+    };
+  });
+}
+
+let cachedProducts: Product[] | null = null;
+let cachedAt = 0;
+const CACHE_TTL_MS = 5 * 60 * 1000;
+
+async function loadRawProducts(): Promise<RawRow[]> {
+  try {
+    const all: RawRow[] = [];
+    let offset = 0;
+    const pageSize = 500;
+    while (true) {
+      const { data, error } = await supabase
+        .from("products")
+        .select(
+          "id,slug,name,sku,collection,price,tagline,description,image,images,movement,case_material,case_size,water_resistance,power_reserve,crystal,translations,views_count,status"
+        )
+        .eq("status", "yayinda")
+        .order("id", { ascending: true })
+        .range(offset, offset + pageSize - 1);
+
+      if (error || !data || data.length === 0) break;
+      all.push(...(data as RawRow[]));
+      if (data.length < pageSize) break;
+      offset += pageSize;
+    }
+    if (all.length > 0) return all;
+  } catch {
+    // Fall through to audited local snapshot
+  }
+
+  try {
+    const auditPath = path.join(process.cwd(), "content", "audit.json");
+    if (fs.existsSync(auditPath)) {
+      const parsed = JSON.parse(fs.readFileSync(auditPath, "utf8"));
+      if (Array.isArray(parsed.products)) return parsed.products as RawRow[];
+    }
+  } catch {
+    // Empty fallback
+  }
+
+  return [];
+}
+
+export const supabaseCommerceProvider: CommerceProvider = {
+  async getAllProducts(): Promise<Product[]> {
+    const now = Date.now();
+    if (cachedProducts && now - cachedAt < CACHE_TTL_MS) {
+      return cachedProducts;
+    }
+    const raw = await loadRawProducts();
+    cachedProducts = mapRawRowsToProducts(raw);
+    cachedAt = now;
+    return cachedProducts;
+  },
+
+  async getProductsByWorld(world: WorldSlug): Promise<Product[]> {
+    const all = await this.getAllProducts();
+    return all.filter((p) => p.world === world);
+  },
+
+  async getProductBySlug(slug: string): Promise<Product | null> {
+    const all = await this.getAllProducts();
+    const target = decodeURIComponent(slug).toLowerCase().trim();
+    return (
+      all.find(
+        (p) =>
+          p.slug.toLowerCase() === target ||
+          (p.legacySlug && p.legacySlug.toLowerCase() === target) ||
+          p.id.toLowerCase() === target
+      ) || null
+    );
+  },
+
+  async getHeroProducts(): Promise<Record<SceneId, Product | null>> {
+    const all = await this.getAllProducts();
+    const watches = all.filter((p) => p.world === "collections");
+    const bags = all.filter((p) => p.world === "rare-bags");
+    const jewels = all.filter((p) => p.world === "jewellery");
+
+    const pick = (pool: Product[], scene: SceneId, fallbackIdx: number) =>
+      pool.find((p) => p.scene === scene && p.coverImage) ||
+      pool[fallbackIdx] ||
+      all[fallbackIdx] ||
+      null;
+
+    return {
+      MIDNIGHT: pick(watches, "MIDNIGHT", 0),
+      SAHARA: pick(watches, "SAHARA", 1),
+      EMERALD: pick(watches, "EMERALD", 2),
+      OXBLOOD: pick(bags, "OXBLOOD", 0),
+      PEARL: pick(jewels, "PEARL", 0),
+    };
+  },
+};

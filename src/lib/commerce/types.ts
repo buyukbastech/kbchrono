@@ -1,0 +1,57 @@
+import type { SceneId } from "@/lib/scenes";
+
+export type WorldSlug =
+  | "collections"
+  | "rare-bags"
+  | "jewellery"
+  | "personalization"
+  | "old-money";
+
+export interface ProductVariant {
+  id: string;
+  label: string;
+  scene: SceneId;
+  colorHex: string;
+  image: string;
+  priceUsd: number | null;
+}
+
+export interface ProductSpecs {
+  movement?: string;
+  caseMaterial?: string;
+  caseSize?: string;
+  waterResistance?: string;
+  powerReserve?: string;
+  crystal?: string;
+  material?: string;
+  color?: string;
+  gender?: string;
+  type?: string;
+}
+
+export interface Product {
+  id: string;
+  slug: string;
+  legacySlug: string | null;
+  reference: string;
+  name: string;
+  subtitle: string;
+  description: string;
+  world: WorldSlug;
+  worldLabel: string;
+  scene: SceneId;
+  priceUsd: number | null;
+  stock: number | null;
+  coverImage: string;
+  galleryImages: string[];
+  specs: ProductSpecs;
+  variants: ProductVariant[];
+  viewsCount: number;
+}
+
+export interface CommerceProvider {
+  getAllProducts(): Promise<Product[]>;
+  getProductsByWorld(world: WorldSlug): Promise<Product[]>;
+  getProductBySlug(slug: string): Promise<Product | null>;
+  getHeroProducts(): Promise<Record<SceneId, Product | null>>;
+}

@@ -1,0 +1,263 @@
+{
+  "brand": {
+    "name": "kbchrono",
+    "tagline": "Zaman, zarafetle saklanır.",
+    "metaDescription": "Dubai ve İstanbul merkezli özel lüks evi. Saatler, nadir çantalar, ince mücevher, zamansız gardırop ve kişiselleştirme."
+  },
+  "nav": {
+    "collections": "Koleksiyonlar",
+    "rareBags": "Nadir Çantalar",
+    "jewellery": "Mücevher",
+    "oldMoney": "Old Money",
+    "personalization": "Kişiselleştirme",
+    "contact": "İletişim",
+    "about": "Evimiz",
+    "search": "Arama",
+    "bag": "Çanta",
+    "wishlist": "Kayıtlılar",
+    "concierge": "Özel Danışman",
+    "menu": "Menü",
+    "close": "Kapat",
+    "newThisWeek": "Yeni gelenler"
+  },
+  "hero": {
+    "discover": "Parçayı keşfet",
+    "askConcierge": "Danışmana sor",
+    "scrollToExplore": "Keşfetmek için kaydır",
+    "pause": "Duraklat",
+    "play": "Oynat",
+    "scenes": {
+      "MIDNIGHT": {
+        "word": "MIDNIGHT",
+        "chapter": "01 — İmza",
+        "headline": "Çelik ve gölgede kesilen dinginlik",
+        "copy": "Oran, ağırlık ve sessiz mekanik hassasiyet için seçildi. Dubai'de özel sunuma hazır."
+      },
+      "SAHARA": {
+        "word": "SAHARA",
+        "chapter": "02 — Altın Saat",
+        "headline": "Fırçalanmış metal üzerinde sıcak ışık",
+        "copy": "Geç öğleden sonra traverteni ve çöl kumundan alınan tonlar. Akşamüstünden geceye dengeli duruş."
+      },
+      "EMERALD": {
+        "word": "EMERALD",
+        "chapter": "03 — Salon",
+        "headline": "Derin yeşil lake, ölçülü sükûnet",
+        "copy": "Ölçülü renk ve temiz geometri üzerine bir çalışma. Gösterişten uzak koleksiyoncular için."
+      },
+      "OXBLOOD": {
+        "word": "OXBLOOD",
+        "chapter": "04 — Arşiv",
+        "headline": "On yıllar boyunca saklanan yapısal deri",
+        "copy": "Doku, dikiş gerginliği ve aksesuar dengesiyle seçilmiş nadir arşiv çantaları. Özel talep ile."
+      },
+      "PEARL": {
+        "word": "PEARL",
+        "chapter": "05 — Gün Işığı",
+        "headline": "Yumuşak ışık ve sade montürler",
+        "copy": "Sessiz günlük kullanım için şekillendirilmiş ince mücevherler. Gürültüsüz parıltı."
+      }
+    }
+  },
+  "home": {
+    "manifesto": [
+      "Az parça tutuyoruz.",
+      "Her biri, alındığı mevsimden",
+      "daha uzun yaşamak için seçildi."
+    ],
+    "worlds": {
+      "eyebrow": "Dört Dünya",
+      "collections": { "title": "Saatler", "note": "Mekanik oran" },
+      "rareBags": { "title": "Nadir Çantalar", "note": "Arşiv" },
+      "jewellery": { "title": "Mücevher", "note": "Işık ve ışıltı" },
+      "oldMoney": { "title": "Old Money", "note": "Sessiz gardırop" }
+    },
+    "macro": {
+      "eyebrow": "Yakın İnceleme",
+      "headline": "Her yüzey gün ışığında kendini belli eder.",
+      "cta": "Koleksiyonları Keşfet"
+    },
+    "colourStage": {
+      "eyebrow": "Saat Sahnesi",
+      "addToBag": "Çantaya ekle",
+      "viewPiece": "Detayları gör"
+    },
+    "rail": {
+      "eyebrow": "Arşiv Askısı",
+      "headline": "Nadir çantalar, sakin bir düzende.",
+      "hint": "Askıyı sürükleyin veya incelemek için üzerine gelin",
+      "cta": "Arşive Gir"
+    },
+    "personalization": {
+      "eyebrow": "Kişiselleştirme",
+      "headline": "Sizinle kalanı işaretleyin.",
+      "copy": "Metal veya dokulu deri üzerinde canlı kazıma önizlemesi için Latin ya da Arapça harfler girin.",
+      "placeholder": "K · B",
+      "cta": "Konfigüratörü Aç"
+    },
+    "tray": {
+      "eyebrow": "Kadife Tepsi",
+      "headline": "Akşam için seçilmiş altı parça.",
+      "note": "İncelemek için bir parçayı seçin."
+    },
+    "lookbook": {
+      "eyebrow": "Old Money Editoryal",
+      "headline": "İlan etmeden giyinmek.",
+      "cta": "Editoryali Oku"
+    },
+    "salon": {
+      "eyebrow": "Dubai ve İstanbul",
+      "headline": "Özel ortamda inceleyin.",
+      "copy": "Dubai Business Bay Nobles Tower ve İstanbul Bebek butiklerimizde randevulu özel sunumlar.",
+      "cta": "Randevu al",
+      "hoursTodo": "[TODO: Özel salon çalışma saatlerini onaylayın]"
+    },
+    "promises": {
+      "p1": { "title": "Dubai ve İstanbul", "copy": "Dubai ve İstanbul'da aynı gün teslimat ve kapıda ödeme imkânı." },
+      "p2": { "title": "Sigortalı Teslimat", "copy": "[TODO: Uluslararası sigortalı kargo şartlarını ve sürelerini onaylayın]" },
+      "p3": { "title": "Özel Danışman", "copy": "WhatsApp üzerinden özel danışmanla doğrudan iletişim." },
+      "p4": { "title": "Özenli Sunum", "copy": "Siparişe özel mühürlü arşiv kutulama." }
+    },
+    "journal": {
+      "eyebrow": "Günlük ve Instagram",
+      "headline": "Alacakaranlıkta salondan.",
+      "handle": "@chrono.kb"
+    },
+    "privateList": {
+      "eyebrow": "Özel Liste",
+      "headline": "Yeni gelenleri ilk siz görün.",
+      "placeholder": "E-posta adresi",
+      "submit": "Katıl",
+      "confirmed": "Kaydedildi. Yeni parçalar ulaştığında haber vereceğiz."
+    }
+  },
+  "catalog": {
+    "all": "Tümü",
+    "world": "Dünya",
+    "scene": "Ton",
+    "material": "Materyal",
+    "color": "Renk",
+    "price": "Fiyat",
+    "reset": "Sıfırla",
+    "gridView": "Izgara",
+    "listView": "Liste",
+    "loadMore": "Daha fazla yükle",
+    "quickAdd": "Hızlı ekle",
+    "quickView": "Hızlı görünüm",
+    "noResults": "Seçili filtrelere uygun parça bulunamadı.",
+    "priceOnRequest": "Fiyat sorunuz",
+    "pieces": "parça",
+    "showing": "Gösterilen"
+  },
+  "product": {
+    "addToBag": "Çantaya ekle",
+    "reserveWhatsApp": "WhatsApp ile ayırt",
+    "personalize": "Kişiselleştir",
+    "requestPiece": "Bu parçayı talep et",
+    "details": "Detaylar",
+    "dimensions": "Ölçüler ve Özellikler",
+    "materials": "Materyal ve Yüzey",
+    "care": "Bakım",
+    "delivery": "Teslimat ve İade",
+    "pairsWell": "Uyumlu parçalar",
+    "recentlyViewed": "Son incelenenler",
+    "gallery": "Galeri",
+    "reference": "Referans",
+    "careCopy": "Doğrudan ısı ve nemden uzak saklayın. Metal yüzeyleri kuru, yumuşak bezle silin.",
+    "deliveryCopy": "Dubai ve İstanbul'da aynı gün teslimat ve kapıda ödeme. [TODO: Uluslararası gümrük, vergi ve iade politikasını onaylayın.]"
+  },
+  "bag": {
+    "title": "Çantanız",
+    "empty": "Çantanız şu an boş.",
+    "explore": "Koleksiyonları keşfet",
+    "giftWrap": "Arşiv hediye paketi ekle",
+    "giftNote": "Hediye notu",
+    "giftPlaceholder": "İsteğe bağlı el yazısı kart mesajı",
+    "subtotal": "Ara toplam",
+    "dutiesNote": "[TODO: Uluslararası gönderimler için vergi/gümrük notunu onaylayın]",
+    "checkout": "Siparişe geç",
+    "completeWhatsApp": "WhatsApp ile tamamla",
+    "remove": "Kaldır",
+    "added": "Çantaya eklendi"
+  },
+  "search": {
+    "placeholder": "Referans, materyal veya renk ile arayın",
+    "suggested": "Dünyalar",
+    "recent": "Son aramalar",
+    "noResults": "Eşleşen parça bulunamadı.",
+    "escHint": "Kapatmak için ESC"
+  },
+  "personalizationPage": {
+    "title": "Kişiselleştirme",
+    "subtitle": "Canlı Atölye Konfigüratörü",
+    "step1": "01 — Parça",
+    "step2": "02 — Kazıma",
+    "step3": "03 — Sunum",
+    "pieces": {
+      "caseback": "Saat Arka Kapağı",
+      "bagTag": "Deri Çanta Etiketi",
+      "band": "Kayış İçi"
+    },
+    "script": "Yazı Sistemi",
+    "latin": "Latin",
+    "arabic": "Arapça",
+    "font": "Yazı Tipi",
+    "placement": "Yerleşim",
+    "center": "Orta",
+    "lower": "Alt Kavis",
+    "textLabel": "Baş harfler veya yazı",
+    "giftBox": "Arşiv Hediye Kutusu",
+    "cardMessage": "Kart Mesajı",
+    "leadTime": "Tahmini hazırlık süresi: [TODO: X iş günü onaylayın]",
+    "sendRequest": "WhatsApp ile talep gönder"
+  },
+  "jewelleryPage": {
+    "title": "Mücevher",
+    "subtitle": "Işık ve Işıltı",
+    "sizeGuide": "Yüzük Ölçü Rehberi",
+    "stackBuilder": "Kombin Oluşturucu",
+    "stackHint": "Birlikte önizlemek için en fazla üç parça seçin.",
+    "addStack": "Kombini çantaya ekle"
+  },
+  "rareBagsPage": {
+    "title": "Arşiv",
+    "subtitle": "Nadir Çantalar",
+    "plinthView": "Kaide Görünümü",
+    "railView": "Askı Görünümü",
+    "requestTitle": "Arşiv Parçası Talebi",
+    "name": "Ad Soyad",
+    "whatsapp": "WhatsApp numarası",
+    "country": "Ülke / Şehir",
+    "preferredTime": "Tercih edilen görüşme saati",
+    "submitRequest": "WhatsApp ile gönder"
+  },
+  "oldMoneyPage": {
+    "title": "Old Money",
+    "subtitle": "Editoryal",
+    "chapters": {
+      "c1": { "num": "I.", "title": "Kulüp", "lead": "Sakin sabahlar için camel, şişe yeşili ve fırçalanmış dana derisi." },
+      "c2": { "num": "II.", "title": "Hafta Sonu", "lead": "Rahat silüetler, yumuşak süet ve yolculukla yumuşayan deri." },
+      "c3": { "num": "III.", "title": "Akşam", "lead": "Karanlık çöktüğünde oniks, gece laciverti ve ölçülü detaylar." }
+    },
+    "capsuleTitle": "On Parçalık Gardırop",
+    "capsuleCopy": "Mevsimler boyunca birbiriyle uyumlu çalışan on parça."
+  },
+  "footer": {
+    "shop": "Alışveriş",
+    "clientCare": "Müşteri Hizmetleri",
+    "theHouse": "Evimiz",
+    "contact": "İletişim",
+    "faq": "SSS",
+    "deliveryReturns": "Teslimat ve İade",
+    "privacy": "Gizlilik",
+    "terms": "Koşullar",
+    "dubai": "Dubai — Business Bay, Nobles Tower",
+    "istanbul": "İstanbul — Bebek, Vezirköşkü Sokak",
+    "rights": "© 2026 kbchrono. Tüm hakları saklıdır."
+  },
+  "notFound": {
+    "code": "4:04",
+    "headline": "Bu saat koleksiyonumuzda yer almıyor.",
+    "cta": "Koleksiyonlara dön"
+  }
+}

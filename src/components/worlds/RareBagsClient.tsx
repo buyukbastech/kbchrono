@@ -1,0 +1,232 @@
+"use client";
+
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { X } from "lucide-react";
+import type { Product } from "@/lib/commerce/types";
+import { useStage } from "@/components/providers/StageProvider";
+import { formatPrice } from "@/lib/currency";
+import { HangerRail } from "@/components/stage/HangerRail";
+import { buildWhatsAppUrl } from "@/components/shell/Concierge";
+
+/**
+ * /rare-bags: "The Archive"
+ * Dark OXBLOOD museum mood, cursor torch spotlight reveal on plinths,
+ * HangerRail alternative view toggle, and private piece request form.
+ */
+export function RareBagsClient({ products }: { products: Product[] }) {
+  const t = useTranslations("rareBagsPage");
+  const tCat = useTranslations("catalog");
+  const locale = useLocale();
+  const { setScene, currency } = useStage();
+
+  const [view, setView] = useState<"plinth" | "rail">("plinth");
+  const [visibleCount, setVisibleCount] = useState(24);
+  const [torch, setTorch] = useState({ x: 50, y: 50 });
+  const [requestPiece, setRequestPiece] = useState<Product | null>(null);
+  const [form, setForm] = useState({
+    name: "",
+    whatsapp: "",
+    country: "United Arab Emirates",
+    time: "Evening (Dubai GST)",
+  });
+
+  useEffect(() => {
+    setScene("OXBLOOD");
+  }, [setScene]);
+
+  const shown = products.slice(0, visibleCount);
+
+  const submitRequest = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!requestPiece) return;
+    const msg = [
+      `Archive Request — ${requestPiece.name} (${requestPiece.reference})`,
+      `Name: ${form.name}`,
+      `WhatsApp: ${form.whatsapp}`,
+      `Location: ${form.country}`,
+      `Preferred time: ${form.time}`,
+    ].join("\n");
+    window.open(buildWhatsAppUrl(msg), "_blank", "noopener,noreferrer");
+    setRequestPiece(null);
+  };
+
+  return (
+    <div
+      className="pt-28 pb-28 min-h-screen"
+      onMouseMove={(e) => {
+        setTorch({
+          x: (e.clientX / window.innerWidth) * 100,
+          y: (e.clientY / window.innerHeight) * 100,
+        });
+      }}
+      style={{
+        backgroundImage: `radial-gradient(420px circle at ${torch.x}% ${torch.y}%, rgba(201,169,110,0.12), transparent 65%)`,
+      }}
+    >
+      <div className="mx-auto max-w-stage px-5 lg:px-12">
+        {/* Header + Plinth / Rail Toggle */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 hairline-b">
+          <div className="space-y-3">
+            <p className="small-caps-label text-[#C9A96E]">
+              {t("subtitle")} · {products.length} {tCat("pieces")}
+            </p>
+            <h1 className="scene-word">{t("title")}</h1>
+          </div>
+
+          <div className="inline-flex hairline-all p-1 self-start">
+            <button
+              type="button"
+              onClick={() => setView("plinth")}
+              className={`min-h-[40px] px-4 small-caps-label transition-colors ${
+                view === "plinth" ? "bg-[#F3EFE7] text-[#0B0B0C]" : "opacity-65 hover:opacity-100"
+              }`}
+            >
+              {t("plinthView")}
+            </button>
+            <button
+              type="button"
+              onClick={() => setView("rail")}
+              className={`min-h-[40px] px-4 small-caps-label transition-colors ${
+                view === "rail" ? "bg-[#F3EFE7] text-[#0B0B0C]" : "opacity-65 hover:opacity-100"
+              }`}
+            >
+              {t("railView")}
+            </button>
+          </div>
+        </div>
+
+        {view === "rail" ? (
+          <HangerRail products={products} compact />
+        ) : (
+          <>
+            <div className="pt-12 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+              {shown.map((bag) => (
+                <article
+                  key={bag.id}
+                  className="group relative flex flex-col hairline-all bg-black/25 hover:border-[#C9A96E] transition-colors"
+                >
+                  <Link
+                    href={`/${locale}/watch/${bag.slug}`}
+                    className="relative aspect-[4/5] flex flex-col items-center justify-center p-6"
+                  >
+                    <img
+                      src={bag.coverImage}
+                      alt={bag.name}
+                      loading="lazy"
+                      className="max-h-[78%] max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="product-contact-shadow h-3 w-1/2 rounded-full mt-2" />
+                    <div className="h-2.5 w-3/4 rounded-[100%] bg-black/45 border border-white/10" />
+                  </Link>
+
+                  <div className="p-4 hairline-t space-y-2 flex-1 flex flex-col justify-between">
+                    <div>
+                      <p className="font-mono text-[10px] opacity-60">{bag.reference}</p>
+                      <h2 className="font-display text-base truncate">{bag.name}</h2>
+                      <p className="text-[11px] opacity-65 truncate">{bag.subtitle}</p>
+                      <p className="font-mono text-xs text-[#C9A96E] mt-1 tabular-nums">
+                        {formatPrice(bag.priceUsd, currency, locale)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setRequestPiece(bag)}
+                      className="mt-2 w-full min-h-[40px] hairline-all font-mono text-[10px] tracking-[0.16em] uppercase hover:bg-[#C9A96E] hover:text-[#0B0B0C] hover:border-[#C9A96E] transition-colors"
+                    >
+                      {t("requestTitle")}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {visibleCount < products.length && (
+              <div className="mt-16 flex flex-col items-center gap-3">
+                <p className="font-mono text-xs opacity-60 tabular-nums">
+                  {shown.length} / {products.length}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((c) => c + 24)}
+                  className="min-h-[48px] px-10 hairline-all small-caps-label hover:border-[#C9A96E]"
+                >
+                  {tCat("loadMore")}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Archive Request Modal */}
+      {requestPiece && (
+        <div
+          className="fixed inset-0 z-[170] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          onClick={() => setRequestPiece(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="w-full max-w-md bg-[#0B0B0C] text-[#F3EFE7] border border-white/15 p-6 sm:p-8 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="font-mono text-[10px] tracking-[0.18em] text-[#C9A96E]">
+                  {requestPiece.reference}
+                </p>
+                <h3 className="font-display text-2xl">{requestPiece.name}</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRequestPiece(null)}
+                className="p-2 opacity-70 hover:opacity-100"
+                aria-label="Close request modal"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form onSubmit={submitRequest} className="space-y-4">
+              <input
+                required
+                placeholder={t("name")}
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="w-full h-11 bg-transparent border border-white/20 px-3 text-sm focus:border-[#C9A96E] focus:outline-none"
+              />
+              <input
+                required
+                placeholder={t("whatsapp")}
+                value={form.whatsapp}
+                onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
+                className="w-full h-11 bg-transparent border border-white/20 px-3 text-sm focus:border-[#C9A96E] focus:outline-none"
+              />
+              <input
+                required
+                placeholder={t("country")}
+                value={form.country}
+                onChange={(e) => setForm({ ...form, country: e.target.value })}
+                className="w-full h-11 bg-transparent border border-white/20 px-3 text-sm focus:border-[#C9A96E] focus:outline-none"
+              />
+              <input
+                placeholder={t("preferredTime")}
+                value={form.time}
+                onChange={(e) => setForm({ ...form, time: e.target.value })}
+                className="w-full h-11 bg-transparent border border-white/20 px-3 text-sm focus:border-[#C9A96E] focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="w-full min-h-[48px] bg-[#C9A96E] text-[#0B0B0C] small-caps-label font-medium hover:opacity-90"
+              >
+                {t("submitRequest")}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

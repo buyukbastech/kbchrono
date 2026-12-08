@@ -1,0 +1,216 @@
+"use client";
+
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { Product } from "@/lib/commerce/types";
+import { SCENES } from "@/lib/scenes";
+import { MOTION, scrambleText } from "@/lib/motion";
+import { formatPrice } from "@/lib/currency";
+import { useStage } from "@/components/providers/StageProvider";
+
+/**
+ * Reference A: Colour-Flooding Product Stage
+ * - Giant ghost KBCHRONO at 6–8% opacity behind the product
+ * - Switching variant tilts/slides product in 3D and crossfades the full viewport background
+ * - Add to bag opens the BagDrawer
+ */
+export function ColourStage({
+  product,
+  syncGlobalScene = false,
+  compact = false,
+}: {
+  product: Product;
+  syncGlobalScene?: boolean;
+  compact?: boolean;
+}) {
+  const t = useTranslations("home.colourStage");
+  const locale = useLocale();
+  const { currency, addToBag, setScene, setCursorState } = useStage();
+
+  const variants = product.variants.length > 0
+    ? product.variants
+    : [
+        {
+          id: product.id,
+          label: product.scene,
+          scene: product.scene,
+          colorHex: SCENES[product.scene].bg,
+          image: product.coverImage,
+          priceUsd: product.priceUsd,
+        },
+      ];
+
+  const [idx, setIdx] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const active = variants[idx] || variants[0];
+  const theme = SCENES[active.scene];
+
+  const targetPrice = formatPrice(active.priceUsd, currency, locale);
+  const [displayPrice, setDisplayPrice] = useState(targetPrice);
+
+  useEffect(() => {
+    return scrambleText(targetPrice, setDisplayPrice, 280);
+  }, [targetPrice]);
+
+  useEffect(() => {
+    if (syncGlobalScene) {
+      setScene(active.scene, true);
+    }
+  }, [active.scene, syncGlobalScene, setScene]);
+
+  const go = useCallback(
+    (delta: number) => {
+      setDirection(delta);
+      setIdx((i) => (i + delta + variants.length) % variants.length);
+    },
+    [variants.length]
+  );
+
+  return (
+    <section
+      data-scene={active.scene}
+      className={`relative w-full overflow-hidden flex flex-col items-center justify-center transition-colors duration-700 ease-kb-out ${
+        compact ? "min-h-[78vh] py-20" : "min-h-[92vh] py-24"
+      }`}
+      style={{
+        backgroundColor: theme.bg,
+        color: theme.fg,
+      }}
+    >
+      {/* Giant cropped ghost wordmark behind product (6–8% opacity) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden select-none"
+      >
+        <span
+          className="font-display uppercase whitespace-nowrap tracking-[-0.03em]"
+          style={{
+            fontSize: "clamp(110px, 21vw, 340px)",
+            opacity: 0.07,
+            color: theme.fg,
+          }}
+        >
+          KBCHRONO
+        </span>
+      </div>
+
+      {/* Centered Product with 3D tilt sideways slide */}
+      <div className="relative z-10 flex flex-col items-center w-full max-w-stage px-5 lg:px-12">
+        <div
+          className="relative flex items-center justify-center w-64 h-64 sm:w-96 sm:h-96"
+          onMouseEnter={() => setCursorState("loupe", active.image)}
+          onMouseLeave={() => setCursorState("default")}
+        >
+          <AnimatePresence mode="wait" custom={direction}>
+            <motion.img
+              key={active.id}
+              src={active.image}
+              alt={`${product.name} — ${active.label}`}
+              custom={direction}
+              initial={{
+                opacity: 0,
+                x: direction * 64,
+                rotateY: direction * 14,
+                scale: 0.94,
+              }}
+              animate={{ opacity: 1, x: 0, rotateY: 0, scale: 1 }}
+              exit={{
+                opacity: 0,
+                x: direction * -64,
+                rotateY: direction * -14,
+                scale: 0.94,
+              }}
+              transition={{ duration: 0.65, ease: MOTION.ease.out }}
+              className="max-h-full max-w-full object-contain drop-shadow-[0_26px_42px_rgba(0,0,0,0.45)]"
+            />
+          </AnimatePresence>
+          <div className="product-contact-shadow absolute -bottom-2 h-5 w-48 sm:w-64 rounded-full" />
+        </div>
+
+        {/* Meta line, spaced variant name, scrambled price, controls */}
+        <div className="mt-10 flex flex-col items-center text-center gap-3">
+          <p className="font-mono text-[11px] tracking-[0.22em] uppercase opacity-70 tabular-nums">
+            {product.worldLabel} · {String(idx + 1).padStart(2, "0")} /{" "}
+            {String(variants.length).padStart(2, "0")}
+          </p>
+          <h2 className="font-display text-2xl sm:text-4xl tracking-[0.18em] uppercase">
+            {active.label}
+          </h2>
+          <p className="text-xs sm:text-sm opacity-75 max-w-md">
+            {product.name} — {product.subtitle}
+          </p>
+          <p className="font-mono text-lg tracking-[0.12em] pt-1 tabular-nums">
+            {displayPrice}
+          </p>
+
+          {/* Swatches + Arrows */}
+          {variants.length > 1 && (
+            <div className="flex items-center gap-5 pt-3">
+              <button
+                type="button"
+                onClick={() => go(-1)}
+                className="flex h-11 w-11 items-center justify-center border border-current/25 hover:border-current transition-colors"
+                aria-label="Previous variant"
+              >
+                <ChevronLeft className="h-4 w-4" strokeWidth={1.25} />
+              </button>
+
+              <div className="flex items-center gap-2.5">
+                {variants.map((v, vIdx) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => {
+                      setDirection(vIdx > idx ? 1 : -1);
+                      setIdx(vIdx);
+                    }}
+                    aria-label={v.label}
+                    className={`h-1.5 transition-all duration-300 ${
+                      vIdx === idx ? "w-8 opacity-100" : "w-3 opacity-35 hover:opacity-70"
+                    }`}
+                    style={{ backgroundColor: theme.fg }}
+                  />
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => go(1)}
+                className="flex h-11 w-11 items-center justify-center border border-current/25 hover:border-current transition-colors"
+                aria-label="Next variant"
+              >
+                <ChevronRight className="h-4 w-4" strokeWidth={1.25} />
+              </button>
+            </div>
+          )}
+
+          {/* Primary Actions */}
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-5">
+            <button
+              type="button"
+              onClick={() => addToBag(product, active.label)}
+              className="min-h-[48px] px-8 small-caps-label font-medium transition-opacity hover:opacity-90"
+              style={{
+                backgroundColor: theme.fg,
+                color: theme.bg,
+              }}
+            >
+              {t("addToBag")}
+            </button>
+            {!compact && (
+              <Link
+                href={`/${locale}/watch/${product.slug}`}
+                className="min-h-[48px] px-6 inline-flex items-center border border-current/30 small-caps-label hover:border-current transition-colors"
+              >
+                {t("viewPiece")}
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
