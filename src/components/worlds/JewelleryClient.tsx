@@ -113,7 +113,7 @@ export function JewelleryClient({ products }: { products: Product[] }) {
         </section>
 
         {/* Jewellery Grid with Specular Light Sweep + Loupe */}
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
           {products.map((item) => {
             const inStack = stack.some((s) => s.id === item.id);
             return (
@@ -125,7 +125,7 @@ export function JewelleryClient({ products }: { products: Product[] }) {
                   href={`/${locale}/watch/${item.slug}`}
                   onMouseEnter={() => setCursorState("loupe", item.coverImage)}
                   onMouseLeave={() => setCursorState("default")}
-                  className="relative aspect-[4/5] flex items-center justify-center p-8 overflow-hidden"
+                  className="relative aspect-[4/5] flex items-center justify-center p-4 sm:p-8 overflow-hidden"
                 >
                   <img
                     src={item.coverImage}

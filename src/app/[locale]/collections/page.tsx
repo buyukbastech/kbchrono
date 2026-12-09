@@ -32,11 +32,17 @@ export default async function CollectionsPage({
   const sp = await searchParams;
   setRequestLocale(locale);
 
-  const products = await commerce.getAllProducts();
+  const products = await commerce.getProductsByWorld("collections");
   const initialScene =
     sp.scene && ["MIDNIGHT", "SAHARA", "EMERALD", "OXBLOOD", "PEARL"].includes(sp.scene)
       ? (sp.scene as SceneId)
       : "all";
 
-  return <CollectionsClient products={products} initialScene={initialScene} />;
+  return (
+    <CollectionsClient
+      products={products}
+      initialWorld="collections"
+      initialScene={initialScene}
+    />
+  );
 }

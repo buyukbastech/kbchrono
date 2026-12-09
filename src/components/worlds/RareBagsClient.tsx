@@ -101,7 +101,7 @@ export function RareBagsClient({ products }: { products: Product[] }) {
           <HangerRail products={products} compact />
         ) : (
           <>
-            <div className="pt-12 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+            <div className="pt-8 sm:pt-12 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
               {shown.map((bag) => (
                 <article
                   key={bag.id}
@@ -109,7 +109,7 @@ export function RareBagsClient({ products }: { products: Product[] }) {
                 >
                   <Link
                     href={`/${locale}/watch/${bag.slug}`}
-                    className="relative aspect-[4/5] flex flex-col items-center justify-center p-6"
+                    className="relative aspect-[4/5] flex flex-col items-center justify-center p-3 sm:p-6"
                   >
                     <img
                       src={bag.coverImage}

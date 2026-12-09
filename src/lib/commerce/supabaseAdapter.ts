@@ -50,8 +50,8 @@ interface RawRow {
 
 function classifyWorld(rawCategory: string): { world: WorldSlug; label: string } {
   const c = rawCategory.toLowerCase().trim();
-  if (c === "rare bags") return { world: "rare-bags", label: "Rare Bags" };
-  if (c === "jewellery") return { world: "jewellery", label: "Jewellery" };
+  if (c === "rare bags" || c === "bags") return { world: "rare-bags", label: "Rare Bags" };
+  if (c === "jewellery" || c === "jewelry") return { world: "jewellery", label: "Jewellery" };
   if (c === "personalization")
     return { world: "personalization", label: "Personalization" };
   if (c === "old money") return { world: "old-money", label: "Old Money" };
@@ -112,6 +112,17 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       type: sanitizeCopy(meta.type) || undefined,
     };
 
+    const brand = rawCat || String(meta.model || "").trim() || label;
+    const filterMeta = {
+      collection: rawCat,
+      model: String(meta.model || "").trim(),
+      concept: String(meta.concept || "").trim(),
+      gender: String(meta.range || "").trim(),
+      type: String(meta.type || "").trim(),
+      material: String(meta.material || "").trim(),
+      color: String(meta.color || "").trim(),
+    };
+
     const slug = `${reference.toLowerCase()}-${scene.toLowerCase()}`;
     const legacySlug = row.slug ? String(row.slug) : null;
 
@@ -140,6 +151,8 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       slug,
       legacySlug,
       reference,
+      brand,
+      rawName,
       name,
       subtitle,
       description: cleanDesc,
@@ -151,6 +164,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       coverImage,
       galleryImages,
       specs,
+      filterMeta,
       variants,
       viewsCount: Number(row.views_count || 0),
     };

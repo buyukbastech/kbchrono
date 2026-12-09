@@ -29,11 +29,23 @@ export interface ProductSpecs {
   type?: string;
 }
 
+export interface ProductFilterMeta {
+  collection: string;
+  model: string;
+  concept: string;
+  gender: string;
+  type: string;
+  material: string;
+  color: string;
+}
+
 export interface Product {
   id: string;
   slug: string;
   legacySlug: string | null;
   reference: string;
+  brand: string;
+  rawName: string;
   name: string;
   subtitle: string;
   description: string;
@@ -45,6 +57,7 @@ export interface Product {
   coverImage: string;
   galleryImages: string[];
   specs: ProductSpecs;
+  filterMeta: ProductFilterMeta;
   variants: ProductVariant[];
   viewsCount: number;
 }

@@ -12,18 +12,11 @@ import {
 import { routing } from "@/i18n/routing";
 import { commerce } from "@/lib/commerce";
 import { StageProvider } from "@/components/providers/StageProvider";
-import { StageWebGLCanvas } from "@/components/webgl/StageWebGLCanvas";
 import { SmoothScroll } from "@/components/shell/SmoothScroll";
-import { Preloader } from "@/components/shell/Preloader";
-import { PageCurtain } from "@/components/shell/PageCurtain";
 import { Header } from "@/components/shell/Header";
-import { Footer } from "@/components/shell/Footer";
 import { BagDrawer } from "@/components/shell/BagDrawer";
 import { SearchOverlay } from "@/components/shell/SearchOverlay";
 import { QuickViewModal } from "@/components/shell/QuickViewModal";
-import { Concierge } from "@/components/shell/Concierge";
-import { BezelProgress } from "@/components/shell/BezelProgress";
-import { LoupeCursor } from "@/components/shell/LoupeCursor";
 import { YandexMetrika } from "@/components/analytics/YandexMetrika";
 
 const bodoni = Bodoni_Moda({
@@ -134,20 +127,12 @@ export default async function LocaleLayout({
       <body className="min-h-screen antialiased">
         <NextIntlClientProvider messages={messages}>
           <StageProvider initialCatalog={allProducts.slice(0, 60)}>
-            <StageWebGLCanvas />
-            <div className="film-grain-overlay" aria-hidden="true" />
             <SmoothScroll />
-            <Preloader />
-            <PageCurtain />
             <Header />
             <main className="relative z-10">{children}</main>
-            <Footer />
             <BagDrawer />
             <SearchOverlay />
             <QuickViewModal />
-            <Concierge />
-            <BezelProgress />
-            <LoupeCursor />
             <YandexMetrika />
           </StageProvider>
         </NextIntlClientProvider>

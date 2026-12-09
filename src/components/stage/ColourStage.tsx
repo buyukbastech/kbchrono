@@ -10,6 +10,10 @@ import { SCENES } from "@/lib/scenes";
 import { MOTION, scrambleText } from "@/lib/motion";
 import { formatPrice } from "@/lib/currency";
 import { useStage } from "@/components/providers/StageProvider";
+import {
+  extractProductPalette,
+  type ExtractedPalette,
+} from "@/lib/extractProductColor";
 
 /**
  * Reference A: Colour-Flooding Product Stage
@@ -45,8 +49,29 @@ export function ColourStage({
 
   const [idx, setIdx] = useState(0);
   const [direction, setDirection] = useState(1);
+  const [extracted, setExtracted] = useState<ExtractedPalette | null>(null);
   const active = variants[idx] || variants[0];
   const theme = SCENES[active.scene];
+
+  useEffect(() => {
+    let alive = true;
+    extractProductPalette(active.image, {
+      bg: theme.bg,
+      spotlight: "none",
+      fg: theme.fg,
+      muted: theme.fgMuted,
+      isLight: !theme.isDark,
+      toneName: active.label,
+    }).then((pal) => {
+      if (alive) setExtracted(pal);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [active.image, active.label, theme]);
+
+  const stageBg = extracted?.bg || theme.bg;
+  const stageFg = extracted?.fg || theme.fg;
 
   const targetPrice = formatPrice(active.priceUsd, currency, locale);
   const [displayPrice, setDisplayPrice] = useState(targetPrice);
@@ -76,8 +101,9 @@ export function ColourStage({
         compact ? "min-h-[78vh] py-20" : "min-h-[92vh] py-24"
       }`}
       style={{
-        backgroundColor: theme.bg,
-        color: theme.fg,
+        backgroundColor: stageBg,
+        color: stageFg,
+        backgroundImage: extracted?.spotlight || "none",
       }}
     >
       {/* Giant cropped ghost wordmark behind product (6–8% opacity) */}
