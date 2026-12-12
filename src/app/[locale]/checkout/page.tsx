@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStage } from "@/components/providers/StageProvider";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { formatPrice } from "@/lib/currency";
 import { buildWhatsAppUrl } from "@/components/shell/Concierge";
+import { getSupabaseBrowser } from "@/lib/supabaseBrowser";
 
 export default function CheckoutPage() {
   const t = useTranslations("bag");
   const locale = useLocale();
   const { bag, subtotalUsd, currency, giftWrap, giftNote } = useStage();
+  const { user, ready, openAuth } = useAuth();
 
   const [customer, setCustomer] = useState({
     name: "",
@@ -19,13 +22,74 @@ export default function CheckoutPage() {
     city: "Dubai",
     address: "",
   });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [orderNo, setOrderNo] = useState<string | null>(null);
+
+  // Prefill from the signed-in account
+  useEffect(() => {
+    if (!user) return;
+    setCustomer((c) => ({
+      ...c,
+      name: c.name || String(user.user_metadata?.full_name || ""),
+      email: c.email || user.email || "",
+      phone: c.phone || String(user.user_metadata?.phone || ""),
+    }));
+  }, [user]);
 
   const formattedSubtotal = formatPrice(subtotalUsd, currency, locale);
 
-  const onCompleteWhatsApp = (e: React.FormEvent) => {
+  const onCompleteWhatsApp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      openAuth("login");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+
+    // 1) Save the order to the database (server rejects anonymous / blocked users)
+    const { data, error: rpcError } = await getSupabaseBrowser().rpc(
+      "place_order",
+      {
+        p_customer_name: customer.name,
+        p_customer_email: customer.email,
+        p_customer_phone: customer.phone,
+        p_delivery_city: customer.city,
+        p_delivery_address: customer.address,
+        p_currency: currency,
+        p_gift_wrap: giftWrap,
+        p_gift_note: giftNote,
+        p_items: bag.map((i) => ({
+          product_id: i.product.id,
+          product_ref: i.product.reference,
+          product_name: i.product.rawName || i.product.name,
+          variant_label: i.variantLabel,
+          size: i.size || null,
+          quantity: i.quantity,
+          unit_price_usd: i.product.priceUsd || 0,
+        })),
+      }
+    );
+    setBusy(false);
+
+    if (rpcError) {
+      setError(
+        rpcError.message.includes("not_authenticated")
+          ? "Please sign in to place an order."
+          : rpcError.message.includes("account_blocked")
+          ? "This account cannot place orders. Please contact the concierge."
+          : "Your order could not be saved. Please try again or contact the concierge."
+      );
+      return;
+    }
+
+    const no = String(data || "");
+    setOrderNo(no);
+
+    // 2) Send the confirmation to the concierge on WhatsApp
     const lines = [
-      "kbchrono Order Confirmation Request",
+      `kbchrono Order ${no}`,
       `Client: ${customer.name} (${customer.phone}, ${customer.email})`,
       `Delivery: ${customer.city} — ${customer.address}`,
       "",
@@ -55,7 +119,30 @@ export default function CheckoutPage() {
           <h1 className="headline-display">{t("checkout")}</h1>
         </div>
 
-        {bag.length === 0 ? (
+        {!ready ? null : !user ? (
+          <div className="py-16 px-6 text-center space-y-5 hairline-all">
+            <p className="text-sm opacity-80 max-w-md mx-auto">
+              Orders can only be placed by signed-in clients. Please sign in, or create an account if you do not have one yet.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => openAuth("login")}
+                className="min-h-[48px] px-8 small-caps-label font-medium cursor-pointer"
+                style={{ backgroundColor: "var(--scene-fg)", color: "var(--scene-bg)" }}
+              >
+                Sign in
+              </button>
+              <button
+                type="button"
+                onClick={() => openAuth("register")}
+                className="min-h-[48px] px-8 hairline-all small-caps-label cursor-pointer hover:border-[var(--scene-accent)]"
+              >
+                Create account
+              </button>
+            </div>
+          </div>
+        ) : bag.length === 0 ? (
           <div className="py-16 text-center space-y-5 hairline-all">
             <p className="text-sm opacity-75">{t("empty")}</p>
             <Link
@@ -68,7 +155,7 @@ export default function CheckoutPage() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <form onSubmit={onCompleteWhatsApp} className="lg:col-span-7 space-y-4">
-              <p className="small-caps-label opacity-65">Client Details (Guest Checkout)</p>
+              <p className="small-caps-label opacity-65">Client Details</p>
               <input
                 required
                 placeholder="Full name"
@@ -110,9 +197,17 @@ export default function CheckoutPage() {
                 Online card gateway (Apple Pay / Google Pay): [TODO: Confirm payment provider integration]. Concierge WhatsApp & cash-on-delivery orders are live immediately.
               </div>
 
+              {error && <p className="text-xs text-red-400">{error}</p>}
+              {orderNo && (
+                <p className="text-xs" style={{ color: "var(--scene-accent)" }}>
+                  Order {orderNo} received. Our concierge will confirm it on WhatsApp.
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="w-full min-h-[52px] small-caps-label font-medium hover:opacity-90"
+                disabled={busy}
+                className="w-full min-h-[52px] small-caps-label font-medium hover:opacity-90 disabled:opacity-60"
                 style={{
                   backgroundColor: "var(--scene-fg)",
                   color: "var(--scene-bg)",

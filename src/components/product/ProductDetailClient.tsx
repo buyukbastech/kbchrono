@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, Plus, Minus } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { ColourStage } from "@/components/stage/ColourStage";
+import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
 import { buildWhatsAppUrl } from "@/components/shell/Concierge";
@@ -30,6 +31,7 @@ export function ProductDetailClient({
   const { currency, addToBag, setCursorState, openQuickView } = useStage();
 
   const sizes = SIZES_BY_WORLD[product.world] || ["Standard"];
+  const galleryImages = product.galleryImages;
   const [size, setSize] = useState(sizes[0]);
   const [qty, setQty] = useState(1);
   const [openAcc, setOpenAcc] = useState<string>("details");
@@ -63,38 +65,38 @@ export function ProductDetailClient({
 
   return (
     <div>
-      {/* Top: Colour Stage (Reference A) synced to global scene */}
+      {/* Top colour stage; the cutout cover remains here, outside the gallery. */}
       <ColourStage product={product} syncGlobalScene compact />
 
-      {/* Below: Ordered Uploaded Gallery + Sticky Buy Panel */}
+      {/* Original backgrounded gallery + sticky buy panel */}
       <section className="py-20 lg:py-28">
         <div className="mx-auto max-w-stage px-5 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left: Ordered Gallery Images (real uploaded photos, skipping cover) */}
           <div className="lg:col-span-7 space-y-6">
             <p className="small-caps-label opacity-55">
-              {t("gallery")} ({product.galleryImages.length})
+              {t("gallery")} ({galleryImages.length})
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {product.galleryImages.map((img, idx) => (
+              {galleryImages.map((img, idx) => (
                 <button
                   key={`${img}-${idx}`}
                   type="button"
                   onClick={() => openQuickView(product)}
                   onMouseEnter={() => setCursorState("loupe", img)}
                   onMouseLeave={() => setCursorState("default")}
-                  className={`relative overflow-hidden hairline-all bg-[#0B0B0C] ${
+                  className={`relative overflow-hidden hairline-all bg-[var(--scene-surface)] flex items-center justify-center p-4 sm:p-6 ${
                     idx === 0 ? "sm:col-span-2 aspect-[4/3]" : "aspect-[4/5]"
                   }`}
                 >
-                  <img
+                  <SmartProductImage
                     src={img}
-                    alt={`${product.name} — view ${idx + 1}`}
+                    alt={`${product.rawName || product.name} — view ${idx + 1}`}
                     loading={idx === 0 ? "eager" : "lazy"}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-kb-out hover:scale-105"
+                    className="max-h-full max-w-full object-contain transition-transform duration-700 ease-kb-out hover:scale-105 drop-shadow-[0_18px_28px_rgba(0,0,0,0.35)]"
                   />
-                  <span className="absolute bottom-3 end-3 font-mono text-[10px] tracking-[0.18em] bg-black/70 px-2.5 py-1 text-[#F3EFE7]">
+                  <span className="absolute bottom-3 end-3 font-mono text-[10px] tracking-[0.18em] bg-black/45 backdrop-blur-sm px-2.5 py-1 text-[#F3EFE7]">
                     {String(idx + 1).padStart(2, "0")} /{" "}
-                    {String(product.galleryImages.length).padStart(2, "0")}
+                    {String(galleryImages.length).padStart(2, "0")}
                   </span>
                 </button>
               ))}

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Menu, X, Search, ShoppingBag } from "lucide-react";
+import { Menu, X, Search, ShoppingBag, User as UserIcon, LogOut } from "lucide-react";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { useStage } from "@/components/providers/StageProvider";
 import { CURRENCIES, type CurrencyCode } from "@/lib/currency";
 
@@ -19,6 +20,7 @@ export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { currency, setCurrency, bagCount, setBagOpen, setSearchOpen } = useStage();
+  const { user, openAuth, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -71,12 +73,6 @@ export function Header() {
 
           {/* Center: Clean ultra-minimal nav links */}
           <nav className="hidden lg:flex items-center gap-7" aria-label="Primary">
-            <Link
-              href={`/${locale}`}
-              className="font-mono text-[10px] tracking-[0.22em] uppercase opacity-75 hover:opacity-100 transition-opacity"
-            >
-              HOME
-            </Link>
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -130,6 +126,20 @@ export function Header() {
 
             <button
               type="button"
+              onClick={() => (user ? signOut() : openAuth("login"))}
+              aria-label={user ? "Sign out" : "Sign in"}
+              title={user ? `${user.email} — sign out` : "Sign in / Register"}
+              className="flex h-11 w-11 items-center justify-center opacity-75 hover:opacity-100 transition-opacity cursor-pointer"
+            >
+              {user ? (
+                <LogOut className="h-4 w-4" strokeWidth={1.35} />
+              ) : (
+                <UserIcon className="h-4 w-4" strokeWidth={1.35} />
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setBagOpen(true)}
               aria-label={`${t("bag")} (${bagCount})`}
               className="relative flex h-11 w-11 items-center justify-center opacity-85 hover:opacity-100 transition-opacity cursor-pointer"
@@ -174,13 +184,6 @@ export function Header() {
           </div>
 
           <div className="flex flex-col gap-6">
-            <Link
-              href={`/${locale}`}
-              onClick={() => setMobileOpen(false)}
-              className="font-sans font-light text-2xl tracking-[0.18em] uppercase border-b border-white/10 pb-4"
-            >
-              HOME
-            </Link>
             {navItems.map((item) => (
               <Link
                 key={item.href}

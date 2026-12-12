@@ -10,7 +10,7 @@ import React, {
   useState,
 } from "react";
 import { getTimeBasedScene, type SceneId } from "@/lib/scenes";
-import type { CurrencyCode } from "@/lib/currency";
+import { CURRENCIES, type CurrencyCode } from "@/lib/currency";
 import type { Product } from "@/lib/commerce/types";
 
 export type CursorMode = "default" | "loupe" | "drag" | "view";
@@ -90,7 +90,7 @@ export function StageProvider({
   initialCatalog?: Product[];
 }) {
   const [scene, setSceneState] = useState<SceneId>("MIDNIGHT");
-  const [currency, setCurrencyState] = useState<CurrencyCode>("AED");
+  const [currency, setCurrencyState] = useState<CurrencyCode>("USD");
   const [bag, setBag] = useState<BagItem[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
   const [giftWrap, setGiftWrap] = useState(false);
@@ -114,7 +114,7 @@ export function StageProvider({
       document.documentElement.dataset.scene = initialScene;
 
       const savedCur = localStorage.getItem("kb_currency") as CurrencyCode | null;
-      if (savedCur) setCurrencyState(savedCur);
+      if (savedCur && CURRENCIES.includes(savedCur)) setCurrencyState(savedCur);
 
       const savedBag = localStorage.getItem("kb_bag");
       if (savedBag) setBag(JSON.parse(savedBag));
@@ -186,6 +186,7 @@ export function StageProvider({
     }
   }, []);
 
+  // Adding to the bag is open to everyone; only placing an order requires an account.
   const addToBag = useCallback(
     (product: Product, variantLabel?: string, size?: string, qty = 1) => {
       const vLabel = variantLabel || product.variants[0]?.label || product.scene;

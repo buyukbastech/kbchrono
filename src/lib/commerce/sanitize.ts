@@ -255,15 +255,11 @@ export function getDetailGalleryImages(
   const list = Array.isArray(rawImages)
     ? rawImages.filter(
         (img): img is string => typeof img === "string" && img.trim().length > 0
-      )
+      ).map((img) => img.trim())
     : [];
   const unique = Array.from(new Set(list));
-  if (unique.length > 1) {
-    const withoutCover = coverImage
-      ? unique.filter((u) => u !== coverImage)
-      : unique.slice(1);
-    return withoutCover.length > 0 ? withoutCover : unique.slice(1);
-  }
-  if (unique.length === 1) return unique;
-  return coverImage ? [coverImage] : [];
+  if (!coverImage) return unique.slice(1);
+
+  const normalizedCover = coverImage.trim();
+  return unique.filter((image) => image !== normalizedCover);
 }

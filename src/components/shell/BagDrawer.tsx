@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { X, Plus, Minus, Trash2 } from "lucide-react";
 import { useStage } from "@/components/providers/StageProvider";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { formatPrice } from "@/lib/currency";
 import { buildWhatsAppUrl } from "./Concierge";
 
@@ -13,6 +14,7 @@ import { buildWhatsAppUrl } from "./Concierge";
 export function BagDrawer() {
   const t = useTranslations("bag");
   const locale = useLocale();
+  const { user, requireAuth } = useAuth();
   const {
     bag,
     bagOpen,
@@ -199,19 +201,20 @@ export function BagDrawer() {
             <div className="grid grid-cols-1 gap-2.5">
               <Link
                 href={`/${locale}/checkout`}
-                onClick={() => setBagOpen(false)}
+                onClick={(e) => {
+                  if (!user) {
+                    e.preventDefault();
+                    requireAuth(() => {
+                      window.location.href = `/${locale}/checkout`;
+                    });
+                    return;
+                  }
+                  setBagOpen(false);
+                }}
                 className="flex min-h-[48px] items-center justify-center bg-[#C9A96E] text-[#0B0B0C] small-caps-label font-medium hover:opacity-90 transition-opacity"
               >
                 {t("checkout")}
               </Link>
-              <a
-                href={buildWhatsAppUrl(whatsappSummary)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-[48px] items-center justify-center border border-white/20 text-[#F3EFE7] small-caps-label hover:border-[#C9A96E] hover:text-[#C9A96E] transition-colors"
-              >
-                {t("completeWhatsApp")}
-              </a>
             </div>
           </div>
         )}

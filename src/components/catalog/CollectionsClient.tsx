@@ -11,6 +11,7 @@ import type { SceneId } from "@/lib/scenes";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
 import { CursorRevealList } from "@/components/stage/CursorRevealList";
+import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { prefersReducedMotion } from "@/lib/motion";
 
 gsap.registerPlugin(Flip);
@@ -438,7 +439,6 @@ export function CollectionsClient({
             className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6"
           >
             {shown.map((item) => {
-              const secondImg = item.galleryImages[0];
               const isSaved = wishlist.includes(item.id);
               return (
                 <article
@@ -465,22 +465,12 @@ export function CollectionsClient({
                     onMouseLeave={() => setCursorState("default")}
                     className="relative aspect-[4/5] w-full overflow-hidden flex items-center justify-center p-3 sm:p-6"
                   >
-                    <img
+                    <SmartProductImage
                       src={item.coverImage}
                       alt={item.rawName || item.name}
                       loading="lazy"
-                      className={`max-h-full max-w-full object-contain transition-all duration-500 ${
-                        secondImg ? "group-hover:opacity-0 group-hover:scale-95" : "group-hover:scale-105"
-                      }`}
+                      className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
                     />
-                    {secondImg && (
-                      <img
-                        src={secondImg}
-                        alt={`${item.rawName || item.name} alternate view`}
-                        loading="lazy"
-                        className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                      />
-                    )}
                     <div className="product-contact-shadow absolute bottom-4 h-3 w-1/2 rounded-full group-hover:opacity-0 transition-opacity" />
                   </Link>
 

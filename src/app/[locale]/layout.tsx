@@ -12,6 +12,8 @@ import {
 import { routing } from "@/i18n/routing";
 import { commerce } from "@/lib/commerce";
 import { StageProvider } from "@/components/providers/StageProvider";
+import { AuthProvider } from "@/components/providers/AuthProvider";
+import { AuthModal } from "@/components/shell/AuthModal";
 import { SmoothScroll } from "@/components/shell/SmoothScroll";
 import { Header } from "@/components/shell/Header";
 import { BagDrawer } from "@/components/shell/BagDrawer";
@@ -126,6 +128,7 @@ export default async function LocaleLayout({
     <html lang={locale} dir={dir} className={fontVars} data-scene="MIDNIGHT">
       <body className="min-h-screen antialiased">
         <NextIntlClientProvider messages={messages}>
+          <AuthProvider>
           <StageProvider initialCatalog={allProducts.slice(0, 60)}>
             <SmoothScroll />
             <Header />
@@ -133,8 +136,10 @@ export default async function LocaleLayout({
             <BagDrawer />
             <SearchOverlay />
             <QuickViewModal />
+            <AuthModal />
             <YandexMetrika />
           </StageProvider>
+          </AuthProvider>
         </NextIntlClientProvider>
       </body>
     </html>

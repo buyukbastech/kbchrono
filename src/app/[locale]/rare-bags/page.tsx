@@ -10,7 +10,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   return {
-    title: "The Archive — Rare Bags",
+    title: "Rare Bags — KBCHRONO",
     description: "Structured leather archive bags curated for collectors in Dubai and Istanbul.",
     alternates: {
       canonical: `/${locale}/rare-bags`,

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
@@ -10,6 +10,15 @@ import { SCENES } from "@/lib/scenes";
 import { MOTION, scrambleText } from "@/lib/motion";
 import { formatPrice } from "@/lib/currency";
 import { useStage } from "@/components/providers/StageProvider";
+import { useCutoutSrc } from "@/components/ui/SmartProductImage";
+
+function CutoutMotionImg({
+  src,
+  ...rest
+}: { src: string } & Omit<React.ComponentProps<typeof motion.img>, "src">) {
+  const out = useCutoutSrc(src);
+  return <motion.img src={out} {...rest} />;
+}
 import {
   extractProductPalette,
   type ExtractedPalette,
@@ -50,6 +59,7 @@ export function ColourStage({
   const [idx, setIdx] = useState(0);
   const [direction, setDirection] = useState(1);
   const [extracted, setExtracted] = useState<ExtractedPalette | null>(null);
+  const previousGlobalPalette = useRef<Record<string, string> | null>(null);
   const active = variants[idx] || variants[0];
   const theme = SCENES[active.scene];
 
@@ -72,6 +82,53 @@ export function ColourStage({
 
   const stageBg = extracted?.bg || theme.bg;
   const stageFg = extracted?.fg || theme.fg;
+
+  useEffect(() => {
+    if (!syncGlobalScene) return;
+    const root = document.documentElement;
+    const paletteVars = [
+      "--scene-bg",
+      "--scene-fg",
+      "--scene-fg-muted",
+      "--scene-surface",
+      "--scene-hairline",
+    ];
+
+    if (!previousGlobalPalette.current) {
+      previousGlobalPalette.current = Object.fromEntries(
+        paletteVars.map((name) => [name, root.style.getPropertyValue(name)])
+      );
+    }
+
+    root.style.setProperty("--scene-bg", stageBg);
+    root.style.setProperty("--scene-fg", stageFg);
+    root.style.setProperty(
+      "--scene-fg-muted",
+      `color-mix(in srgb, ${stageFg} 68%, ${stageBg})`
+    );
+    root.style.setProperty(
+      "--scene-surface",
+      `color-mix(in srgb, ${stageFg} 4%, ${stageBg})`
+    );
+    root.style.setProperty(
+      "--scene-hairline",
+      `color-mix(in srgb, ${stageFg} 15%, transparent)`
+    );
+  }, [stageBg, stageFg, syncGlobalScene]);
+
+  useEffect(() => {
+    return () => {
+      const previous = previousGlobalPalette.current;
+      if (!syncGlobalScene || !previous) return;
+
+      const root = document.documentElement;
+      Object.entries(previous).forEach(([name, value]) => {
+        if (value) root.style.setProperty(name, value);
+        else root.style.removeProperty(name);
+      });
+      previousGlobalPalette.current = null;
+    };
+  }, [syncGlobalScene]);
 
   const targetPrice = formatPrice(active.priceUsd, currency, locale);
   const [displayPrice, setDisplayPrice] = useState(targetPrice);
@@ -116,7 +173,7 @@ export function ColourStage({
           style={{
             fontSize: "clamp(110px, 21vw, 340px)",
             opacity: 0.07,
-            color: theme.fg,
+            color: stageFg,
           }}
         >
           KBCHRONO
@@ -131,7 +188,7 @@ export function ColourStage({
           onMouseLeave={() => setCursorState("default")}
         >
           <AnimatePresence mode="wait" custom={direction}>
-            <motion.img
+            <CutoutMotionImg
               key={active.id}
               src={active.image}
               alt={`${product.name} — ${active.label}`}
@@ -159,8 +216,14 @@ export function ColourStage({
         {/* Meta line, spaced variant name, scrambled price, controls */}
         <div className="mt-10 flex flex-col items-center text-center gap-3">
           <p className="font-mono text-[11px] tracking-[0.22em] uppercase opacity-70 tabular-nums">
-            {product.worldLabel} · {String(idx + 1).padStart(2, "0")} /{" "}
-            {String(variants.length).padStart(2, "0")}
+            {product.worldLabel}
+            {!compact && (
+              <>
+                {" · "}
+                {String(idx + 1).padStart(2, "0")} /{" "}
+                {String(variants.length).padStart(2, "0")}
+              </>
+            )}
           </p>
           <h2 className="font-display text-2xl sm:text-4xl tracking-[0.18em] uppercase">
             {active.label}
@@ -173,7 +236,8 @@ export function ColourStage({
           </p>
 
           {/* Swatches + Arrows */}
-          {variants.length > 1 && (
+          {/* Product detail page (compact): single fixed model, no prev/next or dashes */}
+          {!compact && variants.length > 1 && (
             <div className="flex items-center gap-5 pt-3">
               <button
                 type="button"

@@ -1,6 +1,6 @@
-export type CurrencyCode = "AED" | "USD" | "EUR" | "SAR" | "TRY";
+export type CurrencyCode = "EUR" | "TRY" | "USD";
 
-export const CURRENCIES: CurrencyCode[] = ["AED", "USD", "EUR", "SAR", "TRY"];
+export const CURRENCIES: CurrencyCode[] = ["EUR", "TRY", "USD"];
 
 /**
  * Indicative FX rates relative to USD (base prices in Supabase are in USD).
@@ -8,9 +8,7 @@ export const CURRENCIES: CurrencyCode[] = ["AED", "USD", "EUR", "SAR", "TRY"];
  */
 export const USD_EXCHANGE_RATES: Record<CurrencyCode, number> = {
   USD: 1,
-  AED: 3.6725,
   EUR: 0.92,
-  SAR: 3.75,
   TRY: 38.5,
 };
 

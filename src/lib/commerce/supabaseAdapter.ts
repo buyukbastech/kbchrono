@@ -83,10 +83,15 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       scene,
       rawName
     );
-    const coverImage = row.image || row.coverImage || "/og-image.png";
+    const coverImage =
+      row.image ||
+      row.coverImage ||
+      row.images?.[0] ||
+      row.galleryImages?.[0] ||
+      "/og-image.png";
     const galleryImages = getDetailGalleryImages(
       coverImage,
-      row.images || row.galleryImages
+      row.images?.length ? row.images : row.galleryImages
     );
     const priceUsd = parseUsdPrice(row.price);
 
@@ -255,10 +260,15 @@ export const supabaseCommerceProvider: CommerceProvider = {
       all[fallbackIdx] ||
       null;
 
+    const hulk = watches.find((p) => {
+      const n = p.rawName.toLowerCase();
+      return n.includes("hulk") && n.includes("116610");
+    });
+
     return {
       MIDNIGHT: pick(watches, "MIDNIGHT", 0),
       SAHARA: pick(watches, "SAHARA", 1),
-      EMERALD: pick(watches, "EMERALD", 2),
+      EMERALD: hulk || pick(watches, "EMERALD", 2),
       OXBLOOD: pick(bags, "OXBLOOD", 0),
       PEARL: pick(jewels, "PEARL", 0),
     };

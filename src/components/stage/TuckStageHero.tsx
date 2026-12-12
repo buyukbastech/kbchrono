@@ -13,6 +13,16 @@ import {
   extractProductPalette,
   type ExtractedPalette,
 } from "@/lib/extractProductColor";
+import { useCutoutSrc } from "@/components/ui/SmartProductImage";
+
+/** Cover photo policy: always shown as a transparent PNG cutout (no white box). */
+function CutoutMotionImg({
+  src,
+  ...rest
+}: { src: string } & Omit<React.ComponentProps<typeof motion.img>, "src">) {
+  const out = useCutoutSrc(src);
+  return <motion.img src={out} {...rest} />;
+}
 
 interface StageSlide {
   id: string;
@@ -71,15 +81,20 @@ const EASE_LUXURY = [0.22, 1, 0.36, 1] as const;
 
 export function TuckStageHero({
   heroProducts,
+  initialMobile,
 }: {
   heroProducts: Record<SceneId, Product | null>;
+  initialMobile: boolean;
 }) {
   const t = useTranslations("brand");
   const locale = useLocale();
   const { currency, addToBag, setScene, bagOpen, searchOpen } = useStage();
+  const [isMobile, setIsMobile] = useState(initialMobile);
 
   const slides = (
-    ["OXBLOOD", "SAHARA", "EMERALD", "MIDNIGHT", "PEARL"] as SceneId[]
+    (isMobile
+      ? ["EMERALD", "OXBLOOD", "SAHARA", "MIDNIGHT", "PEARL"]
+      : ["OXBLOOD", "SAHARA", "EMERALD", "MIDNIGHT", "PEARL"]) as SceneId[]
   ).reduce<StageSlide[]>((acc, sceneId) => {
     const product = heroProducts[sceneId];
     if (!product) return acc;
@@ -121,12 +136,26 @@ export function TuckStageHero({
   }, [slides.length]);
 
   // Unified timeline index: -1 = Overview (5-piece lineup), 0..slides.length-1 = Stage slides
-  const [stageIndex, setStageIndex] = useState<number>(-1);
+  const [stageIndex, setStageIndex] = useState<number>(initialMobile ? 0 : -1);
   const [direction, setDirection] = useState<number>(1);
   const wheelLock = useRef<number>(0);
   const wheelAccum = useRef<number>(0);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
+
+  // Keep the presentation in sync when responsive tools or users resize the viewport.
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const syncViewportMode = () => {
+      const mobile = media.matches;
+      setIsMobile(mobile);
+      setStageIndex(mobile ? 0 : -1);
+    };
+
+    syncViewportMode();
+    media.addEventListener("change", syncViewportMode);
+    return () => media.removeEventListener("change", syncViewportMode);
+  }, []);
 
   const mode = stageIndex < 0 ? "overview" : "stage";
   const activeIdx = Math.max(0, stageIndex);
@@ -168,6 +197,10 @@ export function TuckStageHero({
       if (slides.length === 0) return;
       setDirection(delta > 0 ? 1 : -1);
       setStageIndex((prev) => {
+        if (isMobile) {
+          const current = prev < 0 ? 0 : prev;
+          return (current + delta + slides.length) % slides.length;
+        }
         // Forward from Overview -> Slide 0
         if (prev === -1 && delta > 0) return 0;
         // Backward from Overview -> wrap cleanly to last slide
@@ -179,7 +212,7 @@ export function TuckStageHero({
         return prev + (delta > 0 ? 1 : -1);
       });
     },
-    [slides.length]
+    [slides.length, isMobile]
   );
 
   // Keyboard controls (Arrows + Escape)
@@ -192,14 +225,14 @@ export function TuckStageHero({
       } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
         e.preventDefault();
         stepSlide(-1);
-      } else if (e.key === "Escape" && mode === "stage") {
+      } else if (e.key === "Escape" && mode === "stage" && !isMobile) {
         setDirection(-1);
         setStageIndex(-1);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [stepSlide, mode, bagOpen, searchOpen]);
+  }, [stepSlide, mode, bagOpen, searchOpen, isMobile]);
 
   // Native non-passive mouse wheel listener so middle-wheel forward & backward
   // ALWAYS drives smooth bidirectional motion without Lenis or browser scroll interference
@@ -328,7 +361,7 @@ export function TuckStageHero({
                       className="group flex-shrink-0 w-[132px] sm:w-[168px] lg:w-auto snap-center flex flex-col items-center gap-3 sm:gap-4 focus:outline-none cursor-pointer"
                     >
                       <div className="relative w-full aspect-square flex items-center justify-center p-2">
-                        <motion.img
+                        <CutoutMotionImg
                           layoutId={`hero-piece-${slide.id}`}
                           src={slide.product.coverImage}
                           alt={slide.product.name}
@@ -398,7 +431,7 @@ export function TuckStageHero({
                       transition={{ duration: 0.72, ease: EASE_LUXURY }}
                       className="relative flex flex-col items-center justify-center h-full"
                     >
-                      <motion.img
+                      <CutoutMotionImg
                         layoutId={`hero-piece-${activeSlide.id}`}
                         src={activeSlide.product.coverImage}
                         alt={activeSlide.product.name}
@@ -515,16 +548,18 @@ export function TuckStageHero({
                 <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setDirection(-1);
-                  setStageIndex(-1);
-                }}
-                className="ms-4 font-mono text-[9px] tracking-[0.22em] uppercase opacity-55 hover:opacity-100 transition-opacity cursor-pointer"
-              >
-                ALL
-              </button>
+              {!isMobile && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDirection(-1);
+                    setStageIndex(-1);
+                  }}
+                  className="ms-4 font-mono text-[9px] tracking-[0.22em] uppercase opacity-55 hover:opacity-100 transition-opacity cursor-pointer"
+                >
+                  ALL
+                </button>
+              )}
             </div>
           ) : (
             <p
