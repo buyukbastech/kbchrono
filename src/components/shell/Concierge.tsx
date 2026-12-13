@@ -17,7 +17,7 @@ export function Concierge() {
   const t = useTranslations("nav");
   const pathname = usePathname();
 
-  const message = `Hello kbchrono concierge. I am viewing ${pathname} and would like private assistance.`;
+  const message = t("conciergeWaMessage", { path: pathname });
 
   return (
     <a

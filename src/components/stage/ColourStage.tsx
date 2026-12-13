@@ -11,6 +11,7 @@ import { MOTION, scrambleText } from "@/lib/motion";
 import { formatPrice } from "@/lib/currency";
 import { useStage } from "@/components/providers/StageProvider";
 import { useCutoutSrc } from "@/components/ui/SmartProductImage";
+import { localizeProduct } from "@/lib/commerce/localize";
 
 function CutoutMotionImg({
   src,
@@ -41,6 +42,7 @@ export function ColourStage({
 }) {
   const t = useTranslations("home.colourStage");
   const locale = useLocale();
+  const locProd = localizeProduct(product, locale);
   const { currency, addToBag, setScene, setCursorState } = useStage();
 
   const variants = product.variants.length > 0
@@ -216,9 +218,9 @@ export function ColourStage({
         {/* Meta line, real brand & product name, scrambled price, controls */}
         <div className="mt-10 flex flex-col items-center text-center gap-3">
           <p className="font-mono text-[11px] tracking-[0.22em] uppercase opacity-70 tabular-nums">
-            {product.brand}
-            {product.brand.toLowerCase() !== product.worldLabel.toLowerCase() &&
-              ` · ${product.worldLabel}`}
+            {locProd.brand}
+            {locProd.brand.toLowerCase() !== locProd.worldLabel.toLowerCase() &&
+              ` · ${locProd.worldLabel}`}
             {!compact && (
               <>
                 {" · "}
@@ -228,12 +230,12 @@ export function ColourStage({
             )}
           </p>
           <h2 className="font-display text-2xl sm:text-4xl tracking-[0.06em] uppercase max-w-2xl leading-tight">
-            {product.name}
+            {locProd.name}
           </h2>
-          {product.subtitle &&
-            product.subtitle.toLowerCase() !== product.name.toLowerCase() && (
+          {locProd.subtitle &&
+            locProd.subtitle.toLowerCase() !== locProd.name.toLowerCase() && (
               <p className="text-xs sm:text-sm opacity-75 max-w-md">
-                {product.subtitle}
+                {locProd.subtitle}
               </p>
             )}
           <p className="font-mono text-lg tracking-[0.12em] pt-1 tabular-nums">

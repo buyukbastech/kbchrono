@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { commerce } from "@/lib/commerce";
 import { OldMoneyClient } from "@/components/worlds/OldMoneyClient";
 
@@ -9,9 +9,11 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "oldMoneyPage" });
+  const tBrand = await getTranslations({ locale, namespace: "brand" });
   return {
-    title: "Old Money — The Editorial",
-    description: "Three editorial chapters and a ten-piece capsule wardrobe in camel, navy, cream, and bottle green.",
+    title: `${t("title")} — ${t("subtitle")}`,
+    description: tBrand("metaDescription"),
     alternates: {
       canonical: `/${locale}/old-money`,
       languages: { en: "/en/old-money", ar: "/ar/old-money", tr: "/tr/old-money" },

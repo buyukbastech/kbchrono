@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { commerce } from "@/lib/commerce";
 import { RareBagsClient } from "@/components/worlds/RareBagsClient";
 
@@ -9,9 +9,11 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "rareBagsPage" });
+  const tBrand = await getTranslations({ locale, namespace: "brand" });
   return {
-    title: "Rare Bags — KBCHRONO",
-    description: "Structured leather archive bags curated for collectors in Dubai and Istanbul.",
+    title: `${t("title")} — ${t("subtitle")}`,
+    description: tBrand("metaDescription"),
     alternates: {
       canonical: `/${locale}/rare-bags`,
       languages: { en: "/en/rare-bags", ar: "/ar/rare-bags", tr: "/tr/rare-bags" },

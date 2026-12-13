@@ -200,7 +200,7 @@ export function JewelleryClient({ products }: { products: Product[] }) {
                 <tr className="border-b border-black/15 text-start">
                   <th className="py-2 text-start">EU</th>
                   <th className="py-2 text-start">US</th>
-                  <th className="py-2 text-end">Inside Ø</th>
+                  <th className="py-2 text-end">{t("insideDiameter")}</th>
                 </tr>
               </thead>
               <tbody>

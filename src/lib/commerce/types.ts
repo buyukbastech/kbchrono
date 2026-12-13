@@ -39,6 +39,15 @@ export interface ProductFilterMeta {
   color: string;
 }
 
+export type LocaleCode = "en" | "tr" | "ar";
+
+export interface ProductLocaleOverride {
+  name?: string;
+  collection?: string;
+  tagline?: string;
+  description?: string;
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -60,6 +69,7 @@ export interface Product {
   filterMeta: ProductFilterMeta;
   variants: ProductVariant[];
   viewsCount: number;
+  localized?: Partial<Record<LocaleCode, ProductLocaleOverride>>;
 }
 
 export interface CommerceProvider {

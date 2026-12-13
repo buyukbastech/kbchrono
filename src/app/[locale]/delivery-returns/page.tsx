@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Delivery & Returns",
-  description: "Dubai and Istanbul same-day delivery, cash on delivery, and international shipping terms.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "pages.deliveryReturns" });
+  return {
+    title: t("headline"),
+  };
+}
 
 export default async function DeliveryReturnsPage({
   params,
@@ -13,25 +20,26 @@ export default async function DeliveryReturnsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "pages.deliveryReturns" });
 
   return (
     <div className="pt-32 pb-28 min-h-screen">
       <article className="mx-auto max-w-3xl px-5 lg:px-12 space-y-8">
         <div className="pb-8 hairline-b space-y-3">
           <p className="small-caps-label" style={{ color: "var(--scene-accent)" }}>
-            Client Care
+            {t("eyebrow")}
           </p>
-          <h1 className="headline-display">Delivery & Returns</h1>
+          <h1 className="headline-display">{t("headline")}</h1>
         </div>
         <div className="space-y-4 text-sm sm:text-base opacity-80 leading-relaxed">
           <p>
-            <strong>Dubai & Istanbul:</strong> Same-day courier delivery and cash on delivery are available within Dubai and Istanbul.
+            <strong>{t("localTitle")}</strong> {t("localBody")}
           </p>
           <p>
-            <strong>International Destinations:</strong> [TODO: Confirm insured courier partners, transit times, and whether duties and taxes are included or payable on arrival.]
+            <strong>{t("intlTitle")}</strong> {t("intlBody")}
           </p>
           <p>
-            <strong>Returns & Exchanges:</strong> [TODO: Confirm return eligibility window, unworn condition requirements, and non-returnable personalized items policy.]
+            <strong>{t("returnsTitle")}</strong> {t("returnsBody")}
           </p>
         </div>
       </article>

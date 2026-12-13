@@ -48,13 +48,13 @@ export function PersonalizationClient({ products }: { products: Product[] }) {
     : "var(--font-bodoni)";
 
   const waMsg = [
-    "Personalization Request — kbchrono Atelier",
-    `Piece: ${piece}`,
-    `Script: ${script}`,
-    `Text: "${text}"`,
-    `Font: ${font} · Placement: ${placement}`,
-    `Archival Gift Box: ${giftBox ? "Yes" : "No"}`,
-    cardMessage ? `Card Message: "${cardMessage}"` : "",
+    t("waHeader"),
+    `${t("waPiece")}: ${t(`pieces.${piece}`)}`,
+    `${t("waScript")}: ${t(script)}`,
+    `${t("waText")}: "${text}"`,
+    `${t("waFont")}: ${t(`fonts.${font}`)} · ${t("waPlacement")}: ${t(placement)}`,
+    `${t("waGiftBox")}: ${giftBox ? t("yes") : t("no")}`,
+    cardMessage ? `${t("waCardMessage")}: "${cardMessage}"` : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -245,7 +245,7 @@ export function PersonalizationClient({ products }: { products: Product[] }) {
                           font === f ? "border-[var(--scene-accent)]" : "opacity-55"
                         }`}
                       >
-                        {f}
+                        {t(`fonts.${f}`)}
                       </button>
                     ))}
                   </div>
@@ -313,7 +313,9 @@ export function PersonalizationClient({ products }: { products: Product[] }) {
         {/* Existing Bespoke Accessories from Catalog */}
         {products.length > 0 && (
           <section className="pt-16 hairline-t">
-            <p className="small-caps-label mb-8 opacity-60">Atelier Pieces ({products.length})</p>
+            <p className="small-caps-label mb-8 opacity-60">
+              {t("atelierPieces")} ({products.length})
+            </p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
               {products.map((item) => (
                 <Link

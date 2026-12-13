@@ -156,6 +156,26 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       };
     });
 
+    const trObj = row.translations || {};
+    const pickLocale = (key: "en" | "tr" | "ar") => {
+      const entry = trObj?.[key];
+      if (!entry || typeof entry !== "object") return undefined;
+      const out = {
+        name: cleanField(entry.name),
+        collection: cleanField(entry.collection),
+        tagline: cleanField(entry.tagline),
+        description: cleanField(entry.description),
+      };
+      return out.name || out.collection || out.tagline || out.description
+        ? out
+        : undefined;
+    };
+    const localized = {
+      en: pickLocale("en"),
+      tr: pickLocale("tr"),
+      ar: pickLocale("ar"),
+    };
+
     return {
       id: String(row.id),
       slug,
@@ -177,6 +197,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       filterMeta,
       variants,
       viewsCount: Number(row.views_count || 0),
+      localized,
     };
   });
 }

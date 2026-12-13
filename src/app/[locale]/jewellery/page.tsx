@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { commerce } from "@/lib/commerce";
 import { JewelleryClient } from "@/components/worlds/JewelleryClient";
 
@@ -9,9 +9,11 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "jewelleryPage" });
+  const tBrand = await getTranslations({ locale, namespace: "brand" });
   return {
-    title: "Jewellery — Light and Glint",
-    description: "Fine jewellery pieces shaped for quiet daily wear, with interactive stack builder.",
+    title: `${t("title")} — ${t("subtitle")}`,
+    description: tBrand("metaDescription"),
     alternates: {
       canonical: `/${locale}/jewellery`,
       languages: { en: "/en/jewellery", ar: "/ar/jewellery", tr: "/tr/jewellery" },

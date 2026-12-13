@@ -127,8 +127,8 @@ export function Header() {
             <button
               type="button"
               onClick={() => (user ? signOut() : openAuth("login"))}
-              aria-label={user ? "Sign out" : "Sign in"}
-              title={user ? `${user.email} — sign out` : "Sign in / Register"}
+              aria-label={user ? t("signOut") : t("signIn")}
+              title={user ? `${user.email} — ${t("signOut")}` : t("signIn")}
               className="flex h-11 w-11 items-center justify-center opacity-75 hover:opacity-100 transition-opacity cursor-pointer"
             >
               {user ? (

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { commerce } from "@/lib/commerce";
 import { CollectionsClient } from "@/components/catalog/CollectionsClient";
 import type { SceneId } from "@/lib/scenes";
@@ -10,10 +10,11 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const tNav = await getTranslations({ locale, namespace: "nav" });
+  const tBrand = await getTranslations({ locale, namespace: "brand" });
   return {
-    title: "Collections",
-    description:
-      "Explore kbchrono timepieces, rare archive bags, fine jewellery, and tailored wardrobe pieces.",
+    title: tNav("collections"),
+    description: tBrand("metaDescription"),
     alternates: {
       canonical: `/${locale}/collections`,
       languages: { en: "/en/collections", ar: "/ar/collections", tr: "/tr/collections" },

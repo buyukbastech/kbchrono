@@ -10,6 +10,7 @@ import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
 import { buildWhatsAppUrl } from "@/components/shell/Concierge";
+import { localizeProduct } from "@/lib/commerce/localize";
 
 const SIZES_BY_WORLD: Record<string, string[]> = {
   collections: ["36 mm", "39 mm", "41 mm"],
@@ -28,9 +29,13 @@ export function ProductDetailClient({
 }) {
   const t = useTranslations("product");
   const locale = useLocale();
+  const locProd = localizeProduct(product, locale);
   const { currency, addToBag, setCursorState, openQuickView } = useStage();
 
-  const sizes = SIZES_BY_WORLD[product.world] || ["Standard"];
+  const rawSizes = SIZES_BY_WORLD[product.world] || ["Standard"];
+  const formatSizeLabel = (s: string) =>
+    s === "Standard" ? t("standard") : s === "Bespoke" ? t("bespoke") : s;
+  const sizes = rawSizes;
   const galleryImages = product.galleryImages;
   const [size, setSize] = useState(sizes[0]);
   const [qty, setQty] = useState(1);
@@ -51,16 +56,25 @@ export function ProductDetailClient({
   }, [product.id]);
 
   const priceText = formatPrice(product.priceUsd, currency, locale);
-  const waMsg = `Hello kbchrono concierge. I would like to reserve ${product.name} (${product.reference}), size ${size}, quantity ${qty} (${priceText}).`;
+  const waMsg = t("reserveWaMessage", {
+    name: locProd.name,
+    ref: product.reference,
+    size: formatSizeLabel(size),
+    qty,
+    price: priceText,
+  });
 
   const specEntries = [
-    { label: "Movement", value: product.specs.movement },
-    { label: "Case Material", value: product.specs.caseMaterial || product.specs.material },
-    { label: "Size", value: product.specs.caseSize },
-    { label: "Water Resistance", value: product.specs.waterResistance },
-    { label: "Power Reserve", value: product.specs.powerReserve },
-    { label: "Crystal", value: product.specs.crystal },
-    { label: "Colour", value: product.specs.color },
+    { label: t("specLabels.movement"), value: locProd.specs.movement },
+    {
+      label: t("specLabels.caseMaterial"),
+      value: locProd.specs.caseMaterial || locProd.specs.material,
+    },
+    { label: t("specLabels.size"), value: locProd.specs.caseSize },
+    { label: t("specLabels.waterResistance"), value: locProd.specs.waterResistance },
+    { label: t("specLabels.powerReserve"), value: locProd.specs.powerReserve },
+    { label: t("specLabels.crystal"), value: locProd.specs.crystal },
+    { label: t("specLabels.color"), value: locProd.specs.color },
   ].filter((s) => Boolean(s.value));
 
   return (
@@ -107,17 +121,17 @@ export function ProductDetailClient({
           <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-8 p-6 sm:p-8 hairline-all bg-[var(--scene-surface)]">
             <div className="space-y-3">
               <p className="font-mono text-[11px] tracking-[0.2em] uppercase" style={{ color: "var(--scene-accent)" }}>
-                {product.brand} · {t("reference")} {product.reference}
+                {locProd.brand} · {t("reference")} {product.reference}
               </p>
-              <h1 className="font-display text-3xl sm:text-4xl">{product.name}</h1>
-              <p className="text-sm opacity-75 leading-relaxed">{product.subtitle}</p>
+              <h1 className="font-display text-3xl sm:text-4xl">{locProd.name}</h1>
+              <p className="text-sm opacity-75 leading-relaxed">{locProd.subtitle}</p>
               <p className="font-mono text-2xl pt-2 tabular-nums">{priceText}</p>
             </div>
 
             {/* Size + Qty */}
             <div className="space-y-4 pt-2 hairline-t">
               <div>
-                <p className="small-caps-label opacity-60 mb-2">Size</p>
+                <p className="small-caps-label opacity-60 mb-2">{t("size")}</p>
                 <div className="flex flex-wrap gap-2">
                   {sizes.map((s) => (
                     <button
@@ -130,14 +144,14 @@ export function ProductDetailClient({
                           : "opacity-60 hover:opacity-100"
                       }`}
                     >
-                      {s}
+                      {formatSizeLabel(s)}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="small-caps-label opacity-60">Qty</span>
+                <span className="small-caps-label opacity-60">{t("qty")}</span>
                 <div className="inline-flex items-center hairline-all">
                   <button
                     type="button"
@@ -197,7 +211,7 @@ export function ProductDetailClient({
                 {
                   id: "details",
                   title: t("details"),
-                  body: <p className="text-xs sm:text-sm opacity-75 leading-relaxed">{product.description}</p>,
+                  body: <p className="text-xs sm:text-sm opacity-75 leading-relaxed">{locProd.description}</p>,
                 },
                 {
                   id: "specs",
@@ -213,7 +227,7 @@ export function ProductDetailClient({
                         ))}
                       </dl>
                     ) : (
-                      <p className="text-xs opacity-65">{product.subtitle}</p>
+                      <p className="text-xs opacity-65">{locProd.subtitle}</p>
                     ),
                 },
                 {
@@ -273,7 +287,7 @@ export function ProductDetailClient({
                     />
                   </div>
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] opacity-60 truncate">
-                    {item.brand}
+                    {localizeProduct(item, locale).brand}
                   </p>
                   <p className="font-display text-base truncate">{item.name}</p>
                   <p className="font-mono text-xs mt-1 tabular-nums" style={{ color: "var(--scene-accent)" }}>

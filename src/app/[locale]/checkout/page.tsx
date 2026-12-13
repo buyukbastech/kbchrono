@@ -11,6 +11,7 @@ import { getSupabaseBrowser } from "@/lib/supabaseBrowser";
 
 export default function CheckoutPage() {
   const t = useTranslations("bag");
+  const tc = useTranslations("checkout");
   const locale = useLocale();
   const { bag, subtotalUsd, currency, giftWrap, giftNote } = useStage();
   const { user, ready, openAuth } = useAuth();
@@ -76,10 +77,10 @@ export default function CheckoutPage() {
     if (rpcError) {
       setError(
         rpcError.message.includes("not_authenticated")
-          ? "Please sign in to place an order."
+          ? tc("errAuth")
           : rpcError.message.includes("account_blocked")
-          ? "This account cannot place orders. Please contact the concierge."
-          : "Your order could not be saved. Please try again or contact the concierge."
+          ? tc("errBlocked")
+          : tc("errGeneric")
       );
       return;
     }
@@ -89,9 +90,9 @@ export default function CheckoutPage() {
 
     // 2) Send the confirmation to the concierge on WhatsApp
     const lines = [
-      `kbchrono Order ${no}`,
-      `Client: ${customer.name} (${customer.phone}, ${customer.email})`,
-      `Delivery: ${customer.city} — ${customer.address}`,
+      tc("waOrderTitle", { orderNo: no }),
+      `${tc("waClient")}: ${customer.name} (${customer.phone}, ${customer.email})`,
+      `${tc("waDelivery")}: ${customer.city} — ${customer.address}`,
       "",
       ...bag.map(
         (i) =>
@@ -101,8 +102,8 @@ export default function CheckoutPage() {
             locale
           )})`
       ),
-      giftWrap ? `Gift wrap: Yes${giftNote ? ` — "${giftNote}"` : ""}` : "",
-      `Subtotal: ${formattedSubtotal} (${currency})`,
+      giftWrap ? `${tc("waGiftWrap")}: ${tc("waYes")}${giftNote ? ` — "${giftNote}"` : ""}` : "",
+      `${tc("waSubtotal")}: ${formattedSubtotal} (${currency})`,
     ]
       .filter(Boolean)
       .join("\n");
@@ -122,7 +123,7 @@ export default function CheckoutPage() {
         {!ready ? null : !user ? (
           <div className="py-16 px-6 text-center space-y-5 hairline-all">
             <p className="text-sm opacity-80 max-w-md mx-auto">
-              Orders can only be placed by signed-in clients. Please sign in, or create an account if you do not have one yet.
+              {tc("loginRequired")}
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <button
@@ -131,14 +132,14 @@ export default function CheckoutPage() {
                 className="min-h-[48px] px-8 small-caps-label font-medium cursor-pointer"
                 style={{ backgroundColor: "var(--scene-fg)", color: "var(--scene-bg)" }}
               >
-                Sign in
+                {tc("signIn")}
               </button>
               <button
                 type="button"
                 onClick={() => openAuth("register")}
                 className="min-h-[48px] px-8 hairline-all small-caps-label cursor-pointer hover:border-[var(--scene-accent)]"
               >
-                Create account
+                {tc("createAccount")}
               </button>
             </div>
           </div>
@@ -155,10 +156,10 @@ export default function CheckoutPage() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <form onSubmit={onCompleteWhatsApp} className="lg:col-span-7 space-y-4">
-              <p className="small-caps-label opacity-65">Client Details</p>
+              <p className="small-caps-label opacity-65">{tc("clientDetails")}</p>
               <input
                 required
-                placeholder="Full name"
+                placeholder={tc("fullName")}
                 value={customer.name}
                 onChange={(e) => setCustomer({ ...customer, name: e.target.value })}
                 className="w-full h-12 bg-transparent px-4 text-sm hairline-all focus:border-[var(--scene-accent)] focus:outline-none"
@@ -166,41 +167,41 @@ export default function CheckoutPage() {
               <input
                 required
                 type="email"
-                placeholder="Email address"
+                placeholder={tc("email")}
                 value={customer.email}
                 onChange={(e) => setCustomer({ ...customer, email: e.target.value })}
                 className="w-full h-12 bg-transparent px-4 text-sm hairline-all focus:border-[var(--scene-accent)] focus:outline-none"
               />
               <input
                 required
-                placeholder="WhatsApp / Phone"
+                placeholder={tc("phone")}
                 value={customer.phone}
                 onChange={(e) => setCustomer({ ...customer, phone: e.target.value })}
                 className="w-full h-12 bg-transparent px-4 text-sm hairline-all focus:border-[var(--scene-accent)] focus:outline-none"
               />
               <input
                 required
-                placeholder="City / Country"
+                placeholder={tc("city")}
                 value={customer.city}
                 onChange={(e) => setCustomer({ ...customer, city: e.target.value })}
                 className="w-full h-12 bg-transparent px-4 text-sm hairline-all focus:border-[var(--scene-accent)] focus:outline-none"
               />
               <textarea
                 rows={3}
-                placeholder="Delivery address (Same-day COD available in Dubai & Istanbul)"
+                placeholder={tc("address")}
                 value={customer.address}
                 onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
                 className="w-full bg-transparent p-4 text-sm hairline-all focus:border-[var(--scene-accent)] focus:outline-none"
               />
 
               <div className="p-4 hairline-all text-xs opacity-70">
-                Online card gateway (Apple Pay / Google Pay): [TODO: Confirm payment provider integration]. Concierge WhatsApp & cash-on-delivery orders are live immediately.
+                {tc("paymentNote")}
               </div>
 
               {error && <p className="text-xs text-red-400">{error}</p>}
               {orderNo && (
                 <p className="text-xs" style={{ color: "var(--scene-accent)" }}>
-                  Order {orderNo} received. Our concierge will confirm it on WhatsApp.
+                  {tc("orderConfirmed", { orderNo })}
                 </p>
               )}
 
@@ -218,7 +219,7 @@ export default function CheckoutPage() {
             </form>
 
             <aside className="lg:col-span-5 p-6 hairline-all bg-[var(--scene-surface)] space-y-5 h-fit">
-              <p className="small-caps-label opacity-65">Order Summary</p>
+              <p className="small-caps-label opacity-65">{tc("orderSummary")}</p>
               <div className="space-y-4">
                 {bag.map((item) => (
                   <div key={item.key} className="flex justify-between gap-3 text-xs pb-3 hairline-b">

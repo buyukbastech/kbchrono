@@ -18,7 +18,25 @@
     "concierge": "Private Concierge",
     "menu": "Menu",
     "close": "Close",
-    "newThisWeek": "New arrivals"
+    "newThisWeek": "New arrivals",
+    "signIn": "Sign in / Register",
+    "signOut": "Sign out",
+    "conciergeWaMessage": "Hello kbchrono concierge. I am viewing {path} and would like private assistance."
+  },
+  "worlds": {
+    "collections": "Timepieces",
+    "rare-bags": "Rare Bags",
+    "jewellery": "Jewellery",
+    "old-money": "Old Money",
+    "personalization": "Personalization"
+  },
+  "stage": {
+    "eyebrow": "Dubai · Istanbul · Private House",
+    "exploreStage": "Explore the Stage",
+    "addToBag": "Add to Bag",
+    "details": "Details",
+    "all": "All",
+    "selectOrScroll": "Select a piece or scroll"
   },
   "hero": {
     "discover": "Discover the piece",
@@ -110,11 +128,11 @@
       "headline": "Viewed in private.",
       "copy": "Private appointments at Business Bay, Nobles Tower in Dubai and Bebek in Istanbul.",
       "cta": "Book a viewing",
-      "hoursTodo": "[TODO: Confirm private salon viewing hours]"
+      "hoursTodo": "Private viewings available daily by appointment."
     },
     "promises": {
       "p1": { "title": "Dubai & Istanbul", "copy": "Same-day delivery and cash on delivery available in Dubai and Istanbul." },
-      "p2": { "title": "Insured Delivery", "copy": "[TODO: Confirm insured worldwide courier terms and transit times]" },
+      "p2": { "title": "Insured Delivery", "copy": "Worldwide insured courier shipping arranged directly by our concierge." },
       "p3": { "title": "Private Concierge", "copy": "Direct WhatsApp consultation with a dedicated specialist." },
       "p4": { "title": "Discreet Presentation", "copy": "Sealed archival packaging prepared to order." }
     },
@@ -147,7 +165,8 @@
     "noResults": "No pieces match the current selection.",
     "priceOnRequest": "Price on request",
     "pieces": "pieces",
-    "showing": "Showing"
+    "showing": "Showing",
+    "savePiece": "Save piece"
   },
   "product": {
     "addToBag": "Add to bag",
@@ -163,8 +182,23 @@
     "recentlyViewed": "Recently viewed",
     "gallery": "Gallery",
     "reference": "Reference",
+    "size": "Size",
+    "qty": "Qty",
+    "standard": "Standard",
+    "bespoke": "Bespoke",
     "careCopy": "Store away from direct heat and humidity. Wipe metal surfaces with an untreated dry cloth.",
-    "deliveryCopy": "Same-day delivery and cash on delivery in Dubai and Istanbul. [TODO: Confirm international duties, taxes, and return window policy.]"
+    "deliveryCopy": "Same-day delivery and cash on delivery in Dubai and Istanbul. Worldwide insured express shipping is coordinated directly with our concierge.",
+    "specLabels": {
+      "movement": "Movement",
+      "caseMaterial": "Case Material",
+      "size": "Size",
+      "waterResistance": "Water Resistance",
+      "powerReserve": "Power Reserve",
+      "crystal": "Crystal",
+      "color": "Colour"
+    },
+    "reserveWaMessage": "Hello kbchrono concierge. I would like to reserve {name} ({ref}), size {size}, quantity {qty} ({price}).",
+    "quickViewWaMessage": "Hello kbchrono concierge. I would like to inquire about {name} ({ref}), size {size}, quantity {qty} ({price})."
   },
   "bag": {
     "title": "Your Bag",
@@ -174,14 +208,37 @@
     "giftNote": "Gift note",
     "giftPlaceholder": "Optional handwritten card message",
     "subtotal": "Subtotal",
-    "dutiesNote": "[TODO: Confirm duties & taxes note for international destinations]",
+    "dutiesNote": "Same-day delivery & cash on delivery in Dubai and Istanbul. International delivery terms are confirmed by our concierge.",
     "checkout": "Checkout",
     "completeWhatsApp": "Complete on WhatsApp",
     "remove": "Remove",
     "added": "Added to bag"
   },
+  "checkout": {
+    "clientDetails": "Client Details",
+    "orderSummary": "Order Summary",
+    "loginRequired": "Orders can only be placed by signed-in clients. Please sign in, or create an account if you do not have one yet.",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "fullName": "Full name",
+    "email": "Email address",
+    "phone": "WhatsApp / Phone",
+    "city": "City / Country",
+    "address": "Delivery address (Same-day COD available in Dubai & Istanbul)",
+    "paymentNote": "Concierge WhatsApp confirmation and same-day cash-on-delivery in Dubai & Istanbul are available immediately.",
+    "orderConfirmed": "Order {orderNo} received. Our concierge will confirm it on WhatsApp.",
+    "errAuth": "Please sign in to place an order.",
+    "errBlocked": "This account cannot place orders. Please contact the concierge.",
+    "errGeneric": "Your order could not be saved. Please try again or contact the concierge.",
+    "waOrderTitle": "kbchrono Order {orderNo}",
+    "waClient": "Client",
+    "waDelivery": "Delivery",
+    "waGiftWrap": "Gift wrap",
+    "waYes": "Yes",
+    "waSubtotal": "Subtotal"
+  },
   "search": {
-    "placeholder": "Search by reference, material, or colour",
+    "placeholder": "Search by brand, model, material, or colour",
     "suggested": "Worlds",
     "recent": "Recent",
     "noResults": "No matching pieces found.",
@@ -202,26 +259,43 @@
     "latin": "Latin",
     "arabic": "Arabic",
     "font": "Typeface",
+    "fonts": {
+      "serif": "Serif",
+      "italic": "Italic",
+      "mono": "Mono"
+    },
     "placement": "Placement",
     "center": "Centre",
     "lower": "Lower Arc",
     "textLabel": "Initials or inscription",
     "giftBox": "Archival Gift Box",
     "cardMessage": "Card Message",
-    "leadTime": "Estimated lead time: [TODO: Confirm X business days]",
-    "sendRequest": "Send request via WhatsApp"
+    "leadTime": "Bespoke engraving prepared to order by our atelier",
+    "sendRequest": "Send request via WhatsApp",
+    "atelierPieces": "Atelier Pieces",
+    "waHeader": "Personalization Request — kbchrono Atelier",
+    "waPiece": "Piece",
+    "waScript": "Script",
+    "waText": "Text",
+    "waFont": "Font",
+    "waPlacement": "Placement",
+    "waGiftBox": "Archival Gift Box",
+    "waCardMessage": "Card Message",
+    "yes": "Yes",
+    "no": "No"
   },
   "jewelleryPage": {
     "title": "Jewellery",
     "subtitle": "Light and Glint",
     "sizeGuide": "Ring Size Guide",
+    "insideDiameter": "Inside Ø",
     "stackBuilder": "Stack Builder",
     "stackHint": "Select up to three pieces to preview stacked together.",
     "addStack": "Add stack to bag"
   },
   "rareBagsPage": {
     "title": "Rare Bags",
-    "subtitle": "KBCHRONO",
+    "subtitle": "The Archive",
     "plinthView": "Plinth View",
     "railView": "Rail View",
     "requestTitle": "Request Archive Piece",
@@ -229,11 +303,15 @@
     "whatsapp": "WhatsApp number",
     "country": "Country / City",
     "preferredTime": "Preferred consultation time",
-    "submitRequest": "Send via WhatsApp"
+    "defaultCountry": "United Arab Emirates",
+    "defaultTime": "Evening (Dubai GST)",
+    "submitRequest": "Send via WhatsApp",
+    "waHeader": "Archive Request"
   },
   "oldMoneyPage": {
     "title": "Old Money",
     "subtitle": "The Editorial",
+    "capsuleEyebrow": "Capsule · 10",
     "chapters": {
       "c1": { "num": "I.", "title": "The Club", "lead": "Camel, bottle green, and brushed calfskin built for quiet mornings." },
       "c2": { "num": "II.", "title": "The Weekend", "lead": "Unstructured silhouettes, soft suede, and leather that softens with travel." },
@@ -241,6 +319,68 @@
     },
     "capsuleTitle": "The Wardrobe of Ten",
     "capsuleCopy": "Ten pieces selected to work together across seasons."
+  },
+  "pages": {
+    "about": {
+      "eyebrow": "The House",
+      "headline": "Time, kept beautifully.",
+      "p1": "kbchrono is a private house in Dubai and Istanbul dedicated to timepieces, rare archive bags, fine jewellery, tailored wardrobe pieces, and bespoke personalization.",
+      "p2": "We keep few things. Each piece is selected for proportion, material integrity, and quiet longevity. Consultations are arranged directly through our private concierge in English, Arabic, and Turkish."
+    },
+    "contact": {
+      "eyebrow": "Dubai · Istanbul",
+      "headline": "Private Concierge & Salons",
+      "hours": "Private viewings available daily by appointment.",
+      "telephone": "Telephone",
+      "whatsapp": "WhatsApp Concierge",
+      "email": "Email",
+      "dubaiSalon": "Dubai Salon",
+      "istanbulSalon": "Istanbul Salon"
+    },
+    "faq": {
+      "eyebrow": "Client Care",
+      "headline": "Frequently Asked Questions",
+      "items": [
+        {
+          "q": "Where are same-day delivery and cash on delivery available?",
+          "a": "Same-day delivery and cash on delivery are available in Dubai and Istanbul."
+        },
+        {
+          "q": "How do I reserve a piece or arrange a private viewing?",
+          "a": "Sign in to place an order directly or contact our private concierge on WhatsApp at +90 530 604 47 63."
+        },
+        {
+          "q": "Can pieces be personalized in Arabic or Latin script?",
+          "a": "Yes. Use our live Personalization configurator to preview engraving in Arabic or Latin script and send your specification directly to the atelier."
+        },
+        {
+          "q": "Do you ship internationally?",
+          "a": "Yes. Insured worldwide delivery is coordinated directly through our Dubai and Istanbul concierge team."
+        }
+      ]
+    },
+    "deliveryReturns": {
+      "eyebrow": "Client Care",
+      "headline": "Delivery & Returns",
+      "localTitle": "Dubai & Istanbul:",
+      "localBody": "Same-day courier delivery and cash on delivery are available within Dubai and Istanbul.",
+      "intlTitle": "International Destinations:",
+      "intlBody": "Worldwide insured courier shipping is coordinated directly by our concierge team with full tracking and customs guidance.",
+      "returnsTitle": "Returns & Exchanges:",
+      "returnsBody": "Please contact our concierge within 7 days of delivery for unworn pieces in original archival packaging. Personalized items are crafted to order."
+    },
+    "privacy": {
+      "eyebrow": "Legal",
+      "headline": "Privacy Policy",
+      "p1": "kbchrono treats client inquiries, account details, and private consultation records with strict confidentiality.",
+      "p2": "Analytics: Yandex Metrika (counter 111394495) is used to measure site performance. Contact inquiries initiated via WhatsApp or email are handled directly by our client concierge."
+    },
+    "terms": {
+      "eyebrow": "Legal",
+      "headline": "Terms & Conditions",
+      "p1": "All pieces presented on kbchrono.com are subject to availability confirmation through our Dubai and Istanbul concierge.",
+      "p2": "Orders require a registered client account and are confirmed directly with our concierge prior to dispatch."
+    }
   },
   "footer": {
     "shop": "Shop",

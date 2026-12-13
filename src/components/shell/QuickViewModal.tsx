@@ -7,6 +7,7 @@ import { X, Plus, Minus } from "lucide-react";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
 import { buildWhatsAppUrl } from "./Concierge";
+import { localizeProduct } from "@/lib/commerce/localize";
 
 const SIZES_BY_WORLD: Record<string, string[]> = {
   collections: ["36 mm", "39 mm", "41 mm"],
@@ -41,8 +42,17 @@ export function QuickViewModal() {
   if (!quickViewProduct) return null;
 
   const sizes = SIZES_BY_WORLD[quickViewProduct.world] || ["Standard"];
+  const formatSizeLabel = (s: string) =>
+    s === "Standard" ? t("standard") : s === "Bespoke" ? t("bespoke") : s;
+  const locProd = localizeProduct(quickViewProduct, locale);
   const priceText = formatPrice(quickViewProduct.priceUsd, currency, locale);
-  const waMsg = `Hello kbchrono concierge. I would like to inquire about ${quickViewProduct.name} (${quickViewProduct.reference}), size ${size}, quantity ${qty} (${priceText}).`;
+  const waMsg = t("quickViewWaMessage", {
+    name: locProd.name,
+    ref: quickViewProduct.reference,
+    size: formatSizeLabel(size),
+    qty,
+    price: priceText,
+  });
 
   return (
     <div
@@ -79,13 +89,13 @@ export function QuickViewModal() {
         <div className="flex flex-col justify-between p-6 md:p-8 gap-6">
           <div className="space-y-3">
             <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#C9A96E]">
-              {quickViewProduct.worldLabel} · {quickViewProduct.reference}
+              {locProd.brand} · {quickViewProduct.reference}
             </p>
             <h3 className="font-display text-2xl sm:text-3xl">
-              {quickViewProduct.name}
+              {locProd.name}
             </h3>
             <p className="text-xs text-[#A9A39A] leading-relaxed">
-              {quickViewProduct.subtitle}
+              {locProd.subtitle}
             </p>
             <p className="font-mono text-lg pt-1 tabular-nums">{priceText}</p>
           </div>
@@ -93,7 +103,7 @@ export function QuickViewModal() {
           <div className="space-y-4">
             {/* Size picker */}
             <div>
-              <p className="small-caps-label text-[#A9A39A] mb-2">Size</p>
+              <p className="small-caps-label text-[#A9A39A] mb-2">{t("size")}</p>
               <div className="flex flex-wrap gap-2">
                 {sizes.map((s) => (
                   <button
@@ -106,7 +116,7 @@ export function QuickViewModal() {
                         : "border-white/15 text-white/70 hover:border-white/40"
                     }`}
                   >
-                    {s}
+                    {formatSizeLabel(s)}
                   </button>
                 ))}
               </div>
@@ -114,7 +124,7 @@ export function QuickViewModal() {
 
             {/* Quantity */}
             <div className="flex items-center justify-between">
-              <span className="small-caps-label text-[#A9A39A]">Qty</span>
+              <span className="small-caps-label text-[#A9A39A]">{t("qty")}</span>
               <div className="inline-flex items-center border border-white/15">
                 <button
                   type="button"

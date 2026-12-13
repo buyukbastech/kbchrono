@@ -14,6 +14,7 @@ import {
   type ExtractedPalette,
 } from "@/lib/extractProductColor";
 import { useCutoutSrc } from "@/components/ui/SmartProductImage";
+import { localizeProduct } from "@/lib/commerce/localize";
 
 /** Cover photo policy: always shown as a transparent PNG cutout (no white box). */
 function CutoutMotionImg({
@@ -87,6 +88,7 @@ export function TuckStageHero({
   initialMobile: boolean;
 }) {
   const t = useTranslations("brand");
+  const tStage = useTranslations("stage");
   const locale = useLocale();
   const { currency, addToBag, setScene, bagOpen, searchOpen } = useStage();
   const [isMobile, setIsMobile] = useState(initialMobile);
@@ -343,7 +345,7 @@ export function TuckStageHero({
                   className="font-mono text-[9px] sm:text-[10px] tracking-[0.24em] sm:tracking-[0.28em] uppercase mb-3 sm:mb-4"
                   style={{ color: currentMuted }}
                 >
-                  DUBAI · ISTANBUL · PRIVATE HOUSE
+                  {tStage("eyebrow")}
                 </p>
                 <h1 className="font-sans font-light text-2xl sm:text-5xl lg:text-[54px] tracking-[0.12em] sm:tracking-[0.14em] uppercase leading-tight mb-8 sm:mb-14">
                   {t("tagline")}
@@ -372,7 +374,7 @@ export function TuckStageHero({
                         className="font-mono text-[9px] sm:text-[10px] tracking-[0.18em] uppercase transition-opacity opacity-70 group-hover:opacity-100 line-clamp-1 max-w-[150px]"
                         style={{ color: currentFg }}
                       >
-                        {slide.product.brand}
+                        {localizeProduct(slide.product, locale).brand}
                       </span>
                       <span
                         className="font-sans text-[11px] sm:text-xs opacity-60 group-hover:opacity-95 transition-opacity line-clamp-1 max-w-[160px] -mt-2"
@@ -395,7 +397,7 @@ export function TuckStageHero({
                       color: currentFg,
                     }}
                   >
-                    <span>EXPLORE THE STAGE</span>
+                    <span>{tStage("exploreStage")}</span>
                     <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
                   </button>
                 </div>
@@ -461,7 +463,7 @@ export function TuckStageHero({
                       className="font-mono text-[10px] tracking-[0.26em] uppercase tabular-nums"
                       style={{ color: currentMuted }}
                     >
-                      {activeSlide.product.brand} ·{" "}
+                      {localizeProduct(activeSlide.product, locale).brand} ·{" "}
                       {String(activeIdx + 1).padStart(2, "0")} /{" "}
                       {String(slides.length).padStart(2, "0")}
                     </p>
@@ -491,14 +493,14 @@ export function TuckStageHero({
                           color: currentFg,
                         }}
                       >
-                        ADD TO BAG
+                        {tStage("addToBag")}
                       </button>
 
                       <Link
                         href={`/${locale}/watch/${activeSlide.product.slug}`}
                         className="min-h-[44px] inline-flex items-center font-mono text-[10px] tracking-[0.22em] uppercase opacity-70 hover:opacity-100 transition-opacity px-3"
                       >
-                        DETAILS →
+                        {tStage("details")} →
                       </Link>
                     </div>
                   </motion.div>
@@ -563,7 +565,7 @@ export function TuckStageHero({
                   }}
                   className="ms-4 font-mono text-[9px] tracking-[0.22em] uppercase opacity-55 hover:opacity-100 transition-opacity cursor-pointer"
                 >
-                  ALL
+                  {tStage("all")}
                 </button>
               )}
             </div>
@@ -572,7 +574,7 @@ export function TuckStageHero({
               className="font-mono text-[9px] tracking-[0.26em] uppercase"
               style={{ color: currentMuted }}
             >
-              SELECT A PIECE OR SCROLL
+              {tStage("selectOrScroll")}
             </p>
           )}
         </div>

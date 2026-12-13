@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "kbchrono privacy and data protection notice.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "pages.privacy" });
+  return {
+    title: t("headline"),
+  };
+}
 
 export default async function PrivacyPage({
   params,
@@ -13,26 +20,20 @@ export default async function PrivacyPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "pages.privacy" });
 
   return (
     <div className="pt-32 pb-28 min-h-screen">
       <article className="mx-auto max-w-3xl px-5 lg:px-12 space-y-8">
         <div className="pb-8 hairline-b space-y-3">
           <p className="small-caps-label" style={{ color: "var(--scene-accent)" }}>
-            Legal
+            {t("eyebrow")}
           </p>
-          <h1 className="headline-display">Privacy Policy</h1>
+          <h1 className="headline-display">{t("headline")}</h1>
         </div>
         <div className="space-y-4 text-sm opacity-80 leading-relaxed">
-          <p>
-            kbchrono treats client inquiries and private consultation details with strict confidentiality.
-          </p>
-          <p>
-            Analytics: Yandex Metrika (counter 111394495) is used to measure site performance. Contact inquiries initiated via WhatsApp or email are handled directly by our client concierge.
-          </p>
-          <p className="font-mono text-xs opacity-65">
-            [TODO: Insert full legal entity name, registered address, and UAE PDPL / GDPR / KVKK compliance clauses.]
-          </p>
+          <p>{t("p1")}</p>
+          <p>{t("p2")}</p>
         </div>
       </article>
     </div>

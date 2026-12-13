@@ -83,7 +83,7 @@ export function OldMoneyClient({ products }: { products: Product[] }) {
       <section className="py-24">
         <div className="mx-auto max-w-stage px-5 lg:px-12">
           <div className="space-y-3 mb-12">
-            <p className="small-caps-label">Capsule · 10</p>
+            <p className="small-caps-label">{t("capsuleEyebrow")}</p>
             <h2 className="headline-display">{t("capsuleTitle")}</h2>
             <p className="text-sm opacity-75">{t("capsuleCopy")}</p>
           </div>

@@ -9,6 +9,7 @@ import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
 import { HangerRail } from "@/components/stage/HangerRail";
 import { buildWhatsAppUrl } from "@/components/shell/Concierge";
+import { localizeProduct } from "@/lib/commerce/localize";
 
 /**
  * /rare-bags: "The Archive"
@@ -28,8 +29,8 @@ export function RareBagsClient({ products }: { products: Product[] }) {
   const [form, setForm] = useState({
     name: "",
     whatsapp: "",
-    country: "United Arab Emirates",
-    time: "Evening (Dubai GST)",
+    country: t("defaultCountry"),
+    time: t("defaultTime"),
   });
 
   useEffect(() => {
@@ -42,11 +43,11 @@ export function RareBagsClient({ products }: { products: Product[] }) {
     e.preventDefault();
     if (!requestPiece) return;
     const msg = [
-      `Archive Request — ${requestPiece.name} (${requestPiece.reference})`,
-      `Name: ${form.name}`,
-      `WhatsApp: ${form.whatsapp}`,
-      `Location: ${form.country}`,
-      `Preferred time: ${form.time}`,
+      `${t("waHeader")} — ${requestPiece.name} (${requestPiece.reference})`,
+      `${t("name")}: ${form.name}`,
+      `${t("whatsapp")}: ${form.whatsapp}`,
+      `${t("country")}: ${form.country}`,
+      `${t("preferredTime")}: ${form.time}`,
     ].join("\n");
     window.open(buildWhatsAppUrl(msg), "_blank", "noopener,noreferrer");
     setRequestPiece(null);
@@ -125,7 +126,9 @@ export function RareBagsClient({ products }: { products: Product[] }) {
                     <div>
                       <p className="font-mono text-[10px] opacity-60">{bag.reference}</p>
                       <h2 className="font-display text-base truncate">{bag.name}</h2>
-                      <p className="text-[11px] opacity-65 truncate">{bag.subtitle}</p>
+                      <p className="text-[11px] opacity-65 truncate">
+                        {localizeProduct(bag, locale).subtitle}
+                      </p>
                       <p className="font-mono text-xs text-[#C9A96E] mt-1 tabular-nums">
                         {formatPrice(bag.priceUsd, currency, locale)}
                       </p>

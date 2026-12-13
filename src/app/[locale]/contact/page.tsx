@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Phone, Mail, MapPin, MessageCircle } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Reach kbchrono private concierge in Dubai (Business Bay, Nobles Tower) and Istanbul (Bebek).",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "pages.contact" });
+  return {
+    title: t("headline"),
+    description: t("hours"),
+  };
+}
 
 export default async function ContactPage({
   params,
@@ -14,36 +22,38 @@ export default async function ContactPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "pages.contact" });
+  const tFooter = await getTranslations({ locale, namespace: "footer" });
 
   const cards = [
     {
       icon: Phone,
-      label: "Telephone",
+      label: t("telephone"),
       value: "+90 530 604 47 63",
       href: "tel:+905306044763",
     },
     {
       icon: MessageCircle,
-      label: "WhatsApp Concierge",
+      label: t("whatsapp"),
       value: "+90 530 604 47 63",
       href: "https://wa.me/905306044763",
     },
     {
       icon: Mail,
-      label: "Email",
+      label: t("email"),
       value: "info@kbchrono.com",
       href: "mailto:info@kbchrono.com",
     },
     {
       icon: MapPin,
-      label: "Dubai Salon",
-      value: "Dubai, Business Bay, Nobles Tower",
+      label: t("dubaiSalon"),
+      value: tFooter("dubai"),
       href: "https://maps.google.com/?q=Nobles+Tower+Business+Bay+Dubai",
     },
     {
       icon: MapPin,
-      label: "Istanbul Salon",
-      value: "İstanbul, Bebek, Vezirköşkü Sokak",
+      label: t("istanbulSalon"),
+      value: tFooter("istanbul"),
       href: "https://maps.google.com/?q=Vezirköşkü+sokak+Bebek+İstanbul",
     },
   ];
@@ -53,12 +63,10 @@ export default async function ContactPage({
       <div className="mx-auto max-w-5xl px-5 lg:px-12 space-y-12">
         <div className="pb-10 hairline-b space-y-3">
           <p className="small-caps-label" style={{ color: "var(--scene-accent)" }}>
-            Dubai · Istanbul
+            {t("eyebrow")}
           </p>
-          <h1 className="headline-display">Private Concierge & Salons</h1>
-          <p className="font-mono text-xs opacity-65">
-            [TODO: Confirm private salon opening hours]
-          </p>
+          <h1 className="headline-display">{t("headline")}</h1>
+          <p className="font-mono text-xs opacity-65">{t("hours")}</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

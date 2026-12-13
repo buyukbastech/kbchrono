@@ -11,14 +11,32 @@
     "oldMoney": "Old Money",
     "personalization": "Kişiselleştirme",
     "contact": "İletişim",
-    "about": "Evimiz",
+    "about": "Hakkımızda",
     "search": "Arama",
-    "bag": "Çanta",
+    "bag": "Sepet",
     "wishlist": "Kayıtlılar",
     "concierge": "Özel Danışman",
     "menu": "Menü",
     "close": "Kapat",
-    "newThisWeek": "Yeni gelenler"
+    "newThisWeek": "Yeni gelenler",
+    "signIn": "Giriş Yap / Kayıt Ol",
+    "signOut": "Çıkış Yap",
+    "conciergeWaMessage": "Merhaba kbchrono danışmanı. {path} sayfasını inceliyorum ve özel destek almak istiyorum."
+  },
+  "worlds": {
+    "collections": "Saatler",
+    "rare-bags": "Nadir Çantalar",
+    "jewellery": "Mücevher",
+    "old-money": "Old Money",
+    "personalization": "Kişiselleştirme"
+  },
+  "stage": {
+    "eyebrow": "Dubai · İstanbul · Özel Lüks Evi",
+    "exploreStage": "Sahneyi Keşfet",
+    "addToBag": "Sepete Ekle",
+    "details": "Detaylar",
+    "all": "Tümü",
+    "selectOrScroll": "Bir parça seçin veya kaydırın"
   },
   "hero": {
     "discover": "Parçayı keşfet",
@@ -28,31 +46,31 @@
     "play": "Oynat",
     "scenes": {
       "MIDNIGHT": {
-        "word": "MIDNIGHT",
+        "word": "GECE",
         "chapter": "01 — İmza",
         "headline": "Çelik ve gölgede kesilen dinginlik",
         "copy": "Oran, ağırlık ve sessiz mekanik hassasiyet için seçildi. Dubai'de özel sunuma hazır."
       },
       "SAHARA": {
-        "word": "SAHARA",
+        "word": "SAHRA",
         "chapter": "02 — Altın Saat",
         "headline": "Fırçalanmış metal üzerinde sıcak ışık",
         "copy": "Geç öğleden sonra traverteni ve çöl kumundan alınan tonlar. Akşamüstünden geceye dengeli duruş."
       },
       "EMERALD": {
-        "word": "EMERALD",
+        "word": "ZÜMRÜT",
         "chapter": "03 — Salon",
         "headline": "Derin yeşil lake, ölçülü sükûnet",
         "copy": "Ölçülü renk ve temiz geometri üzerine bir çalışma. Gösterişten uzak koleksiyoncular için."
       },
       "OXBLOOD": {
-        "word": "OXBLOOD",
+        "word": "ARŞİV",
         "chapter": "04 — Arşiv",
         "headline": "On yıllar boyunca saklanan yapısal deri",
         "copy": "Doku, dikiş gerginliği ve aksesuar dengesiyle seçilmiş nadir arşiv çantaları. Özel talep ile."
       },
       "PEARL": {
-        "word": "PEARL",
+        "word": "İNCİ",
         "chapter": "05 — Gün Işığı",
         "headline": "Yumuşak ışık ve sade montürler",
         "copy": "Sessiz günlük kullanım için şekillendirilmiş ince mücevherler. Gürültüsüz parıltı."
@@ -79,7 +97,7 @@
     },
     "colourStage": {
       "eyebrow": "Saat Sahnesi",
-      "addToBag": "Çantaya ekle",
+      "addToBag": "Sepete ekle",
       "viewPiece": "Detayları gör"
     },
     "rail": {
@@ -110,11 +128,11 @@
       "headline": "Özel ortamda inceleyin.",
       "copy": "Dubai Business Bay Nobles Tower ve İstanbul Bebek butiklerimizde randevulu özel sunumlar.",
       "cta": "Randevu al",
-      "hoursTodo": "[TODO: Özel salon çalışma saatlerini onaylayın]"
+      "hoursTodo": "Her gün randevu ile özel sunum."
     },
     "promises": {
       "p1": { "title": "Dubai ve İstanbul", "copy": "Dubai ve İstanbul'da aynı gün teslimat ve kapıda ödeme imkânı." },
-      "p2": { "title": "Sigortalı Teslimat", "copy": "[TODO: Uluslararası sigortalı kargo şartlarını ve sürelerini onaylayın]" },
+      "p2": { "title": "Sigortalı Teslimat", "copy": "Dünya genelinde danışmanlarımız aracılığıyla sigortalı ekspres kargo." },
       "p3": { "title": "Özel Danışman", "copy": "WhatsApp üzerinden özel danışmanla doğrudan iletişim." },
       "p4": { "title": "Özenli Sunum", "copy": "Siparişe özel mühürlü arşiv kutulama." }
     },
@@ -147,10 +165,11 @@
     "noResults": "Seçili filtrelere uygun parça bulunamadı.",
     "priceOnRequest": "Fiyat sorunuz",
     "pieces": "parça",
-    "showing": "Gösterilen"
+    "showing": "Gösterilen",
+    "savePiece": "Parçayı kaydet"
   },
   "product": {
-    "addToBag": "Çantaya ekle",
+    "addToBag": "Sepete ekle",
     "reserveWhatsApp": "WhatsApp ile ayırt",
     "personalize": "Kişiselleştir",
     "requestPiece": "Bu parçayı talep et",
@@ -163,25 +182,63 @@
     "recentlyViewed": "Son incelenenler",
     "gallery": "Galeri",
     "reference": "Referans",
+    "size": "Ölçü",
+    "qty": "Adet",
+    "standard": "Standart",
+    "bespoke": "Özel Üretim",
     "careCopy": "Doğrudan ısı ve nemden uzak saklayın. Metal yüzeyleri kuru, yumuşak bezle silin.",
-    "deliveryCopy": "Dubai ve İstanbul'da aynı gün teslimat ve kapıda ödeme. [TODO: Uluslararası gümrük, vergi ve iade politikasını onaylayın.]"
+    "deliveryCopy": "Dubai ve İstanbul'da aynı gün teslimat ve kapıda ödeme. Uluslararası sigortalı gönderimler danışmanımız tarafından doğrudan koordine edilir.",
+    "specLabels": {
+      "movement": "Mekanizma",
+      "caseMaterial": "Kasa Materyali",
+      "size": "Ölçü",
+      "waterResistance": "Su Geçirmezlik",
+      "powerReserve": "Güç Rezervi",
+      "crystal": "Cam",
+      "color": "Renk"
+    },
+    "reserveWaMessage": "Merhaba kbchrono danışmanı. {name} ({ref}) ürününü ayırtmak istiyorum — Ölçü: {size}, Adet: {qty} ({price}).",
+    "quickViewWaMessage": "Merhaba kbchrono danışmanı. {name} ({ref}) hakkında bilgi almak istiyorum — Ölçü: {size}, Adet: {qty} ({price})."
   },
   "bag": {
-    "title": "Çantanız",
-    "empty": "Çantanız şu an boş.",
+    "title": "Sepetiniz",
+    "empty": "Sepetiniz şu an boş.",
     "explore": "Koleksiyonları keşfet",
     "giftWrap": "Arşiv hediye paketi ekle",
     "giftNote": "Hediye notu",
     "giftPlaceholder": "İsteğe bağlı el yazısı kart mesajı",
     "subtotal": "Ara toplam",
-    "dutiesNote": "[TODO: Uluslararası gönderimler için vergi/gümrük notunu onaylayın]",
+    "dutiesNote": "Dubai ve İstanbul'da aynı gün teslimat ve kapıda ödeme. Uluslararası gönderim koşulları danışmanımız tarafından teyit edilir.",
     "checkout": "Siparişe geç",
     "completeWhatsApp": "WhatsApp ile tamamla",
     "remove": "Kaldır",
-    "added": "Çantaya eklendi"
+    "added": "Sepete eklendi"
+  },
+  "checkout": {
+    "clientDetails": "Müşteri Bilgileri",
+    "orderSummary": "Sipariş Özeti",
+    "loginRequired": "Sipariş yalnızca giriş yapmış müşteriler tarafından oluşturulabilir. Lütfen giriş yapın veya hesabınız yoksa kayıt olun.",
+    "signIn": "Giriş Yap",
+    "createAccount": "Kayıt Ol",
+    "fullName": "Ad Soyad",
+    "email": "E-posta adresi",
+    "phone": "WhatsApp / Telefon",
+    "city": "Şehir / Ülke",
+    "address": "Teslimat adresi (Dubai ve İstanbul'da aynı gün kapıda ödeme)",
+    "paymentNote": "WhatsApp danışman teyidi ve Dubai / İstanbul'da aynı gün kapıda ödeme hizmeti anında aktiftir.",
+    "orderConfirmed": "{orderNo} numaralı siparişiniz alındı. Danışmanımız WhatsApp üzerinden onaylayacaktır.",
+    "errAuth": "Sipariş vermek için lütfen giriş yapın.",
+    "errBlocked": "Bu hesap sipariş veremiyor. Lütfen danışmanımızla iletişime geçin.",
+    "errGeneric": "Siparişiniz kaydedilemedi. Lütfen tekrar deneyin veya danışmanımızla iletişime geçin.",
+    "waOrderTitle": "kbchrono Sipariş {orderNo}",
+    "waClient": "Müşteri",
+    "waDelivery": "Teslimat",
+    "waGiftWrap": "Hediye paketi",
+    "waYes": "Evet",
+    "waSubtotal": "Ara toplam"
   },
   "search": {
-    "placeholder": "Referans, materyal veya renk ile arayın",
+    "placeholder": "Marka, model, materyal veya renk ile arayın",
     "suggested": "Dünyalar",
     "recent": "Son aramalar",
     "noResults": "Eşleşen parça bulunamadı.",
@@ -202,26 +259,43 @@
     "latin": "Latin",
     "arabic": "Arapça",
     "font": "Yazı Tipi",
+    "fonts": {
+      "serif": "Serif",
+      "italic": "İtalik",
+      "mono": "Mono"
+    },
     "placement": "Yerleşim",
     "center": "Orta",
     "lower": "Alt Kavis",
     "textLabel": "Baş harfler veya yazı",
     "giftBox": "Arşiv Hediye Kutusu",
     "cardMessage": "Kart Mesajı",
-    "leadTime": "Tahmini hazırlık süresi: [TODO: X iş günü onaylayın]",
-    "sendRequest": "WhatsApp ile talep gönder"
+    "leadTime": "Özel kazıma atölyemizde siparişe özel hazırlanır",
+    "sendRequest": "WhatsApp ile talep gönder",
+    "atelierPieces": "Atölye Parçaları",
+    "waHeader": "Kişiselleştirme Talebi — kbchrono Atölye",
+    "waPiece": "Parça",
+    "waScript": "Yazı Sistemi",
+    "waText": "Metin",
+    "waFont": "Yazı Tipi",
+    "waPlacement": "Yerleşim",
+    "waGiftBox": "Arşiv Hediye Kutusu",
+    "waCardMessage": "Kart Mesajı",
+    "yes": "Evet",
+    "no": "Hayır"
   },
   "jewelleryPage": {
     "title": "Mücevher",
     "subtitle": "Işık ve Işıltı",
     "sizeGuide": "Yüzük Ölçü Rehberi",
+    "insideDiameter": "İç Çap Ø",
     "stackBuilder": "Kombin Oluşturucu",
     "stackHint": "Birlikte önizlemek için en fazla üç parça seçin.",
-    "addStack": "Kombini çantaya ekle"
+    "addStack": "Kombini sepete ekle"
   },
   "rareBagsPage": {
-    "title": "Rare Bags",
-    "subtitle": "KBCHRONO",
+    "title": "Nadir Çantalar",
+    "subtitle": "Arşiv",
     "plinthView": "Kaide Görünümü",
     "railView": "Askı Görünümü",
     "requestTitle": "Arşiv Parçası Talebi",
@@ -229,11 +303,15 @@
     "whatsapp": "WhatsApp numarası",
     "country": "Ülke / Şehir",
     "preferredTime": "Tercih edilen görüşme saati",
-    "submitRequest": "WhatsApp ile gönder"
+    "defaultCountry": "Türkiye",
+    "defaultTime": "Akşam (İstanbul)",
+    "submitRequest": "WhatsApp ile gönder",
+    "waHeader": "Arşiv Parçası Talebi"
   },
   "oldMoneyPage": {
     "title": "Old Money",
     "subtitle": "Editoryal",
+    "capsuleEyebrow": "Kapsül · 10",
     "chapters": {
       "c1": { "num": "I.", "title": "Kulüp", "lead": "Sakin sabahlar için camel, şişe yeşili ve fırçalanmış dana derisi." },
       "c2": { "num": "II.", "title": "Hafta Sonu", "lead": "Rahat silüetler, yumuşak süet ve yolculukla yumuşayan deri." },
@@ -242,10 +320,72 @@
     "capsuleTitle": "On Parçalık Gardırop",
     "capsuleCopy": "Mevsimler boyunca birbiriyle uyumlu çalışan on parça."
   },
+  "pages": {
+    "about": {
+      "eyebrow": "Hakkımızda",
+      "headline": "Zaman, zarafetle saklanır.",
+      "p1": "kbchrono; saatler, nadir arşiv çantaları, ince mücevherler, zamansız gardırop parçaları ve özel kişiselleştirme hizmetlerine adanmış Dubai ve İstanbul merkezli özel bir lüks evidir.",
+      "p2": "Az ama seçkin parça tutuyoruz. Her parça oran, materyal kalitesi ve kalıcı zarafet için özenle seçilir. Özel danışmanlarımızla Türkçe, İngilizce ve Arapça doğrudan görüşebilirsiniz."
+    },
+    "contact": {
+      "eyebrow": "Dubai · İstanbul",
+      "headline": "Özel Danışman ve Salonlar",
+      "hours": "Her gün randevu ile özel sunum.",
+      "telephone": "Telefon",
+      "whatsapp": "WhatsApp Danışman",
+      "email": "E-posta",
+      "dubaiSalon": "Dubai Salonu",
+      "istanbulSalon": "İstanbul Salonu"
+    },
+    "faq": {
+      "eyebrow": "Müşteri Hizmetleri",
+      "headline": "Sıkça Sorulan Sorular",
+      "items": [
+        {
+          "q": "Aynı gün teslimat ve kapıda ödeme nerelerde geçerli?",
+          "a": "Dubai ve İstanbul genelinde aynı gün kurye teslimatı ve kapıda ödeme imkânı sunuyoruz."
+        },
+        {
+          "q": "Bir parçayı nasıl ayırtabilir veya özel sunum randevusu alabilirim?",
+          "a": "Hesabınıza giriş yaparak doğrudan sipariş oluşturabilir veya +90 530 604 47 63 numaralı WhatsApp hattımızdan özel danışmanımıza ulaşabilirsiniz."
+        },
+        {
+          "q": "Parçalar Arapça veya Latin harfleriyle kişiselleştirilebilir mi?",
+          "a": "Evet. Canlı Kişiselleştirme konfigüratörümüzden Arapça veya Latin harfleriyle kazıma önizlemesi yapıp talebinizi doğrudan atölyemize iletebilirsiniz."
+        },
+        {
+          "q": "Yurt dışına gönderim yapıyor musunuz?",
+          "a": "Evet. Dünya genelinde sigortalı ekspres teslimat Dubai ve İstanbul danışman ekibimiz tarafından doğrudan organize edilir."
+        }
+      ]
+    },
+    "deliveryReturns": {
+      "eyebrow": "Müşteri Hizmetleri",
+      "headline": "Teslimat ve İade",
+      "localTitle": "Dubai ve İstanbul:",
+      "localBody": "Dubai ve İstanbul içinde aynı gün kurye teslimatı ve kapıda ödeme imkânı sunulmaktadır.",
+      "intlTitle": "Uluslararası Gönderimler:",
+      "intlBody": "Dünya genelinde sigortalı ekspres kargo, takip ve gümrük desteğiyle danışman ekibimiz tarafından organize edilir.",
+      "returnsTitle": "İade ve Değişim:",
+      "returnsBody": "Kullanılmamış ve orijinal arşiv kutusundaki parçalar için teslimattan itibaren 7 gün içinde danışmanımızla iletişime geçebilirsiniz. Kişiselleştirilmiş ürünler siparişe özel üretilir."
+    },
+    "privacy": {
+      "eyebrow": "Yasal",
+      "headline": "Gizlilik Politikası",
+      "p1": "kbchrono; müşteri taleplerini, hesap bilgilerini ve özel görüşme kayıtlarını tam gizlilik içinde korur.",
+      "p2": "Analitik: Site performansını ölçmek için Yandex Metrika (sayaç 111394495) kullanılır. WhatsApp veya e-posta üzerinden başlatılan talepler doğrudan özel danışmanlarımız tarafından yönetilir."
+    },
+    "terms": {
+      "eyebrow": "Yasal",
+      "headline": "Kullanım Koşulları",
+      "p1": "kbchrono.com üzerinde sunulan tüm parçalar Dubai ve İstanbul danışman ekibimizin stok teyidine tabidir.",
+      "p2": "Sipariş oluşturmak için kayıtlı müşteri hesabı gereklidir; her sipariş gönderim öncesinde danışmanımız tarafından teyit edilir."
+    }
+  },
   "footer": {
     "shop": "Alışveriş",
     "clientCare": "Müşteri Hizmetleri",
-    "theHouse": "Evimiz",
+    "theHouse": "Hakkımızda",
     "contact": "İletişim",
     "faq": "SSS",
     "deliveryReturns": "Teslimat ve İade",

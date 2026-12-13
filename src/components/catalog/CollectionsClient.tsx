@@ -13,6 +13,7 @@ import { formatPrice } from "@/lib/currency";
 import { CursorRevealList } from "@/components/stage/CursorRevealList";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { prefersReducedMotion } from "@/lib/motion";
+import { localizeProduct, localizeTerm } from "@/lib/commerce/localize";
 
 gsap.registerPlugin(Flip);
 
@@ -50,6 +51,7 @@ export function CollectionsClient({
   initialScene?: SceneId | "all";
 }) {
   const t = useTranslations("catalog");
+  const tNav = useTranslations("nav");
   const locale = useLocale();
   const { currency, addToBag, openQuickView, setCursorState, wishlist, toggleWishlist } =
     useStage();
@@ -86,18 +88,10 @@ export function CollectionsClient({
       if (opt.toLowerCase() === "all") {
         return isTr ? "Tümü" : isAr ? "الكل" : "All";
       }
-      if (key === "gender") {
-        const o = opt.toLowerCase().trim();
-        if (o === "erkek" || o === "men" || o === "man")
-          return isTr ? "Erkek" : isAr ? "رجال" : "Men";
-        if (o === "kadın" || o === "women" || o === "woman")
-          return isTr ? "Kadın" : isAr ? "نساء" : "Women";
-        if (o === "unisex")
-          return isTr ? "Unisex" : isAr ? "للجنسين" : "Unisex";
-      }
-      return opt;
+      if (key === "collection" || key === "model") return opt;
+      return localizeTerm(opt, locale);
     },
-    [isTr, isAr]
+    [isTr, isAr, locale]
   );
 
   // Close dropdown on outside click or Escape
@@ -284,7 +278,7 @@ export function CollectionsClient({
             className="font-display uppercase tracking-[-0.02em] leading-[0.92] font-normal"
             style={{ fontSize: "clamp(42px, 9.5vw, 148px)" }}
           >
-            COLLECTIONS
+            {tNav("collections")}
           </h1>
         </div>
       </section>
@@ -448,7 +442,7 @@ export function CollectionsClient({
                   <button
                     type="button"
                     onClick={() => toggleWishlist(item.id)}
-                    aria-label="Save piece"
+                    aria-label={t("savePiece")}
                     className="absolute top-3 end-3 z-20 flex h-9 w-9 items-center justify-center opacity-70 hover:opacity-100"
                   >
                     <Heart
@@ -499,13 +493,13 @@ export function CollectionsClient({
                       className="font-mono text-[9px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.18em] uppercase truncate"
                       style={{ color: "var(--scene-accent)" }}
                     >
-                      {item.brand}
+                      {localizeProduct(item, locale).brand}
                     </p>
                     <h2 className="font-display text-sm sm:text-lg truncate">
                       {item.rawName || item.name}
                     </h2>
                     <p className="hidden sm:block text-[11px] opacity-60 truncate">
-                      {item.subtitle}
+                      {localizeProduct(item, locale).subtitle}
                     </p>
                     <p className="font-mono text-xs sm:text-sm pt-0.5 sm:pt-1 tabular-nums">
                       {formatPrice(item.priceUsd, currency, locale)}
