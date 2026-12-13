@@ -107,7 +107,7 @@ export function ProductDetailClient({
           <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-8 p-6 sm:p-8 hairline-all bg-[var(--scene-surface)]">
             <div className="space-y-3">
               <p className="font-mono text-[11px] tracking-[0.2em] uppercase" style={{ color: "var(--scene-accent)" }}>
-                {product.worldLabel} · {t("reference")} {product.reference}
+                {product.brand} · {t("reference")} {product.reference}
               </p>
               <h1 className="font-display text-3xl sm:text-4xl">{product.name}</h1>
               <p className="text-sm opacity-75 leading-relaxed">{product.subtitle}</p>
@@ -272,7 +272,9 @@ export function ProductDetailClient({
                       className="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
                     />
                   </div>
-                  <p className="font-mono text-[10px] opacity-55">{item.reference}</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] opacity-60 truncate">
+                    {item.brand}
+                  </p>
                   <p className="font-display text-base truncate">{item.name}</p>
                   <p className="font-mono text-xs mt-1 tabular-nums" style={{ color: "var(--scene-accent)" }}>
                     {formatPrice(item.priceUsd, currency, locale)}

@@ -213,10 +213,12 @@ export function ColourStage({
           <div className="product-contact-shadow absolute -bottom-2 h-5 w-48 sm:w-64 rounded-full" />
         </div>
 
-        {/* Meta line, spaced variant name, scrambled price, controls */}
+        {/* Meta line, real brand & product name, scrambled price, controls */}
         <div className="mt-10 flex flex-col items-center text-center gap-3">
           <p className="font-mono text-[11px] tracking-[0.22em] uppercase opacity-70 tabular-nums">
-            {product.worldLabel}
+            {product.brand}
+            {product.brand.toLowerCase() !== product.worldLabel.toLowerCase() &&
+              ` · ${product.worldLabel}`}
             {!compact && (
               <>
                 {" · "}
@@ -225,12 +227,15 @@ export function ColourStage({
               </>
             )}
           </p>
-          <h2 className="font-display text-2xl sm:text-4xl tracking-[0.18em] uppercase">
-            {active.label}
+          <h2 className="font-display text-2xl sm:text-4xl tracking-[0.06em] uppercase max-w-2xl leading-tight">
+            {product.name}
           </h2>
-          <p className="text-xs sm:text-sm opacity-75 max-w-md">
-            {product.name} — {product.subtitle}
-          </p>
+          {product.subtitle &&
+            product.subtitle.toLowerCase() !== product.name.toLowerCase() && (
+              <p className="text-xs sm:text-sm opacity-75 max-w-md">
+                {product.subtitle}
+              </p>
+            )}
           <p className="font-mono text-lg tracking-[0.12em] pt-1 tabular-nums">
             {displayPrice}
           </p>

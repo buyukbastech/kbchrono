@@ -7,7 +7,6 @@ import {
   buildProprietaryName,
   getDetailGalleryImages,
   inferSceneFromProduct,
-  sanitizeCopy,
 } from "./sanitize";
 import type { CommerceProvider, Product, ProductVariant, WorldSlug } from "./types";
 
@@ -71,18 +70,17 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
     const rawCat = String(row.collection ?? row.category ?? "").trim();
     const { world, label } = classifyWorld(rawCat);
     const idx = worldCounters[world]++;
-    const rawName = String(row.name || "");
+    const rawName = String(row.name || "").trim();
     const scene = inferSceneFromProduct(
       `${rawName} ${row.translations?.metadata?.color || ""} ${row.translations?.metadata?.material || ""}`,
       world
     );
 
-    const { name, reference, subtitle } = buildProprietaryName(
-      world,
-      idx,
-      scene,
-      rawName
-    );
+    const proprietary = buildProprietaryName(world, idx, scene, rawName);
+    const name = rawName || proprietary.name;
+    const reference = String(row.sku || "").trim() || proprietary.reference;
+    const rawTagline = String(row.tagline || "").trim();
+    const subtitle = rawTagline || proprietary.subtitle;
     const coverImage =
       row.image ||
       row.coverImage ||
@@ -95,29 +93,36 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
     );
     const priceUsd = parseUsdPrice(row.price);
 
+    const rawDesc = String(row.description || row.tagline || "").trim();
     const cleanDesc =
-      sanitizeCopy(row.description || row.tagline) ||
+      rawDesc ||
       `${subtitle}. Available through private concierge in Dubai and Istanbul.`;
 
     const meta = row.translations?.metadata || {};
+    const cleanField = (v: string | null | undefined) =>
+      v ? String(v).trim() || undefined : undefined;
     const specs = {
-      movement: sanitizeCopy(row.movement || row.specs?.movement) || undefined,
-      caseMaterial:
-        sanitizeCopy(row.case_material || row.specs?.case_material) || undefined,
-      caseSize: sanitizeCopy(row.case_size || row.specs?.case_size) || undefined,
-      waterResistance:
-        sanitizeCopy(row.water_resistance || row.specs?.water_resistance) ||
-        undefined,
-      powerReserve:
-        sanitizeCopy(row.power_reserve || row.specs?.power_reserve) || undefined,
-      crystal: sanitizeCopy(row.crystal || row.specs?.crystal) || undefined,
-      material: sanitizeCopy(meta.material) || undefined,
-      color: sanitizeCopy(meta.color) || undefined,
-      gender: sanitizeCopy(meta.range) || undefined,
-      type: sanitizeCopy(meta.type) || undefined,
+      movement: cleanField(row.movement || row.specs?.movement),
+      caseMaterial: cleanField(row.case_material || row.specs?.case_material),
+      caseSize: cleanField(row.case_size || row.specs?.case_size),
+      waterResistance: cleanField(
+        row.water_resistance || row.specs?.water_resistance
+      ),
+      powerReserve: cleanField(row.power_reserve || row.specs?.power_reserve),
+      crystal: cleanField(row.crystal || row.specs?.crystal),
+      material: cleanField(meta.material),
+      color: cleanField(meta.color),
+      gender: cleanField(meta.range),
+      type: cleanField(meta.type),
     };
 
-    const brand = rawCat || String(meta.model || "").trim() || label;
+    const isGenericWorld =
+      rawCat.toLowerCase() === label.toLowerCase() ||
+      ["rare bags", "bags", "jewellery", "jewelry", "personalization", "old money"].includes(
+        rawCat.toLowerCase()
+      );
+    const metaModel = String(meta.model || "").trim();
+    const brand = (!isGenericWorld && rawCat) || metaModel || rawCat || label;
     const filterMeta = {
       collection: rawCat,
       model: String(meta.model || "").trim(),
@@ -128,7 +133,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       color: String(meta.color || "").trim(),
     };
 
-    const slug = `${reference.toLowerCase()}-${scene.toLowerCase()}`;
+    const slug = `${proprietary.reference.toLowerCase()}-${scene.toLowerCase()}`;
     const legacySlug = row.slug ? String(row.slug) : null;
 
     // Build real photo-based scene variants from the product's actual gallery angles

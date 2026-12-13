@@ -58,7 +58,7 @@ export default async function ProductPage({
     sku: product.reference,
     description: product.description,
     image: [product.coverImage, ...product.galleryImages.slice(0, 3)],
-    brand: { "@type": "Brand", name: "kbchrono" },
+    brand: { "@type": "Brand", name: product.brand || "kbchrono" },
     offers: product.priceUsd
       ? {
           "@type": "Offer",

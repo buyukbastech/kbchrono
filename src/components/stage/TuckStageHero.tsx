@@ -369,10 +369,16 @@ export function TuckStageHero({
                         />
                       </div>
                       <span
-                        className="font-mono text-[9px] sm:text-[10px] tracking-[0.22em] uppercase transition-opacity opacity-65 group-hover:opacity-100"
+                        className="font-mono text-[9px] sm:text-[10px] tracking-[0.18em] uppercase transition-opacity opacity-70 group-hover:opacity-100 line-clamp-1 max-w-[150px]"
                         style={{ color: currentFg }}
                       >
-                        {dynamicPalettes[slide.id]?.toneName || slide.label}
+                        {slide.product.brand}
+                      </span>
+                      <span
+                        className="font-sans text-[11px] sm:text-xs opacity-60 group-hover:opacity-95 transition-opacity line-clamp-1 max-w-[160px] -mt-2"
+                        style={{ color: currentFg }}
+                      >
+                        {slide.product.name}
                       </span>
                     </motion.button>
                   ))}
@@ -455,13 +461,13 @@ export function TuckStageHero({
                       className="font-mono text-[10px] tracking-[0.26em] uppercase tabular-nums"
                       style={{ color: currentMuted }}
                     >
-                      {activeSlide.product.worldLabel} ·{" "}
+                      {activeSlide.product.brand} ·{" "}
                       {String(activeIdx + 1).padStart(2, "0")} /{" "}
                       {String(slides.length).padStart(2, "0")}
                     </p>
 
-                    <h2 className="font-sans font-normal text-2xl sm:text-4xl tracking-[0.24em] uppercase">
-                      {activePalette.toneName}
+                    <h2 className="font-display font-normal text-xl sm:text-4xl tracking-[0.06em] uppercase max-w-2xl leading-tight px-4">
+                      {activeSlide.product.name}
                     </h2>
 
                     <p
