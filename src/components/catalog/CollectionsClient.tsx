@@ -283,12 +283,12 @@ export function CollectionsClient({
         </div>
       </section>
 
-      {/* Sticky 7-Facet Luxury Dropdown Filter Bar (COLLECTION · MODEL · CONCEPT · GENDER · TYPE · MATERIAL · COLOR) */}
+      {/* 7-Facet Luxury Dropdown Filter Bar (scrolls naturally with the page) */}
       <div
         ref={barRef}
-        className="sticky top-20 z-30 hairline-t hairline-b backdrop-blur-md"
+        className="relative z-30 hairline-t hairline-b"
         style={{
-          backgroundColor: "color-mix(in srgb, var(--scene-bg) 92%, transparent)",
+          backgroundColor: "var(--scene-bg)",
         }}
       >
         <div className="mx-auto max-w-stage px-4 sm:px-6 lg:px-12 py-3 flex items-center justify-between gap-3">

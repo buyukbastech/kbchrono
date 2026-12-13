@@ -49,7 +49,7 @@ export function Header() {
   return (
     <>
       <header
-        className="fixed top-0 inset-x-0 z-50 h-20 flex items-center transition-colors duration-500"
+        className="absolute top-0 inset-x-0 z-50 h-20 flex items-center transition-colors duration-500"
         style={{ color: "var(--scene-fg)" }}
       >
         <div className="mx-auto w-full max-w-stage flex items-center justify-between px-5 lg:px-12">
