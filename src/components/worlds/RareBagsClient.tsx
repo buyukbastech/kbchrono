@@ -16,6 +16,7 @@ import {
   filterWorldProducts,
   type WorldFilterState,
 } from "@/components/catalog/CatalogFilterBar";
+import { PAGE_SIZE, Pagination } from "@/components/catalog/Pagination";
 
 /**
  * /rare-bags: "The Archive"
@@ -30,7 +31,7 @@ export function RareBagsClient({ products }: { products: Product[] }) {
 
   const [view, setView] = useState<"grid" | "rail">("grid");
   const [filters, setFilters] = useState<WorldFilterState>(WORLD_FILTER_DEFAULTS);
-  const [visibleCount, setVisibleCount] = useState(24);
+  const [page, setPage] = useState(1);
   const [torch, setTorch] = useState({ x: 50, y: 50 });
   const [requestPiece, setRequestPiece] = useState<Product | null>(null);
   const [form, setForm] = useState({
@@ -48,7 +49,7 @@ export function RareBagsClient({ products }: { products: Product[] }) {
     () => filterWorldProducts(products, filters),
     [products, filters]
   );
-  const shown = filtered.slice(0, visibleCount);
+  const shown = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const submitRequest = (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,11 +94,11 @@ export function RareBagsClient({ products }: { products: Product[] }) {
         filters={filters}
         onChange={(key, val) => {
           setFilters((prev) => ({ ...prev, [key]: val }));
-          setVisibleCount(24);
+          setPage(1);
         }}
         onReset={() => {
           setFilters(WORLD_FILTER_DEFAULTS);
-          setVisibleCount(24);
+          setPage(1);
         }}
         viewMode={view}
         onViewModeChange={setView}
@@ -170,20 +171,11 @@ export function RareBagsClient({ products }: { products: Product[] }) {
               ))}
             </div>
 
-            {visibleCount < filtered.length && (
-              <div className="mt-16 flex flex-col items-center gap-3">
-                <p className="font-mono text-xs opacity-60 tabular-nums">
-                  {shown.length} / {filtered.length}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setVisibleCount((c) => c + 24)}
-                  className="min-h-[48px] px-10 hairline-all small-caps-label hover:border-[#C9A96E]"
-                >
-                  {tCat("loadMore")}
-                </button>
-              </div>
-            )}
+            <Pagination
+              currentPage={page}
+              totalItems={filtered.length}
+              onPageChange={setPage}
+            />
           </>
         )}
       </div>

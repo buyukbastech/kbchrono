@@ -14,10 +14,9 @@ import { HangerRail } from "@/components/stage/HangerRail";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { prefersReducedMotion } from "@/lib/motion";
 import { localizeProduct, localizeTerm } from "@/lib/commerce/localize";
+import { PAGE_SIZE, Pagination } from "@/components/catalog/Pagination";
 
 gsap.registerPlugin(Flip);
-
-const PAGE_STEP = 24;
 
 type FilterKey = keyof ProductFilterMeta;
 type FilterState = Record<FilterKey, string>;
@@ -60,7 +59,7 @@ export function CollectionsClient({
   const [filters, setFilters] = useState<FilterState>(FILTER_DEFAULTS);
   const [openKey, setOpenKey] = useState<FilterKey | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
+  const [page, setPage] = useState(1);
   const gridRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
 
@@ -230,7 +229,7 @@ export function CollectionsClient({
   }, [products, initialWorld, filters]);
 
   const activeCount = Object.values(filters).filter((v) => v !== "All").length;
-  const shown = filtered.slice(0, visibleCount);
+  const shown = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const animateFilterChange = (updater: () => void) => {
     if (prefersReducedMotion() || !gridRef.current || viewMode !== "grid") {
@@ -254,7 +253,7 @@ export function CollectionsClient({
   const handleSelect = (key: FilterKey, value: string) => {
     animateFilterChange(() => {
       setFilters((prev) => ({ ...prev, [key]: value }));
-      setVisibleCount(PAGE_STEP);
+      setPage(1);
     });
     setOpenKey(null);
   };
@@ -262,7 +261,7 @@ export function CollectionsClient({
   const resetAll = () => {
     animateFilterChange(() => {
       setFilters(FILTER_DEFAULTS);
-      setVisibleCount(PAGE_STEP);
+      setPage(1);
     });
     setOpenKey(null);
   };
@@ -521,19 +520,12 @@ export function CollectionsClient({
           </div>
         )}
 
-        {visibleCount < filtered.length && (
-          <div className="mt-16 flex flex-col items-center gap-4">
-            <p className="font-mono text-xs tracking-[0.2em] uppercase opacity-60 tabular-nums">
-              {String(shown.length).padStart(2, "0")} / {filtered.length}
-            </p>
-            <button
-              type="button"
-              onClick={() => setVisibleCount((c) => c + PAGE_STEP)}
-              className="min-h-[48px] px-10 hairline-all small-caps-label hover:border-[var(--scene-accent)] transition-colors cursor-pointer"
-            >
-              {t("loadMore")}
-            </button>
-          </div>
+        {viewMode === "grid" && (
+          <Pagination
+            currentPage={page}
+            totalItems={filtered.length}
+            onPageChange={setPage}
+          />
         )}
       </div>
     </div>

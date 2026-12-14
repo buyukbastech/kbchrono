@@ -15,6 +15,7 @@ import {
   filterWorldProducts,
   type WorldFilterState,
 } from "@/components/catalog/CatalogFilterBar";
+import { PAGE_SIZE, Pagination } from "@/components/catalog/Pagination";
 
 /**
  * /jewellery: PEARL scene, specular sweep on hover, 2x Loupe,
@@ -28,11 +29,13 @@ export function JewelleryClient({ products }: { products: Product[] }) {
 
   const [viewMode, setViewMode] = useState<"grid" | "rail">("grid");
   const [filters, setFilters] = useState<WorldFilterState>(WORLD_FILTER_DEFAULTS);
+  const [page, setPage] = useState(1);
 
   const filtered = useMemo(
     () => filterWorldProducts(products, filters),
     [products, filters]
   );
+  const shown = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   useEffect(() => {
     setScene("PEARL");
@@ -53,8 +56,14 @@ export function JewelleryClient({ products }: { products: Product[] }) {
       <CatalogFilterBar
         products={products}
         filters={filters}
-        onChange={(key, val) => setFilters((prev) => ({ ...prev, [key]: val }))}
-        onReset={() => setFilters(WORLD_FILTER_DEFAULTS)}
+        onChange={(key, val) => {
+          setFilters((prev) => ({ ...prev, [key]: val }));
+          setPage(1);
+        }}
+        onReset={() => {
+          setFilters(WORLD_FILTER_DEFAULTS);
+          setPage(1);
+        }}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
       />
@@ -82,8 +91,9 @@ export function JewelleryClient({ products }: { products: Product[] }) {
             />
           </div>
         ) : (
+          <>
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
-            {filtered.map((item) => {
+            {shown.map((item) => {
               const loc = localizeProduct(item, locale);
               return (
                 <article
@@ -136,6 +146,12 @@ export function JewelleryClient({ products }: { products: Product[] }) {
               );
             })}
           </div>
+          <Pagination
+            currentPage={page}
+            totalItems={filtered.length}
+            onPageChange={setPage}
+          />
+          </>
         )}
       </div>
     </div>
