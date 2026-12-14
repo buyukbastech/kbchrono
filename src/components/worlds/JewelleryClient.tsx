@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { X, Plus, Check } from "lucide-react";
+import { X, Plus, Check, LayoutGrid, List } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
+import { HangerRail } from "@/components/stage/HangerRail";
+import { SmartProductImage } from "@/components/ui/SmartProductImage";
 
 const RING_SIZES = [
   { eu: "48", us: "4.5", mm: "15.3 mm" },
@@ -23,9 +25,12 @@ const RING_SIZES = [
  */
 export function JewelleryClient({ products }: { products: Product[] }) {
   const t = useTranslations("jewelleryPage");
+  const tRare = useTranslations("rareBagsPage");
+  const tCat = useTranslations("catalog");
   const locale = useLocale();
   const { setScene, currency, addToBag, setCursorState } = useStage();
 
+  const [viewMode, setViewMode] = useState<"grid" | "rail">("grid");
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [stack, setStack] = useState<Product[]>([]);
 
@@ -57,13 +62,38 @@ export function JewelleryClient({ products }: { products: Product[] }) {
             </p>
             <h1 className="scene-word">{t("title")}</h1>
           </div>
-          <button
-            type="button"
-            onClick={() => setSizeGuideOpen(true)}
-            className="min-h-[44px] px-5 hairline-all small-caps-label self-start hover:border-[var(--scene-accent)]"
-          >
-            {t("sizeGuide")}
-          </button>
+          <div className="flex items-center gap-3 self-start">
+            <div className="flex items-center gap-1 hairline-all p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode("grid")}
+                aria-label={tCat("gridView")}
+                className={`flex h-9 w-9 items-center justify-center transition-opacity cursor-pointer ${
+                  viewMode === "grid" ? "opacity-100 bg-black/10" : "opacity-45"
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" strokeWidth={1.25} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("rail")}
+                aria-label={tRare("railView")}
+                title={tRare("railView")}
+                className={`flex h-9 w-9 items-center justify-center transition-opacity cursor-pointer ${
+                  viewMode === "rail" ? "opacity-100 bg-black/10" : "opacity-45"
+                }`}
+              >
+                <List className="h-3.5 w-3.5" strokeWidth={1.25} />
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSizeGuideOpen(true)}
+              className="min-h-[44px] px-5 hairline-all small-caps-label hover:border-[var(--scene-accent)]"
+            >
+              {t("sizeGuide")}
+            </button>
+          </div>
         </div>
 
         {/* Interactive Stack Builder (up to 3 pieces) */}
@@ -112,7 +142,18 @@ export function JewelleryClient({ products }: { products: Product[] }) {
           </div>
         </section>
 
-        {/* Jewellery Grid with Specular Light Sweep + Loupe */}
+        {viewMode === "rail" ? (
+          <div className="-mx-5 lg:-mx-12">
+            <HangerRail
+              products={products}
+              compact
+              eyebrow={t("subtitle")}
+              headline={t("title")}
+              maxItems={48}
+            />
+          </div>
+        ) : (
+        /* Jewellery Grid with Specular Light Sweep + Loupe */
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
           {products.map((item) => {
             const inStack = stack.some((s) => s.id === item.id);
@@ -127,7 +168,7 @@ export function JewelleryClient({ products }: { products: Product[] }) {
                   onMouseLeave={() => setCursorState("default")}
                   className="relative aspect-[4/5] flex items-center justify-center p-4 sm:p-8 overflow-hidden"
                 >
-                  <img
+                  <SmartProductImage
                     src={item.coverImage}
                     alt={item.name}
                     loading="lazy"
@@ -170,6 +211,7 @@ export function JewelleryClient({ products }: { products: Product[] }) {
             );
           })}
         </div>
+        )}
       </div>
 
       {/* Ring Size Guide Side Sheet */}

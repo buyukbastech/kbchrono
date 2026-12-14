@@ -6,33 +6,41 @@ import { useRef, useState } from "react";
 import type { Product } from "@/lib/commerce/types";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
+import { SmartProductImage } from "@/components/ui/SmartProductImage";
+import { localizeProduct } from "@/lib/commerce/localize";
 
 /**
- * Reference C: Interactive Hanger Rail for Rare Bags
- * Bags hang on a brushed-brass curved rail, can be dragged horizontally with inertia,
- * sway gently, and turn to face the viewer on hover with a tag.
+ * Interactive Hanger Rail — pieces hang on a brushed-brass horizontal rail,
+ * sway gently, can be dragged horizontally, and turn to face the viewer on hover.
  */
 export function HangerRail({
   products,
   compact = false,
+  eyebrow,
+  headline,
+  maxItems = 24,
 }: {
   products: Product[];
   compact?: boolean;
+  eyebrow?: string;
+  headline?: string;
+  maxItems?: number;
 }) {
   const t = useTranslations("home.rail");
   const locale = useLocale();
   const { openQuickView, currency, setCursorState } = useStage();
 
   const railRef = useRef<HTMLDivElement>(null);
-  const drag = useRef({ active: false, startX: 0, scrollLeft: 0 });
+  const drag = useRef({ active: false, moved: false, startX: 0, scrollLeft: 0 });
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  const items = products.slice(0, 12);
+  const items = products.slice(0, maxItems);
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!railRef.current) return;
     drag.current = {
       active: true,
+      moved: false,
       startX: e.clientX,
       scrollLeft: railRef.current.scrollLeft,
     };
@@ -41,6 +49,7 @@ export function HangerRail({
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!drag.current.active || !railRef.current) return;
     const dx = e.clientX - drag.current.startX;
+    if (Math.abs(dx) > 6) drag.current.moved = true;
     railRef.current.scrollLeft = drag.current.scrollLeft - dx * 1.25;
   };
 
@@ -50,14 +59,16 @@ export function HangerRail({
 
   return (
     <section
-      className={`relative w-full overflow-hidden ${compact ? "py-12" : "py-28 lg:py-36"}`}
+      className={`relative w-full overflow-hidden ${compact ? "py-10 sm:py-14" : "py-28 lg:py-36"}`}
     >
       <div className="mx-auto max-w-stage px-5 lg:px-12 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-3">
           <p className="small-caps-label" style={{ color: "var(--scene-accent)" }}>
-            {t("eyebrow")}
+            {eyebrow || t("eyebrow")}
           </p>
-          <h2 className="headline-display max-w-xl">{t("headline")}</h2>
+          <h2 className="headline-display max-w-xl">
+            {headline || t("headline")}
+          </h2>
           <p className="font-mono text-[11px] tracking-[0.14em] uppercase opacity-60">
             {t("hint")}
           </p>
@@ -72,7 +83,7 @@ export function HangerRail({
         )}
       </div>
 
-      {/* Curved Brushed-Brass Rail */}
+      {/* Brushed-Brass Horizontal Rail */}
       <div className="relative">
         <div
           aria-hidden="true"
@@ -94,19 +105,23 @@ export function HangerRail({
             setCursorState("default");
           }}
           onMouseEnter={() => setCursorState("drag")}
-          className="flex items-start gap-8 sm:gap-12 overflow-x-auto px-8 lg:px-16 pt-6 pb-12 cursor-grab active:cursor-grabbing select-none"
+          className="flex items-start gap-8 sm:gap-12 overflow-x-auto px-6 sm:px-12 lg:px-16 pt-6 pb-12 cursor-grab active:cursor-grabbing select-none"
           style={{ scrollbarWidth: "none" }}
         >
           {items.map((item, i) => {
             const isHovered = hoveredId === item.id;
+            const loc = localizeProduct(item, locale);
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => openQuickView(item)}
+                onClick={() => {
+                  if (drag.current.moved) return;
+                  openQuickView(item);
+                }}
                 onMouseEnter={() => setHoveredId(item.id)}
                 onMouseLeave={() => setHoveredId(null)}
-                className="group relative flex-shrink-0 w-48 sm:w-56 flex flex-col items-center text-center focus:outline-none"
+                className="group relative flex-shrink-0 w-44 sm:w-56 flex flex-col items-center text-center focus:outline-none cursor-pointer"
                 style={{
                   transform: isHovered
                     ? "perspective(900px) rotateY(0deg) translateY(-6px)"
@@ -120,25 +135,28 @@ export function HangerRail({
                   <div className="h-9 w-px bg-[#C9A96E]/60" />
                 </div>
 
-                {/* Suspended Bag */}
+                {/* Suspended Piece */}
                 <div className="relative w-full aspect-square flex items-center justify-center p-4 hairline-all bg-[var(--scene-surface)] transition-colors duration-300 group-hover:border-[var(--scene-accent)]">
-                  <img
+                  <SmartProductImage
                     src={item.coverImage}
-                    alt={item.name}
-                    draggable={false}
-                    className="max-h-full max-w-full object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] transition-transform duration-500 group-hover:scale-105"
+                    alt={loc.name}
+                    loading="lazy"
+                    className="pointer-events-none select-none max-h-full max-w-full object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
 
-                {/* Tag revealed cleanly on hover / always readable */}
+                {/* Tag underneath */}
                 <div className="mt-4 space-y-1 transition-opacity duration-300">
-                  <p className="font-mono text-[10px] tracking-[0.16em] uppercase opacity-60">
-                    {item.reference}
+                  <p className="font-mono text-[10px] tracking-[0.16em] uppercase opacity-65 truncate max-w-[180px] sm:max-w-[210px]">
+                    {loc.brand}
                   </p>
-                  <p className="font-display text-base truncate max-w-[200px]">
-                    {item.name}
+                  <p className="font-display text-sm sm:text-base truncate max-w-[180px] sm:max-w-[210px]">
+                    {loc.name}
                   </p>
-                  <p className="font-mono text-xs tabular-nums" style={{ color: "var(--scene-accent)" }}>
+                  <p
+                    className="font-mono text-xs tabular-nums"
+                    style={{ color: "var(--scene-accent)" }}
+                  >
                     {formatPrice(item.priceUsd, currency, locale)}
                   </p>
                 </div>

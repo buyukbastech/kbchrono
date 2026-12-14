@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { LayoutGrid, List } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
 import { Lookbook } from "@/components/stage/Lookbook";
+import { HangerRail } from "@/components/stage/HangerRail";
 
 /**
  * /old-money: Three editorial chapters (The Club, The Weekend, The Evening)
@@ -14,8 +16,11 @@ import { Lookbook } from "@/components/stage/Lookbook";
  */
 export function OldMoneyClient({ products }: { products: Product[] }) {
   const t = useTranslations("oldMoneyPage");
+  const tRare = useTranslations("rareBagsPage");
+  const tCat = useTranslations("catalog");
   const locale = useLocale();
   const { setScene, currency } = useStage();
+  const [viewMode, setViewMode] = useState<"grid" | "rail">("grid");
 
   useEffect(() => {
     setScene("SAHARA");
@@ -50,11 +55,46 @@ export function OldMoneyClient({ products }: { products: Product[] }) {
 
   return (
     <div className="pt-28 pb-28 min-h-screen">
-      <div className="mx-auto max-w-stage px-5 lg:px-12 pb-16 hairline-b space-y-4">
-        <p className="small-caps-label">{t("subtitle")}</p>
-        <h1 className="scene-word">{t("title")}</h1>
+      <div className="mx-auto max-w-stage px-5 lg:px-12 pb-16 hairline-b flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+        <div className="space-y-4">
+          <p className="small-caps-label">{t("subtitle")}</p>
+          <h1 className="scene-word">{t("title")}</h1>
+        </div>
+        <div className="flex items-center gap-1 hairline-all p-0.5 self-start">
+          <button
+            type="button"
+            onClick={() => setViewMode("grid")}
+            aria-label={tCat("gridView")}
+            className={`flex h-9 w-9 items-center justify-center transition-opacity cursor-pointer ${
+              viewMode === "grid" ? "opacity-100 bg-black/15" : "opacity-45"
+            }`}
+          >
+            <LayoutGrid className="h-3.5 w-3.5" strokeWidth={1.25} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("rail")}
+            aria-label={tRare("railView")}
+            title={tRare("railView")}
+            className={`flex h-9 w-9 items-center justify-center transition-opacity cursor-pointer ${
+              viewMode === "rail" ? "opacity-100 bg-black/15" : "opacity-45"
+            }`}
+          >
+            <List className="h-3.5 w-3.5" strokeWidth={1.25} />
+          </button>
+        </div>
       </div>
 
+      {viewMode === "rail" ? (
+        <HangerRail
+          products={products}
+          compact
+          eyebrow={t("subtitle")}
+          headline={t("title")}
+          maxItems={48}
+        />
+      ) : (
+      <>
       {/* Three Editorial Chapters */}
       {chapters.map((ch) => (
         <section key={ch.key} className="py-16 hairline-b">
@@ -115,6 +155,8 @@ export function OldMoneyClient({ products }: { products: Product[] }) {
           </div>
         </div>
       </section>
+      </>
+      )}
     </div>
   );
 }

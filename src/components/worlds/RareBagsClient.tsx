@@ -99,7 +99,15 @@ export function RareBagsClient({ products }: { products: Product[] }) {
         </div>
 
         {view === "rail" ? (
-          <HangerRail products={products} compact />
+          <div className="-mx-5 lg:-mx-12">
+            <HangerRail
+              products={products}
+              compact
+              eyebrow={t("subtitle")}
+              headline={t("title")}
+              maxItems={48}
+            />
+          </div>
         ) : (
           <>
             <div className="pt-8 sm:pt-12 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">

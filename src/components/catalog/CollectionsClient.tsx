@@ -10,7 +10,7 @@ import type { Product, ProductFilterMeta, WorldSlug } from "@/lib/commerce/types
 import type { SceneId } from "@/lib/scenes";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
-import { CursorRevealList } from "@/components/stage/CursorRevealList";
+import { HangerRail } from "@/components/stage/HangerRail";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { prefersReducedMotion } from "@/lib/motion";
 import { localizeProduct, localizeTerm } from "@/lib/commerce/localize";
@@ -52,6 +52,7 @@ export function CollectionsClient({
 }) {
   const t = useTranslations("catalog");
   const tNav = useTranslations("nav");
+  const tRare = useTranslations("rareBagsPage");
   const locale = useLocale();
   const { currency, addToBag, openQuickView, setCursorState, wishlist, toggleWishlist } =
     useStage();
@@ -401,7 +402,8 @@ export function CollectionsClient({
             <button
               type="button"
               onClick={() => setViewMode("list")}
-              aria-label={t("listView")}
+              aria-label={tRare("railView")}
+              title={tRare("railView")}
               className={`flex h-8 w-8 items-center justify-center transition-opacity cursor-pointer ${
                 viewMode === "list" ? "opacity-100 bg-[var(--scene-surface)]" : "opacity-45"
               }`}
@@ -426,7 +428,15 @@ export function CollectionsClient({
             </button>
           </div>
         ) : viewMode === "list" ? (
-          <CursorRevealList products={shown} />
+          <div className="-mx-3 sm:-mx-6 lg:-mx-12">
+            <HangerRail
+              products={filtered}
+              compact
+              eyebrow={`kbchrono · ${filtered.length} ${t("pieces")}`}
+              headline={tNav("collections")}
+              maxItems={48}
+            />
+          </div>
         ) : (
           <div
             ref={gridRef}
