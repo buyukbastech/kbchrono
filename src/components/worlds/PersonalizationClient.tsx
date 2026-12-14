@@ -2,13 +2,18 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { LayoutGrid, List } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import type { Product } from "@/lib/commerce/types";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
 import { buildWhatsAppUrl } from "@/components/shell/Concierge";
 import { HangerRail } from "@/components/stage/HangerRail";
+import {
+  CatalogFilterBar,
+  WORLD_FILTER_DEFAULTS,
+  filterWorldProducts,
+  type WorldFilterState,
+} from "@/components/catalog/CatalogFilterBar";
 
 type PieceType = "caseback" | "bagTag" | "band";
 type ScriptType = "latin" | "arabic";
@@ -22,11 +27,16 @@ type Placement = "center" | "lower";
  */
 export function PersonalizationClient({ products }: { products: Product[] }) {
   const t = useTranslations("personalizationPage");
-  const tRare = useTranslations("rareBagsPage");
   const tCat = useTranslations("catalog");
   const locale = useLocale();
   const { setScene, currency } = useStage();
   const [catalogView, setCatalogView] = useState<"grid" | "rail">("grid");
+  const [filters, setFilters] = useState<WorldFilterState>(WORLD_FILTER_DEFAULTS);
+
+  const filtered = useMemo(
+    () => filterWorldProducts(products, filters),
+    [products, filters]
+  );
 
   const [piece, setPiece] = useState<PieceType>("caseback");
   const [script, setScript] = useState<ScriptType>(
@@ -317,40 +327,38 @@ export function PersonalizationClient({ products }: { products: Product[] }) {
 
         {/* Existing Bespoke Accessories from Catalog */}
         {products.length > 0 && (
-          <section className="pt-16 hairline-t">
-            <div className="mb-8 flex items-center justify-between gap-4">
+          <section className="pt-16">
+            <div className="mb-6">
               <p className="small-caps-label opacity-60">
-                {t("atelierPieces")} ({products.length})
+                {t("atelierPieces")} ({filtered.length})
               </p>
-              <div className="flex items-center gap-1 hairline-all p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setCatalogView("grid")}
-                  aria-label={tCat("gridView")}
-                  className={`flex h-8 w-8 items-center justify-center transition-opacity cursor-pointer ${
-                    catalogView === "grid" ? "opacity-100 bg-[var(--scene-surface)]" : "opacity-45"
-                  }`}
-                >
-                  <LayoutGrid className="h-3.5 w-3.5" strokeWidth={1.25} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCatalogView("rail")}
-                  aria-label={tRare("railView")}
-                  title={tRare("railView")}
-                  className={`flex h-8 w-8 items-center justify-center transition-opacity cursor-pointer ${
-                    catalogView === "rail" ? "opacity-100 bg-[var(--scene-surface)]" : "opacity-45"
-                  }`}
-                >
-                  <List className="h-3.5 w-3.5" strokeWidth={1.25} />
-                </button>
-              </div>
+            </div>
+            <div className="-mx-5 lg:-mx-12 mb-10">
+              <CatalogFilterBar
+                products={products}
+                filters={filters}
+                onChange={(key, val) => setFilters((prev) => ({ ...prev, [key]: val }))}
+                onReset={() => setFilters(WORLD_FILTER_DEFAULTS)}
+                viewMode={catalogView}
+                onViewModeChange={setCatalogView}
+              />
             </div>
 
-            {catalogView === "rail" ? (
+            {filtered.length === 0 ? (
+              <div className="py-16 text-center space-y-4 hairline-all">
+                <p className="text-sm opacity-70">{tCat("noResults")}</p>
+                <button
+                  type="button"
+                  onClick={() => setFilters(WORLD_FILTER_DEFAULTS)}
+                  className="small-caps-label px-6 py-3 hairline-all hover:border-[var(--scene-accent)]"
+                >
+                  {tCat("reset")}
+                </button>
+              </div>
+            ) : catalogView === "rail" ? (
               <div className="-mx-5 lg:-mx-12">
                 <HangerRail
-                  products={products}
+                  products={filtered}
                   compact
                   eyebrow={t("subtitle")}
                   headline={t("atelierPieces")}
@@ -359,7 +367,7 @@ export function PersonalizationClient({ products }: { products: Product[] }) {
               </div>
             ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-              {products.map((item) => (
+              {filtered.map((item) => (
                 <Link
                   key={item.id}
                   href={`/${locale}/watch/${item.slug}`}

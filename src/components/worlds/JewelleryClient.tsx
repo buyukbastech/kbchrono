@@ -2,13 +2,19 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { X, Plus, Check, LayoutGrid, List } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { X, Plus, Check } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
 import { HangerRail } from "@/components/stage/HangerRail";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
+import {
+  CatalogFilterBar,
+  WORLD_FILTER_DEFAULTS,
+  filterWorldProducts,
+  type WorldFilterState,
+} from "@/components/catalog/CatalogFilterBar";
 
 const RING_SIZES = [
   { eu: "48", us: "4.5", mm: "15.3 mm" },
@@ -25,14 +31,19 @@ const RING_SIZES = [
  */
 export function JewelleryClient({ products }: { products: Product[] }) {
   const t = useTranslations("jewelleryPage");
-  const tRare = useTranslations("rareBagsPage");
   const tCat = useTranslations("catalog");
   const locale = useLocale();
   const { setScene, currency, addToBag, setCursorState } = useStage();
 
   const [viewMode, setViewMode] = useState<"grid" | "rail">("grid");
+  const [filters, setFilters] = useState<WorldFilterState>(WORLD_FILTER_DEFAULTS);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [stack, setStack] = useState<Product[]>([]);
+
+  const filtered = useMemo(
+    () => filterWorldProducts(products, filters),
+    [products, filters]
+  );
 
   useEffect(() => {
     setScene("PEARL");
@@ -54,47 +65,35 @@ export function JewelleryClient({ products }: { products: Product[] }) {
 
   return (
     <div className="pt-28 pb-28 min-h-screen">
-      <div className="mx-auto max-w-stage px-5 lg:px-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-12 hairline-b">
+      <div className="mx-auto max-w-stage px-5 lg:px-12 pb-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 py-6 lg:py-10">
           <div className="space-y-3">
             <p className="small-caps-label" style={{ color: "var(--scene-accent)" }}>
-              {t("subtitle")} · {products.length}
+              {t("subtitle")} · {filtered.length} {tCat("pieces")}
             </p>
             <h1 className="scene-word">{t("title")}</h1>
           </div>
-          <div className="flex items-center gap-3 self-start">
-            <div className="flex items-center gap-1 hairline-all p-0.5">
-              <button
-                type="button"
-                onClick={() => setViewMode("grid")}
-                aria-label={tCat("gridView")}
-                className={`flex h-9 w-9 items-center justify-center transition-opacity cursor-pointer ${
-                  viewMode === "grid" ? "opacity-100 bg-black/10" : "opacity-45"
-                }`}
-              >
-                <LayoutGrid className="h-3.5 w-3.5" strokeWidth={1.25} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("rail")}
-                aria-label={tRare("railView")}
-                title={tRare("railView")}
-                className={`flex h-9 w-9 items-center justify-center transition-opacity cursor-pointer ${
-                  viewMode === "rail" ? "opacity-100 bg-black/10" : "opacity-45"
-                }`}
-              >
-                <List className="h-3.5 w-3.5" strokeWidth={1.25} />
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSizeGuideOpen(true)}
-              className="min-h-[44px] px-5 hairline-all small-caps-label hover:border-[var(--scene-accent)]"
-            >
-              {t("sizeGuide")}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setSizeGuideOpen(true)}
+            className="min-h-[44px] px-5 hairline-all small-caps-label self-start hover:border-[var(--scene-accent)]"
+          >
+            {t("sizeGuide")}
+          </button>
         </div>
+      </div>
+
+      {/* Same Luxury Dropdown Filter Bar + Grid/Rail Toggle as Collections */}
+      <CatalogFilterBar
+        products={products}
+        filters={filters}
+        onChange={(key, val) => setFilters((prev) => ({ ...prev, [key]: val }))}
+        onReset={() => setFilters(WORLD_FILTER_DEFAULTS)}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+      />
+
+      <div className="mx-auto max-w-stage px-5 lg:px-12">
 
         {/* Interactive Stack Builder (up to 3 pieces) */}
         <section className="my-12 p-6 sm:p-8 hairline-all bg-black/[0.03]">
@@ -142,10 +141,21 @@ export function JewelleryClient({ products }: { products: Product[] }) {
           </div>
         </section>
 
-        {viewMode === "rail" ? (
+        {filtered.length === 0 ? (
+          <div className="py-20 text-center space-y-4 hairline-all">
+            <p className="text-sm opacity-70">{tCat("noResults")}</p>
+            <button
+              type="button"
+              onClick={() => setFilters(WORLD_FILTER_DEFAULTS)}
+              className="small-caps-label px-6 py-3 hairline-all hover:border-[var(--scene-accent)]"
+            >
+              {tCat("reset")}
+            </button>
+          </div>
+        ) : viewMode === "rail" ? (
           <div className="-mx-5 lg:-mx-12">
             <HangerRail
-              products={products}
+              products={filtered}
               compact
               eyebrow={t("subtitle")}
               headline={t("title")}
@@ -155,7 +165,7 @@ export function JewelleryClient({ products }: { products: Product[] }) {
         ) : (
         /* Jewellery Grid with Specular Light Sweep + Loupe */
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
-          {products.map((item) => {
+          {filtered.map((item) => {
             const inStack = stack.some((s) => s.id === item.id);
             return (
               <article

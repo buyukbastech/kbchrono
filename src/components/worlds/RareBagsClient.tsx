@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { useStage } from "@/components/providers/StageProvider";
@@ -10,6 +10,12 @@ import { formatPrice } from "@/lib/currency";
 import { HangerRail } from "@/components/stage/HangerRail";
 import { buildWhatsAppUrl } from "@/components/shell/Concierge";
 import { localizeProduct } from "@/lib/commerce/localize";
+import {
+  CatalogFilterBar,
+  WORLD_FILTER_DEFAULTS,
+  filterWorldProducts,
+  type WorldFilterState,
+} from "@/components/catalog/CatalogFilterBar";
 
 /**
  * /rare-bags: "The Archive"
@@ -22,7 +28,8 @@ export function RareBagsClient({ products }: { products: Product[] }) {
   const locale = useLocale();
   const { setScene, currency } = useStage();
 
-  const [view, setView] = useState<"plinth" | "rail">("plinth");
+  const [view, setView] = useState<"grid" | "rail">("grid");
+  const [filters, setFilters] = useState<WorldFilterState>(WORLD_FILTER_DEFAULTS);
   const [visibleCount, setVisibleCount] = useState(24);
   const [torch, setTorch] = useState({ x: 50, y: 50 });
   const [requestPiece, setRequestPiece] = useState<Product | null>(null);
@@ -37,7 +44,11 @@ export function RareBagsClient({ products }: { products: Product[] }) {
     setScene("OXBLOOD");
   }, [setScene]);
 
-  const shown = products.slice(0, visibleCount);
+  const filtered = useMemo(
+    () => filterWorldProducts(products, filters),
+    [products, filters]
+  );
+  const shown = filtered.slice(0, visibleCount);
 
   const submitRequest = (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,42 +77,48 @@ export function RareBagsClient({ products }: { products: Product[] }) {
         backgroundImage: `radial-gradient(420px circle at ${torch.x}% ${torch.y}%, rgba(201,169,110,0.12), transparent 65%)`,
       }}
     >
-      <div className="mx-auto max-w-stage px-5 lg:px-12">
-        {/* Header + Plinth / Rail Toggle */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 hairline-b">
-          <div className="space-y-3">
-            <p className="small-caps-label text-[#C9A96E]">
-              {t("subtitle")} · {products.length} {tCat("pieces")}
-            </p>
-            <h1 className="scene-word">{t("title")}</h1>
-          </div>
-
-          <div className="inline-flex hairline-all p-1 self-start">
-            <button
-              type="button"
-              onClick={() => setView("plinth")}
-              className={`min-h-[40px] px-4 small-caps-label transition-colors ${
-                view === "plinth" ? "bg-[#F3EFE7] text-[#0B0B0C]" : "opacity-65 hover:opacity-100"
-              }`}
-            >
-              {t("plinthView")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("rail")}
-              className={`min-h-[40px] px-4 small-caps-label transition-colors ${
-                view === "rail" ? "bg-[#F3EFE7] text-[#0B0B0C]" : "opacity-65 hover:opacity-100"
-              }`}
-            >
-              {t("railView")}
-            </button>
-          </div>
+      <div className="mx-auto max-w-stage px-5 lg:px-12 pb-10">
+        {/* Header */}
+        <div className="space-y-3 text-center py-6 lg:py-10">
+          <p className="small-caps-label text-[#C9A96E]">
+            {t("subtitle")} · {filtered.length} {tCat("pieces")}
+          </p>
+          <h1 className="scene-word">{t("title")}</h1>
         </div>
+      </div>
 
-        {view === "rail" ? (
+      {/* Same Luxury Dropdown Filter Bar + Grid/Rail Toggle as Collections */}
+      <CatalogFilterBar
+        products={products}
+        filters={filters}
+        onChange={(key, val) => {
+          setFilters((prev) => ({ ...prev, [key]: val }));
+          setVisibleCount(24);
+        }}
+        onReset={() => {
+          setFilters(WORLD_FILTER_DEFAULTS);
+          setVisibleCount(24);
+        }}
+        viewMode={view}
+        onViewModeChange={setView}
+      />
+
+      <div className="mx-auto max-w-stage px-5 lg:px-12">
+        {filtered.length === 0 ? (
+          <div className="my-12 py-20 text-center space-y-4 hairline-all">
+            <p className="text-sm opacity-70">{tCat("noResults")}</p>
+            <button
+              type="button"
+              onClick={() => setFilters(WORLD_FILTER_DEFAULTS)}
+              className="small-caps-label px-6 py-3 hairline-all hover:border-[#C9A96E]"
+            >
+              {tCat("reset")}
+            </button>
+          </div>
+        ) : view === "rail" ? (
           <div className="-mx-5 lg:-mx-12">
             <HangerRail
-              products={products}
+              products={filtered}
               compact
               eyebrow={t("subtitle")}
               headline={t("title")}
@@ -153,10 +170,10 @@ export function RareBagsClient({ products }: { products: Product[] }) {
               ))}
             </div>
 
-            {visibleCount < products.length && (
+            {visibleCount < filtered.length && (
               <div className="mt-16 flex flex-col items-center gap-3">
                 <p className="font-mono text-xs opacity-60 tabular-nums">
-                  {shown.length} / {products.length}
+                  {shown.length} / {filtered.length}
                 </p>
                 <button
                   type="button"

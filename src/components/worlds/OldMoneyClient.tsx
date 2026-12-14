@@ -2,13 +2,18 @@
 
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { LayoutGrid, List } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import type { Product } from "@/lib/commerce/types";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
 import { Lookbook } from "@/components/stage/Lookbook";
 import { HangerRail } from "@/components/stage/HangerRail";
+import {
+  CatalogFilterBar,
+  WORLD_FILTER_DEFAULTS,
+  filterWorldProducts,
+  type WorldFilterState,
+} from "@/components/catalog/CatalogFilterBar";
 
 /**
  * /old-money: Three editorial chapters (The Club, The Weekend, The Evening)
@@ -16,11 +21,16 @@ import { HangerRail } from "@/components/stage/HangerRail";
  */
 export function OldMoneyClient({ products }: { products: Product[] }) {
   const t = useTranslations("oldMoneyPage");
-  const tRare = useTranslations("rareBagsPage");
   const tCat = useTranslations("catalog");
   const locale = useLocale();
   const { setScene, currency } = useStage();
   const [viewMode, setViewMode] = useState<"grid" | "rail">("grid");
+  const [filters, setFilters] = useState<WorldFilterState>(WORLD_FILTER_DEFAULTS);
+
+  const filtered = useMemo(
+    () => filterWorldProducts(products, filters),
+    [products, filters]
+  );
 
   useEffect(() => {
     setScene("SAHARA");
@@ -33,7 +43,7 @@ export function OldMoneyClient({ products }: { products: Product[] }) {
       title: t("chapters.c1.title"),
       lead: t("chapters.c1.lead"),
       image: "/showcase/watch-case.jpg",
-      slice: products.slice(0, 3),
+      slice: filtered.slice(0, 3),
     },
     {
       key: "c2",
@@ -41,7 +51,7 @@ export function OldMoneyClient({ products }: { products: Product[] }) {
       title: t("chapters.c2.title"),
       lead: t("chapters.c2.lead"),
       image: "/showcase/bespoke-alligator-strap.jpg",
-      slice: products.slice(3, 6),
+      slice: filtered.slice(3, 6),
     },
     {
       key: "c3",
@@ -49,45 +59,43 @@ export function OldMoneyClient({ products }: { products: Product[] }) {
       title: t("chapters.c3.title"),
       lead: t("chapters.c3.lead"),
       image: "/showcase/tryon-handbag.jpg",
-      slice: products.slice(6, 9),
+      slice: filtered.slice(6, 9),
     },
   ];
 
   return (
     <div className="pt-28 pb-28 min-h-screen">
-      <div className="mx-auto max-w-stage px-5 lg:px-12 pb-16 hairline-b flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-        <div className="space-y-4">
-          <p className="small-caps-label">{t("subtitle")}</p>
-          <h1 className="scene-word">{t("title")}</h1>
-        </div>
-        <div className="flex items-center gap-1 hairline-all p-0.5 self-start">
-          <button
-            type="button"
-            onClick={() => setViewMode("grid")}
-            aria-label={tCat("gridView")}
-            className={`flex h-9 w-9 items-center justify-center transition-opacity cursor-pointer ${
-              viewMode === "grid" ? "opacity-100 bg-black/15" : "opacity-45"
-            }`}
-          >
-            <LayoutGrid className="h-3.5 w-3.5" strokeWidth={1.25} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode("rail")}
-            aria-label={tRare("railView")}
-            title={tRare("railView")}
-            className={`flex h-9 w-9 items-center justify-center transition-opacity cursor-pointer ${
-              viewMode === "rail" ? "opacity-100 bg-black/15" : "opacity-45"
-            }`}
-          >
-            <List className="h-3.5 w-3.5" strokeWidth={1.25} />
-          </button>
-        </div>
+      <div className="mx-auto max-w-stage px-5 lg:px-12 pb-10 text-center space-y-3 py-6 lg:py-10">
+        <p className="small-caps-label">
+          {t("subtitle")} · {filtered.length} {tCat("pieces")}
+        </p>
+        <h1 className="scene-word">{t("title")}</h1>
       </div>
 
-      {viewMode === "rail" ? (
+      {/* Same Luxury Dropdown Filter Bar + Grid/Rail Toggle as Collections */}
+      <CatalogFilterBar
+        products={products}
+        filters={filters}
+        onChange={(key, val) => setFilters((prev) => ({ ...prev, [key]: val }))}
+        onReset={() => setFilters(WORLD_FILTER_DEFAULTS)}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+      />
+
+      {filtered.length === 0 ? (
+        <div className="mx-auto max-w-stage px-5 lg:px-12 py-20 text-center space-y-4">
+          <p className="text-sm opacity-70">{tCat("noResults")}</p>
+          <button
+            type="button"
+            onClick={() => setFilters(WORLD_FILTER_DEFAULTS)}
+            className="small-caps-label px-6 py-3 hairline-all"
+          >
+            {tCat("reset")}
+          </button>
+        </div>
+      ) : viewMode === "rail" ? (
         <HangerRail
-          products={products}
+          products={filtered}
           compact
           eyebrow={t("subtitle")}
           headline={t("title")}
@@ -129,7 +137,7 @@ export function OldMoneyClient({ products }: { products: Product[] }) {
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            {products.slice(0, 10).map((item, idx) => (
+            {filtered.slice(0, 10).map((item, idx) => (
               <Link
                 key={item.id}
                 href={`/${locale}/watch/${item.slug}`}
