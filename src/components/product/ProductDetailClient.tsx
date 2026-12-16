@@ -106,6 +106,7 @@ export function ProductDetailClient({
                     src={img}
                     alt={`${product.rawName || product.name} — view ${idx + 1}`}
                     loading={idx === 0 ? "eager" : "lazy"}
+                    stripComplexBg={false}
                     className="max-h-full max-w-full object-contain transition-transform duration-700 ease-kb-out hover:scale-105 drop-shadow-[0_18px_28px_rgba(0,0,0,0.35)]"
                   />
                   <span className="absolute bottom-3 end-3 font-mono text-[10px] tracking-[0.18em] bg-black/45 backdrop-blur-sm px-2.5 py-1 text-[#F3EFE7]">

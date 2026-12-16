@@ -8,6 +8,7 @@ import type { Product } from "@/lib/commerce/types";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
 import { HangerRail } from "@/components/stage/HangerRail";
+import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { buildWhatsAppUrl } from "@/components/shell/Concierge";
 import { localizeProduct } from "@/lib/commerce/localize";
 import {
@@ -138,7 +139,7 @@ export function RareBagsClient({ products }: { products: Product[] }) {
                     href={`/${locale}/watch/${bag.slug}`}
                     className="relative aspect-[4/5] flex flex-col items-center justify-center p-3 sm:p-6"
                   >
-                    <img
+                    <SmartProductImage
                       src={bag.coverImage}
                       alt={bag.name}
                       loading="lazy"

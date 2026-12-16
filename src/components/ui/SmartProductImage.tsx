@@ -5,22 +5,113 @@ import { useEffect, useState } from "react";
 const processedCache = new Map<string, string>();
 const pending = new Map<string, Promise<string>>();
 
+// ── IndexedDB persistent cache so AI cutouts survive page reloads ──
+const IDB_NAME = "kb_cutout_cache_v1";
+const IDB_STORE = "cutouts";
+
+function openCutoutDb(): Promise<IDBDatabase | null> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) {
+    return Promise.resolve(null);
+  }
+  return new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function idbGet(key: string): Promise<Blob | null> {
+  const db = await openCutoutDb();
+  if (!db) return null;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result instanceof Blob ? req.result : null);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function idbSet(key: string, blob: Blob): Promise<void> {
+  const db = await openCutoutDb();
+  if (!db) return;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(blob, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}
+
+// Serialize AI segmentation jobs (1 at a time) so CPU/GPU stays smooth
+let aiChain: Promise<unknown> = Promise.resolve();
+
+function runAiCutout(src: string): Promise<string> {
+  const task = aiChain.then(async () => {
+    const cachedBlob = await idbGet(src);
+    if (cachedBlob) {
+      return URL.createObjectURL(cachedBlob);
+    }
+    try {
+      const { removeBackground } = await import("@imgly/background-removal");
+      const res = await fetch(src, { mode: "cors" });
+      if (!res.ok) return src;
+      const inputBlob = await res.blob();
+      const outBlob = await removeBackground(inputBlob, {
+        model: "isnet_quint8",
+        output: { format: "image/png", quality: 0.9 },
+      });
+      await idbSet(src, outBlob);
+      return URL.createObjectURL(outBlob);
+    } catch {
+      return src;
+    }
+  });
+  aiChain = task.catch(() => undefined);
+  return task;
+}
+
 /**
- * Policy: the 1st (cover) photo of every product is always a transparent PNG cutout.
- * If the uploaded cover still has an opaque white studio box, strip it via a safe
- * border-only flood-fill (never touches transparent PNGs or interior highlights).
+ * Policy: the 1st (cover) photo of every product on the storefront vitrin is always
+ * a transparent PNG cutout with no background.
+ * 1. Already transparent PNG/WebP -> keep original instantly (0 ms).
+ * 2. Solid white studio box -> strip via safe border-only flood-fill (~15 ms).
+ * 3. Complex real-world photo (e.g. handheld photo) -> lazy AI cutout + IndexedDB cache.
  */
-export function cutoutImage(src: string): Promise<string> {
+export function cutoutImage(
+  src: string,
+  options: { stripComplexBg?: boolean } = { stripComplexBg: true }
+): Promise<string> {
   if (!src || typeof window === "undefined") return Promise.resolve(src);
-  const cached = processedCache.get(src);
+  const stripComplex = options.stripComplexBg !== false;
+  const cacheKey = `${stripComplex ? "ai:" : "white:"}${src}`;
+
+  const cached = processedCache.get(cacheKey);
   if (cached) return Promise.resolve(cached);
-  const inflight = pending.get(src);
+  const inflight = pending.get(cacheKey);
   if (inflight) return inflight;
 
   const job = new Promise<string>((resolve) => {
     const done = (value: string) => {
-      processedCache.set(src, value);
-      pending.delete(src);
+      processedCache.set(cacheKey, value);
+      pending.delete(cacheKey);
       resolve(value);
     };
 
@@ -51,7 +142,7 @@ export function cutoutImage(src: string): Promise<string> {
         const imageData = ctx.getImageData(0, 0, w, h);
         const data = imageData.data;
 
-        // Corner probe: transparent already -> keep original untouched
+        // Corner probe: check if already transparent or solid white
         const corners = [
           [1, 1],
           [w - 2, 1],
@@ -82,7 +173,18 @@ export function cutoutImage(src: string): Promise<string> {
             bgB += data[i + 2];
           }
         }
-        if (transparentCorners >= 2 || whiteCorners < 3) return done(src);
+
+        // Case 1: Already transparent PNG/WebP -> keep untouched
+        if (transparentCorners >= 2) return done(src);
+
+        // Case 3: Complex real-world photo (not white, not transparent) -> AI cutout
+        if (whiteCorners < 3) {
+          if (!stripComplex) return done(src);
+          runAiCutout(src).then(done);
+          return;
+        }
+
+        // Case 2: Solid white studio box -> fast border-only flood-fill
         bgR = Math.round(bgR / whiteCorners);
         bgG = Math.round(bgG / whiteCorners);
         bgB = Math.round(bgB / whiteCorners);
@@ -166,24 +268,25 @@ export function cutoutImage(src: string): Promise<string> {
     img.src = src;
   });
 
-  pending.set(src, job);
+  pending.set(cacheKey, job);
   return job;
 }
 
 /** React hook: returns original src instantly, then the transparent PNG cutout. */
-export function useCutoutSrc(src: string): string {
-  const [out, setOut] = useState<string>(() => processedCache.get(src) || src);
+export function useCutoutSrc(src: string, stripComplexBg = true): string {
+  const cacheKey = `${stripComplexBg ? "ai:" : "white:"}${src}`;
+  const [out, setOut] = useState<string>(() => processedCache.get(cacheKey) || src);
 
   useEffect(() => {
     let alive = true;
-    setOut(processedCache.get(src) || src);
-    cutoutImage(src).then((res) => {
+    setOut(processedCache.get(cacheKey) || src);
+    cutoutImage(src, { stripComplexBg }).then((res) => {
       if (alive) setOut(res);
     });
     return () => {
       alive = false;
     };
-  }, [src]);
+  }, [src, stripComplexBg, cacheKey]);
 
   return out;
 }
@@ -193,13 +296,15 @@ export function SmartProductImage({
   alt,
   className,
   loading = "lazy",
+  stripComplexBg = true,
 }: {
   src: string;
   alt: string;
   className?: string;
   loading?: "eager" | "lazy";
+  stripComplexBg?: boolean;
 }) {
-  const out = useCutoutSrc(src);
+  const out = useCutoutSrc(src, stripComplexBg);
   if (!out) return null;
   return (
     <img

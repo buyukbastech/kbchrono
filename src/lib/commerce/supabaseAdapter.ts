@@ -81,12 +81,18 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
     const reference = String(row.sku || "").trim() || proprietary.reference;
     const rawTagline = String(row.tagline || "").trim();
     const subtitle = rawTagline || proprietary.subtitle;
-    const coverImage =
+    const rawCover =
       row.image ||
       row.coverImage ||
       row.images?.[0] ||
       row.galleryImages?.[0] ||
       "/og-image.png";
+    const allPool = (row.images?.length ? row.images : row.galleryImages) || [];
+    const transparentAlt =
+      /\.jpe?g(\?|$)/i.test(rawCover)
+        ? allPool.find((u) => /\.(png|webp)(\?|$)/i.test(u))
+        : undefined;
+    const coverImage = transparentAlt || rawCover;
     const galleryImages = getDetailGalleryImages(
       coverImage,
       row.images?.length ? row.images : row.galleryImages
