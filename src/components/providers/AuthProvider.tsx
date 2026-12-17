@@ -13,14 +13,15 @@ import type { User } from "@supabase/supabase-js";
 import { getSupabaseBrowser } from "@/lib/supabaseBrowser";
 
 export type AuthResult = { ok: boolean; message?: string; needsConfirm?: boolean };
+export type AuthModalMode = "login" | "register" | "forgot";
 
 interface AuthContextValue {
   user: User | null;
   ready: boolean;
   modalOpen: boolean;
-  modalMode: "login" | "register";
-  setModalMode: (m: "login" | "register") => void;
-  openAuth: (mode?: "login" | "register") => void;
+  modalMode: AuthModalMode;
+  setModalMode: (m: AuthModalMode) => void;
+  openAuth: (mode?: AuthModalMode) => void;
   closeAuth: () => void;
   /** Runs fn now if signed in; otherwise opens login/register and runs fn after success. */
   requireAuth: (fn: () => void) => boolean;
@@ -31,6 +32,9 @@ interface AuthContextValue {
     password: string,
     phone: string
   ) => Promise<AuthResult>;
+  resetPassword: (email: string, locale: string) => Promise<AuthResult>;
+  updatePassword: (newPassword: string) => Promise<AuthResult>;
+  updateProfile: (fullName: string, phone: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
 }
 
@@ -40,7 +44,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-  const [modalMode, setModalMode] = useState<"login" | "register">("login");
+  const [modalMode, setModalMode] = useState<AuthModalMode>("login");
   const pending = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -66,15 +70,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (fn) setTimeout(fn, 0);
   }, []);
 
-  // Run queued action as soon as a session appears
+  // Close auth modal & run any queued action as soon as a session appears
   useEffect(() => {
-    if (user && pending.current) {
+    if (user && modalOpen) {
       setModalOpen(false);
       flushPending();
     }
-  }, [user, flushPending]);
+  }, [user, modalOpen, flushPending]);
 
-  const openAuth = useCallback((mode: "login" | "register" = "login") => {
+  const openAuth = useCallback((mode: AuthModalMode = "login") => {
     setModalMode(mode);
     setModalOpen(true);
   }, []);
@@ -120,6 +124,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const resetPassword = useCallback(async (email: string, locale: string) => {
+    const origin =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : "https://www.kbchrono.com";
+    const { error } = await getSupabaseBrowser().auth.resetPasswordForEmail(
+      email,
+      { redirectTo: `${origin}/${locale}/reset-password` }
+    );
+    if (error) return { ok: false, message: error.message };
+    return { ok: true };
+  }, []);
+
+  const updatePassword = useCallback(async (newPassword: string) => {
+    const { error } = await getSupabaseBrowser().auth.updateUser({
+      password: newPassword,
+    });
+    if (error) return { ok: false, message: error.message };
+    return { ok: true };
+  }, []);
+
+  const updateProfile = useCallback(async (fullName: string, phone: string) => {
+    const sb = getSupabaseBrowser();
+    const { data, error } = await sb.auth.updateUser({
+      data: { full_name: fullName, phone },
+    });
+    if (error) return { ok: false, message: error.message };
+    if (data.user) {
+      await sb
+        .from("customers")
+        .update({ full_name: fullName, phone })
+        .eq("id", data.user.id);
+      setUser(data.user);
+    }
+    return { ok: true };
+  }, []);
+
   const signOut = useCallback(async () => {
     await getSupabaseBrowser().auth.signOut();
   }, []);
@@ -136,9 +177,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       requireAuth,
       signIn,
       signUp,
+      resetPassword,
+      updatePassword,
+      updateProfile,
       signOut,
     }),
-    [user, ready, modalOpen, modalMode, openAuth, closeAuth, requireAuth, signIn, signUp, signOut]
+    [
+      user,
+      ready,
+      modalOpen,
+      modalMode,
+      openAuth,
+      closeAuth,
+      requireAuth,
+      signIn,
+      signUp,
+      resetPassword,
+      updatePassword,
+      updateProfile,
+      signOut,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

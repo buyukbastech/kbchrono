@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Menu, X, Search, ShoppingBag, User as UserIcon, LogOut } from "lucide-react";
+import { Menu, X, Search, ShoppingBag, User as UserIcon } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useStage } from "@/components/providers/StageProvider";
 import { CURRENCIES, type CurrencyCode } from "@/lib/currency";
@@ -20,7 +20,7 @@ export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { currency, setCurrency, bagCount, setBagOpen, setSearchOpen } = useStage();
-  const { user, openAuth, signOut } = useAuth();
+  const { user, openAuth } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -124,19 +124,27 @@ export function Header() {
               ))}
             </select>
 
-            <button
-              type="button"
-              onClick={() => (user ? signOut() : openAuth("login"))}
-              aria-label={user ? t("signOut") : t("signIn")}
-              title={user ? `${user.email} — ${t("signOut")}` : t("signIn")}
-              className="flex h-11 w-11 items-center justify-center opacity-75 hover:opacity-100 transition-opacity cursor-pointer"
-            >
-              {user ? (
-                <LogOut className="h-4 w-4" strokeWidth={1.35} />
-              ) : (
+            {user ? (
+              <Link
+                href={`/${locale}/account`}
+                aria-label={user.email || t("signIn")}
+                title={user.email || undefined}
+                className="relative flex h-11 w-11 items-center justify-center opacity-85 hover:opacity-100 transition-opacity cursor-pointer"
+              >
                 <UserIcon className="h-4 w-4" strokeWidth={1.35} />
-              )}
-            </button>
+                <span className="absolute top-2.5 end-2.5 h-1.5 w-1.5 rounded-full bg-[#C9A96E]" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAuth("login")}
+                aria-label={t("signIn")}
+                title={t("signIn")}
+                className="flex h-11 w-11 items-center justify-center opacity-75 hover:opacity-100 transition-opacity cursor-pointer"
+              >
+                <UserIcon className="h-4 w-4" strokeWidth={1.35} />
+              </button>
+            )}
 
             <button
               type="button"
@@ -194,6 +202,26 @@ export function Header() {
                 {item.label}
               </Link>
             ))}
+            {user ? (
+              <Link
+                href={`/${locale}/account`}
+                onClick={() => setMobileOpen(false)}
+                className="font-sans font-light text-xl tracking-[0.18em] uppercase text-[#C9A96E] pt-2"
+              >
+                {user.email}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openAuth("login");
+                }}
+                className="text-start font-sans font-light text-xl tracking-[0.18em] uppercase text-[#C9A96E] pt-2"
+              >
+                {t("signIn")}
+              </button>
+            )}
           </div>
 
           <div className="flex items-center justify-between pt-4 font-mono text-xs">
