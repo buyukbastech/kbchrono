@@ -433,7 +433,6 @@ export function CollectionsClient({
               compact
               eyebrow={`kbchrono · ${filtered.length} ${t("pieces")}`}
               headline={tNav("collections")}
-              maxItems={48}
             />
           </div>
         ) : (

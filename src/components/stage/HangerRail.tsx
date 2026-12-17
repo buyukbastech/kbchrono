@@ -18,7 +18,7 @@ export function HangerRail({
   compact = false,
   eyebrow,
   headline,
-  maxItems = 24,
+  maxItems,
 }: {
   products: Product[];
   compact?: boolean;
@@ -34,7 +34,7 @@ export function HangerRail({
   const drag = useRef({ active: false, moved: false, startX: 0, scrollLeft: 0 });
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  const items = products.slice(0, maxItems);
+  const items = maxItems ? products.slice(0, maxItems) : products;
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!railRef.current) return;

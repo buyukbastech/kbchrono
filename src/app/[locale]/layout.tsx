@@ -129,7 +129,7 @@ export default async function LocaleLayout({
       <body className="min-h-screen antialiased">
         <NextIntlClientProvider messages={messages}>
           <AuthProvider>
-          <StageProvider initialCatalog={allProducts.slice(0, 60)}>
+          <StageProvider initialCatalog={allProducts}>
             <SmoothScroll />
             <Header />
             <main className="relative z-10">{children}</main>

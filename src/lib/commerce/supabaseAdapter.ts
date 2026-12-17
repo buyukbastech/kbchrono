@@ -249,10 +249,6 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
   });
 }
 
-let cachedProducts: Product[] | null = null;
-let cachedAt = 0;
-const CACHE_TTL_MS = 10 * 1000;
-
 async function loadRawProducts(): Promise<RawRow[]> {
   try {
     const all: RawRow[] = [];
@@ -266,6 +262,7 @@ async function loadRawProducts(): Promise<RawRow[]> {
         )
         .eq("status", "yayinda")
         .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
         .range(offset, offset + pageSize - 1);
 
       if (error || !data || data.length === 0) break;
@@ -293,14 +290,8 @@ async function loadRawProducts(): Promise<RawRow[]> {
 
 export const supabaseCommerceProvider: CommerceProvider = {
   async getAllProducts(): Promise<Product[]> {
-    const now = Date.now();
-    if (cachedProducts && now - cachedAt < CACHE_TTL_MS) {
-      return cachedProducts;
-    }
     const raw = await loadRawProducts();
-    cachedProducts = mapRawRowsToProducts(raw);
-    cachedAt = now;
-    return cachedProducts;
+    return mapRawRowsToProducts(raw);
   },
 
   async getProductsByWorld(world: WorldSlug): Promise<Product[]> {

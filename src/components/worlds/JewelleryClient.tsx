@@ -87,7 +87,6 @@ export function JewelleryClient({ products }: { products: Product[] }) {
               compact
               eyebrow={t("subtitle")}
               headline={t("title")}
-              maxItems={48}
             />
           </div>
         ) : (
