@@ -8,7 +8,13 @@ import {
   getDetailGalleryImages,
   inferSceneFromProduct,
 } from "./sanitize";
-import type { CommerceProvider, Product, ProductVariant, WorldSlug } from "./types";
+import type {
+  ColorVariation,
+  CommerceProvider,
+  Product,
+  ProductVariant,
+  WorldSlug,
+} from "./types";
 
 const SUPABASE_URL =
   process.env.NEXT_PUBLIC_SUPABASE_URL ||
@@ -46,16 +52,125 @@ const KNOWN_WATCH_BRANDS = [
   "Dior",
   "Chanel",
   "Hermès",
+  "Hermes",
   "Loro Piana",
+  "Zegna",
+  "Brunello Cucinelli",
   "Van Cleef & Arpels",
 ];
 
 function inferBrandFromName(rawName: string): string {
   const lower = rawName.toLowerCase();
   for (const b of KNOWN_WATCH_BRANDS) {
-    if (lower.includes(b.toLowerCase())) return b;
+    if (lower.includes(b.toLowerCase())) {
+      return b === "Hermes" ? "Hermès" : b;
+    }
   }
   return "";
+}
+
+const COLOR_HEX_MAP: Array<[string, string, string]> = [
+  ["black", "Black", "#161618"],
+  ["noir", "Black", "#161618"],
+  ["white", "White", "#F4F3EF"],
+  ["cream", "Cream", "#EAE4D3"],
+  ["ivory", "Ivory", "#EFECE2"],
+  ["baby blue", "Baby Blue", "#8EC5E8"],
+  ["ice blue", "Ice Blue", "#A9D3EA"],
+  ["tiffany", "Tiffany Blue", "#81D8D0"],
+  ["navy", "Navy", "#1A2B4C"],
+  ["bleu", "Blue", "#1D4E89"],
+  ["blue", "Blue", "#1D4E89"],
+  ["olive", "Olive Green", "#4D6242"],
+  ["emerald", "Emerald", "#0E6B47"],
+  ["green", "Green", "#176B45"],
+  ["burgundy", "Burgundy", "#6B1D27"],
+  ["bordeaux", "Burgundy", "#6B1D27"],
+  ["red", "Red", "#A62629"],
+  ["pink", "Pink", "#D98A9E"],
+  ["rose gold", "Rose Gold", "#C89D7C"],
+  ["yellow gold", "Yellow Gold", "#D4AF37"],
+  ["gold", "Gold", "#C9A96E"],
+  ["yellow", "Yellow", "#E2B93B"],
+  ["orange", "Orange", "#D96B27"],
+  ["brown", "Brown", "#5C3D28"],
+  ["cognac", "Cognac", "#9E5B32"],
+  ["camel", "Camel", "#C19A6B"],
+  ["sand", "Sand", "#D2C1A5"],
+  ["beige", "Beige", "#D6CBB8"],
+  ["taupe", "Taupe", "#8B7D70"],
+  ["etoupe", "Etoupe", "#7E746B"],
+  ["grey", "Grey", "#7C7F85"],
+  ["gray", "Grey", "#7C7F85"],
+  ["silver", "Silver", "#C6C9CE"],
+  ["purple", "Purple", "#6F4E8A"],
+];
+
+function extractColorFromProduct(p: Product): { label: string; hex: string } {
+  const hay = `${p.filterMeta.color || ""} ${p.specs.color || ""} ${p.rawName}`.toLowerCase();
+  for (const [needle, label, hex] of COLOR_HEX_MAP) {
+    if (hay.includes(needle)) {
+      return {
+        label: p.filterMeta.color?.trim() || label,
+        hex,
+      };
+    }
+  }
+  return {
+    label: p.filterMeta.color?.trim() || p.scene,
+    hex: SCENES[p.scene].bg,
+  };
+}
+
+function normalizeModelKey(p: Product): string {
+  const metaModel = String(p.filterMeta.model || "").trim();
+  if (metaModel) {
+    return metaModel.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  }
+  const name = p.rawName || p.name || "";
+  // Match iconic watch/shoe/bag model codes like RM 35-03, RM 67-02, 126710, 5711, Triple Stitch, Summer Walk, Bouncing, Birkin 25
+  const codeMatch =
+    name.match(/\brm\s*\d{2,3}[-\s]?\d{2}\b/i) ||
+    name.match(/\b\d{2,3}-\d{2}\b/) ||
+    name.match(/\b\d{5,6}[a-z]{0,4}\b/i) ||
+    name.match(/\b(triple\s+stitch|summer\s+walk|open\s+walk|bouncing|chypre|lift\s+slip|birkin\s*\d{2}|kelly\s*\d{2}|picotin\s*\d{2}|constance\s*\d{2}|royal\s+oak|nautilus|aquanaut|daytona|submariner|day-date|datejust|gmt\s*master\s*ii)\b/i);
+  if (codeMatch) {
+    return codeMatch[0].toLowerCase().replace(/^rm\s*/i, "").replace(/[^a-z0-9]+/g, "");
+  }
+  return "";
+}
+
+function attachColorVariations(products: Product[]): Product[] {
+  const groups = new Map<string, Product[]>();
+  for (const p of products) {
+    const modelKey = normalizeModelKey(p);
+    if (!modelKey) continue;
+    const brandKey = (p.brand || p.world).toLowerCase().replace(/[^a-z0-9]+/g, "");
+    const key = `${p.world}::${brandKey}::${modelKey}`;
+    const list = groups.get(key) || [];
+    list.push(p);
+    groups.set(key, list);
+  }
+
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    const variations: ColorVariation[] = list.map((item) => {
+      const { label, hex } = extractColorFromProduct(item);
+      return {
+        id: item.id,
+        slug: item.slug,
+        name: item.name,
+        colorLabel: label,
+        colorHex: hex,
+        image: item.coverImage,
+        priceUsd: item.priceUsd,
+      };
+    });
+    for (const item of list) {
+      item.colorVariations = variations;
+    }
+  }
+  return products;
 }
 
 interface RawRow {
@@ -105,7 +220,8 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
     "old-money": 0,
   };
 
-  return rows.map((row) => {
+  return attachColorVariations(
+    rows.map((row) => {
     const rawCat = String(row.collection ?? row.category ?? "").trim();
     const { world, label } = classifyWorld(rawCat);
     const idx = worldCounters[world]++;
@@ -246,7 +362,8 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       viewsCount: Number(row.views_count || 0),
       localized,
     };
-  });
+  })
+  );
 }
 
 async function loadRawProducts(): Promise<RawRow[]> {
@@ -288,10 +405,17 @@ async function loadRawProducts(): Promise<RawRow[]> {
   return [];
 }
 
+let inflightProducts: Promise<Product[]> | null = null;
+
 export const supabaseCommerceProvider: CommerceProvider = {
   async getAllProducts(): Promise<Product[]> {
-    const raw = await loadRawProducts();
-    return mapRawRowsToProducts(raw);
+    if (inflightProducts) return inflightProducts;
+    inflightProducts = loadRawProducts()
+      .then((raw) => mapRawRowsToProducts(raw))
+      .finally(() => {
+        inflightProducts = null;
+      });
+    return inflightProducts;
   },
 
   async getProductsByWorld(world: WorldSlug): Promise<Product[]> {

@@ -6,6 +6,21 @@ import { useEffect, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
+import { SmartProductImage } from "@/components/ui/SmartProductImage";
+
+function normalizeSearch(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/İ/g, "i")
+    .replace(/ı/g, "i")
+    .toLowerCase()
+    .trim();
+}
+
+function compactSearch(s: string): string {
+  return normalizeSearch(s).replace(/[^a-z0-9]+/g, "");
+}
 
 export function SearchOverlay() {
   const t = useTranslations("search");
@@ -33,15 +48,46 @@ export function SearchOverlay() {
     return () => window.removeEventListener("keydown", onKey);
   }, [searchOpen, setSearchOpen]);
 
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return catalogPreview
-      .filter((p) => {
-        const hay = `${p.name} ${p.reference} ${p.subtitle} ${p.worldLabel} ${p.scene} ${p.specs.material || ""} ${p.specs.color || ""}`.toLowerCase();
-        return hay.includes(q);
-      })
-      .slice(0, 12);
+  const { results, totalMatches } = useMemo(() => {
+    const qNorm = normalizeSearch(query);
+    const qCompact = compactSearch(query);
+    if (!qNorm) return { results: [], totalMatches: 0 };
+
+    const tokens = qNorm.split(/\s+/).filter(Boolean);
+    const matched = catalogPreview.filter((p) => {
+      const rawHay = [
+        p.name,
+        p.rawName,
+        p.brand,
+        p.reference,
+        p.subtitle,
+        p.worldLabel,
+        p.filterMeta?.collection,
+        p.filterMeta?.model,
+        p.filterMeta?.concept,
+        p.filterMeta?.type,
+        p.filterMeta?.material,
+        p.filterMeta?.color,
+        p.specs?.material,
+        p.specs?.color,
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      const hayNorm = normalizeSearch(rawHay);
+      const hayCompact = compactSearch(rawHay);
+
+      // Direct compact match handles "67-02", "67 02", "6702", "RM67-02", etc.
+      if (qCompact && hayCompact.includes(qCompact)) return true;
+
+      // Multi-word token match (every word must appear in raw or compact form)
+      return tokens.every((tok) => {
+        const tc = tok.replace(/[^a-z0-9]+/g, "");
+        return hayNorm.includes(tok) || (tc.length > 0 && hayCompact.includes(tc));
+      });
+    });
+
+    return { results: matched.slice(0, 24), totalMatches: matched.length };
   }, [query, catalogPreview]);
 
   const recordSearch = (term: string) => {
@@ -153,35 +199,40 @@ export function SearchOverlay() {
             {t("noResults")}
           </p>
         ) : (
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {results.map((item) => (
-              <Link
-                key={item.id}
-                href={`/${locale}/watch/${item.slug}`}
-                onClick={() => {
-                  recordSearch(query);
-                  setSearchOpen(false);
-                }}
-                className="flex items-center gap-4 p-3 border border-white/10 hover:border-[#C9A96E] transition-colors"
-              >
-                <div className="h-16 w-16 flex-shrink-0 bg-white/[0.03] flex items-center justify-center p-1.5">
-                  <img
-                    src={item.coverImage}
-                    alt={item.name}
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-mono text-[10px] text-[#C9A96E]">
-                    {item.reference}
-                  </p>
-                  <p className="font-display text-sm truncate">{item.name}</p>
-                  <p className="font-mono text-xs text-[#A9A39A] mt-0.5 tabular-nums">
-                    {formatPrice(item.priceUsd, currency, locale)}
-                  </p>
-                </div>
-              </Link>
-            ))}
+          <div className="mt-8 space-y-4">
+            <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#A9A39A] tabular-nums">
+              {totalMatches}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {results.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/${locale}/watch/${item.slug}`}
+                  onClick={() => {
+                    recordSearch(query);
+                    setSearchOpen(false);
+                  }}
+                  className="flex items-center gap-4 p-3 border border-white/10 hover:border-[#C9A96E] transition-colors"
+                >
+                  <div className="h-16 w-16 flex-shrink-0 bg-white/[0.03] flex items-center justify-center p-1.5">
+                    <SmartProductImage
+                      src={item.coverImage}
+                      alt={item.name}
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-mono text-[10px] text-[#C9A96E] truncate">
+                      {item.brand}
+                    </p>
+                    <p className="font-display text-sm truncate">{item.name}</p>
+                    <p className="font-mono text-xs text-[#A9A39A] mt-0.5 tabular-nums">
+                      {formatPrice(item.priceUsd, currency, locale)}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
         )}
       </div>

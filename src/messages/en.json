@@ -32,6 +32,10 @@
   },
   "stage": {
     "eyebrow": "Dubai · Istanbul · Private House",
+    "sameDayBadge": "Same-Day Delivery & Cash on Delivery · Dubai & Istanbul",
+    "popularEyebrow": "Curated Selection",
+    "popularTitle": "Popular Pieces",
+    "popularViewAll": "View All",
     "exploreStage": "Explore the Stage",
     "addToBag": "Add to Bag",
     "details": "Details",

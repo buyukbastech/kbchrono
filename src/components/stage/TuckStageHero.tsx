@@ -236,45 +236,7 @@ export function TuckStageHero({
     return () => window.removeEventListener("keydown", onKey);
   }, [stepSlide, mode, bagOpen, searchOpen, isMobile]);
 
-  // Native non-passive mouse wheel listener so middle-wheel forward & backward
-  // ALWAYS drives smooth bidirectional motion without Lenis or browser scroll interference
-  useEffect(() => {
-    const onWheel = (e: WheelEvent) => {
-      if (bagOpen || searchOpen) return;
-      e.preventDefault();
-
-      const now = Date.now();
-      if (now - wheelLock.current < 560) {
-        wheelAccum.current = 0;
-        return;
-      }
-
-      const rawDelta =
-        Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (Math.abs(rawDelta) < 2) return;
-
-      // Reset accumulator if user reversed scroll direction
-      if (
-        wheelAccum.current !== 0 &&
-        Math.sign(wheelAccum.current) !== Math.sign(rawDelta)
-      ) {
-        wheelAccum.current = 0;
-      }
-
-      wheelAccum.current += rawDelta;
-
-      // Trigger on a single standard mouse wheel notch (~40+) or gentle trackpad flick
-      if (Math.abs(wheelAccum.current) >= 35) {
-        const dir = wheelAccum.current > 0 ? 1 : -1;
-        wheelAccum.current = 0;
-        wheelLock.current = now;
-        stepSlide(dir);
-      }
-    };
-
-    window.addEventListener("wheel", onWheel, { passive: false });
-    return () => window.removeEventListener("wheel", onWheel);
-  }, [stepSlide, bagOpen, searchOpen]);
+  // Allow natural desktop & mobile page scrolling (no wheel hijacking!)
 
   if (!activeSlide || !activePalette) return null;
 
@@ -301,7 +263,7 @@ export function TuckStageHero({
             stepSlide(dominant < 0 ? 1 : -1);
           }
         }}
-        className="relative h-[100svh] w-full overflow-hidden select-none flex flex-col justify-between transition-colors duration-700 ease-kb-out"
+        className="relative min-h-[92svh] w-full overflow-x-clip select-none flex flex-col justify-between transition-colors duration-700 ease-kb-out"
         style={{
           backgroundColor: currentBg,
           color: currentFg,
@@ -311,7 +273,7 @@ export function TuckStageHero({
         {/* Giant Cropped Ghost Wordmark behind products */}
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
         >
           <span
             className="font-sans font-bold uppercase whitespace-nowrap tracking-[0.06em] transition-opacity duration-700"
@@ -325,8 +287,27 @@ export function TuckStageHero({
           </span>
         </div>
 
-        {/* Spacer for minimal top header */}
-        <div className="h-20 flex-shrink-0" />
+        {/* Spacer for minimal top header + Same-Day Delivery highlight badge */}
+        <div className="pt-20 pb-2 flex flex-col items-center justify-center px-4 relative z-20 flex-shrink-0">
+          <div
+            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border backdrop-blur-sm"
+            style={{
+              borderColor:
+                mode === "overview" || activePalette.isLight
+                  ? "rgba(25,24,22,0.18)"
+                  : "rgba(247,244,238,0.22)",
+              backgroundColor:
+                mode === "overview" || activePalette.isLight
+                  ? "rgba(25,24,22,0.04)"
+                  : "rgba(247,244,238,0.06)",
+            }}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-[#C9A96E] animate-pulse flex-shrink-0" />
+            <span className="font-mono text-[9px] sm:text-[10px] tracking-[0.18em] uppercase text-center">
+              {tStage("sameDayBadge")}
+            </span>
+          </div>
+        </div>
 
         {/* ── MAIN MOTION STAGE ── */}
         <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-5 sm:px-10">

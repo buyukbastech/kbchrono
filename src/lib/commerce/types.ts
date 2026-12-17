@@ -48,6 +48,16 @@ export interface ProductLocaleOverride {
   description?: string;
 }
 
+export interface ColorVariation {
+  id: string;
+  slug: string;
+  name: string;
+  colorLabel: string;
+  colorHex: string;
+  image: string;
+  priceUsd: number | null;
+}
+
 export interface Product {
   id: string;
   slug: string;
@@ -68,6 +78,7 @@ export interface Product {
   specs: ProductSpecs;
   filterMeta: ProductFilterMeta;
   variants: ProductVariant[];
+  colorVariations?: ColorVariation[];
   viewsCount: number;
   localized?: Partial<Record<LocaleCode, ProductLocaleOverride>>;
 }

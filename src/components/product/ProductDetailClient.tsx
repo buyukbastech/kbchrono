@@ -129,6 +129,39 @@ export function ProductDetailClient({
               <p className="font-mono text-2xl pt-2 tabular-nums">{priceText}</p>
             </div>
 
+            {/* Color Variations (all sibling colors of the same model) */}
+            {product.colorVariations && product.colorVariations.length > 1 && (
+              <div className="space-y-3 pt-4 hairline-t">
+                <p className="small-caps-label opacity-65">
+                  {t("specLabels.color")} ({product.colorVariations.length})
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {product.colorVariations.map((cv) => {
+                    const isCurrent = cv.id === product.id;
+                    return (
+                      <Link
+                        key={cv.id}
+                        href={`/${locale}/watch/${cv.slug}`}
+                        className={`inline-flex items-center gap-2 px-3 py-2 hairline-all transition-colors ${
+                          isCurrent
+                            ? "border-[var(--scene-accent)] bg-white/[0.06] opacity-100"
+                            : "opacity-70 hover:opacity-100 hover:border-[var(--scene-accent)]"
+                        }`}
+                      >
+                        <span
+                          className="h-3.5 w-3.5 rounded-full border border-white/30 flex-shrink-0"
+                          style={{ backgroundColor: cv.colorHex }}
+                        />
+                        <span className="font-mono text-[10px] tracking-[0.12em] uppercase">
+                          {cv.colorLabel}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Size + Qty */}
             <div className="space-y-4 pt-2 hairline-t">
               <div>

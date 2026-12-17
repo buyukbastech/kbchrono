@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import gsap from "gsap";
-import { Flip } from "gsap/Flip";
 import { ChevronDown, LayoutGrid, List, Heart, X } from "lucide-react";
 import type { Product, ProductFilterMeta, WorldSlug } from "@/lib/commerce/types";
 import type { SceneId } from "@/lib/scenes";
@@ -12,11 +10,20 @@ import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
 import { HangerRail } from "@/components/stage/HangerRail";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
-import { prefersReducedMotion } from "@/lib/motion";
 import { localizeProduct, localizeTerm } from "@/lib/commerce/localize";
 import { PAGE_SIZE, Pagination } from "@/components/catalog/Pagination";
 
-gsap.registerPlugin(Flip);
+function normToken(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function compactToken(s: string): string {
+  return normToken(s).replace(/[^a-z0-9]+/g, "");
+}
 
 type FilterKey = keyof ProductFilterMeta;
 type FilterState = Record<FilterKey, string>;
@@ -112,7 +119,7 @@ export function CollectionsClient({
     };
   }, []);
 
-  // Build dynamic dropdown options from loaded watches
+  // Build dynamic cascading dropdown options so MODEL always matches the active COLLECTION
   const dynamicOptions = useMemo(() => {
     const opts: Record<FilterKey, string[]> = {
       collection: ["All"],
@@ -124,102 +131,114 @@ export function CollectionsClient({
       color: ["All"],
     };
 
+    const activeColNorm =
+      filters.collection !== "All" ? normToken(filters.collection) : "";
+
     products.forEach((p) => {
-      FILTER_KEYS.forEach((key) => {
-        const val = String(p.filterMeta?.[key] || "").trim();
-        if (
-          val &&
-          !opts[key].some((o) => o.toLowerCase() === val.toLowerCase())
-        ) {
-          opts[key].push(val);
+      const colVal = String(p.filterMeta?.collection || p.brand || "").trim();
+      if (
+        colVal &&
+        !opts.collection.some((o) => normToken(o) === normToken(colVal))
+      ) {
+        opts.collection.push(colVal);
+      }
+
+      // Cascade non-collection facets to the selected collection if one is active
+      if (activeColNorm && normToken(colVal) !== activeColNorm) return;
+
+      (["model", "concept", "gender", "type", "material", "color"] as FilterKey[]).forEach(
+        (key) => {
+          const val = String(p.filterMeta?.[key] || "").trim();
+          if (val && !opts[key].some((o) => normToken(o) === normToken(val))) {
+            opts[key].push(val);
+          }
         }
-      });
+      );
     });
 
     return opts;
-  }, [products]);
+  }, [products, filters.collection]);
 
   const filtered = useMemo(() => {
     return products.filter((p) => {
       if (initialWorld !== "all" && p.world !== initialWorld) return false;
 
-      const hay = [
+      const rawHay = [
         p.rawName,
         p.brand,
         p.name,
         p.subtitle,
         p.filterMeta.collection,
         p.filterMeta.model,
+        p.filterMeta.concept,
+        p.filterMeta.type,
+        p.filterMeta.material,
+        p.filterMeta.color,
       ]
-        .join(" ")
-        .toLowerCase();
+        .filter(Boolean)
+        .join(" ");
+      const hay = normToken(rawHay);
+      const hayCompact = compactToken(rawHay);
 
-      if (
-        filters.collection !== "All" &&
-        p.filterMeta.collection.toLowerCase().trim() !==
-          filters.collection.toLowerCase().trim()
-      ) {
-        return false;
+      if (filters.collection !== "All") {
+        const colVal = normToken(p.filterMeta.collection || p.brand || "");
+        const sel = normToken(filters.collection);
+        if (colVal !== sel && !hay.includes(sel)) {
+          return false;
+        }
       }
 
       if (filters.model !== "All") {
-        const sel = filters.model.toLowerCase().trim();
+        const sel = normToken(filters.model);
+        const selCompact = compactToken(filters.model);
+        const pModel = normToken(p.filterMeta.model || "");
+        const pModelCompact = compactToken(p.filterMeta.model || "");
         if (
-          p.filterMeta.model.toLowerCase().trim() !== sel &&
-          !hay.includes(sel)
+          pModel !== sel &&
+          pModelCompact !== selCompact &&
+          !hay.includes(sel) &&
+          !(selCompact && hayCompact.includes(selCompact))
         ) {
           return false;
         }
       }
 
       if (filters.concept !== "All") {
-        const sel = filters.concept.toLowerCase().trim();
-        if (
-          p.filterMeta.concept.toLowerCase().trim() !== sel &&
-          !hay.includes(sel)
-        ) {
+        const sel = normToken(filters.concept);
+        if (normToken(p.filterMeta.concept || "") !== sel && !hay.includes(sel)) {
           return false;
         }
       }
 
       if (filters.gender !== "All") {
-        const val = filters.gender.toLowerCase().trim();
-        const wVal = p.filterMeta.gender.toLowerCase().trim();
+        const val = normToken(filters.gender);
+        const wVal = normToken(p.filterMeta.gender || "");
         const isMen = val === "erkek" || val === "men" || val === "man";
-        const isWomen = val === "kadın" || val === "women" || val === "woman";
+        const isWomen = val === "kadin" || val === "women" || val === "woman";
         const wMen = wVal === "erkek" || wVal === "men" || wVal === "man";
-        const wWomen = wVal === "kadın" || wVal === "women" || wVal === "woman";
+        const wWomen = wVal === "kadin" || wVal === "women" || wVal === "woman";
         if (isMen && !wMen) return false;
         if (isWomen && !wWomen) return false;
         if (!isMen && !isWomen && wVal !== val && !hay.includes(val)) return false;
       }
 
       if (filters.type !== "All") {
-        const sel = filters.type.toLowerCase().trim();
-        if (
-          p.filterMeta.type.toLowerCase().trim() !== sel &&
-          !hay.includes(sel)
-        ) {
+        const sel = normToken(filters.type);
+        if (normToken(p.filterMeta.type || "") !== sel && !hay.includes(sel)) {
           return false;
         }
       }
 
       if (filters.material !== "All") {
-        const sel = filters.material.toLowerCase().trim();
-        if (
-          p.filterMeta.material.toLowerCase().trim() !== sel &&
-          !hay.includes(sel)
-        ) {
+        const sel = normToken(filters.material);
+        if (normToken(p.filterMeta.material || "") !== sel && !hay.includes(sel)) {
           return false;
         }
       }
 
       if (filters.color !== "All") {
-        const sel = filters.color.toLowerCase().trim();
-        if (
-          p.filterMeta.color.toLowerCase().trim() !== sel &&
-          !hay.includes(sel)
-        ) {
+        const sel = normToken(filters.color);
+        if (normToken(p.filterMeta.color || "") !== sel && !hay.includes(sel)) {
           return false;
         }
       }
@@ -231,38 +250,20 @@ export function CollectionsClient({
   const activeCount = Object.values(filters).filter((v) => v !== "All").length;
   const shown = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  const animateFilterChange = (updater: () => void) => {
-    if (prefersReducedMotion() || !gridRef.current || viewMode !== "grid") {
-      updater();
-      return;
-    }
-    const cards = gridRef.current.querySelectorAll(".flip-card");
-    const state = Flip.getState(cards);
-    updater();
-    requestAnimationFrame(() => {
-      Flip.from(state, {
-        duration: 0.45,
-        ease: "power3.out",
-        stagger: 0.015,
-        scale: true,
-        absolute: false,
-      });
-    });
-  };
-
   const handleSelect = (key: FilterKey, value: string) => {
-    animateFilterChange(() => {
-      setFilters((prev) => ({ ...prev, [key]: value }));
-      setPage(1);
+    setFilters((prev) => {
+      if (key === "collection" && value !== prev.collection) {
+        return { ...FILTER_DEFAULTS, collection: value };
+      }
+      return { ...prev, [key]: value };
     });
+    setPage(1);
     setOpenKey(null);
   };
 
   const resetAll = () => {
-    animateFilterChange(() => {
-      setFilters(FILTER_DEFAULTS);
-      setPage(1);
-    });
+    setFilters(FILTER_DEFAULTS);
+    setPage(1);
     setOpenKey(null);
   };
 
@@ -512,6 +513,23 @@ export function CollectionsClient({
                     <p className="font-mono text-xs sm:text-sm pt-0.5 sm:pt-1 tabular-nums">
                       {formatPrice(item.priceUsd, currency, locale)}
                     </p>
+                    {item.colorVariations && item.colorVariations.length > 1 && (
+                      <div className="flex items-center gap-1.5 pt-1.5">
+                        {item.colorVariations.slice(0, 5).map((cv) => (
+                          <span
+                            key={cv.id}
+                            title={cv.colorLabel}
+                            className="h-2.5 w-2.5 rounded-full border border-current/30"
+                            style={{ backgroundColor: cv.colorHex }}
+                          />
+                        ))}
+                        {item.colorVariations.length > 5 && (
+                          <span className="font-mono text-[9px] opacity-60">
+                            +{item.colorVariations.length - 5}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </Link>
                 </article>
               );

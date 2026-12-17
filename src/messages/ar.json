@@ -32,6 +32,10 @@
   },
   "stage": {
     "eyebrow": "دبي · إسطنبول · دار خاصة",
+    "sameDayBadge": "توصيل في نفس اليوم والدفع عند الاستلام · دبي وإسطنبول",
+    "popularEyebrow": "مختارات الدار",
+    "popularTitle": "القطع الأكثر طلباً",
+    "popularViewAll": "عرض الكل",
     "exploreStage": "استكشف المسرح",
     "addToBag": "أضف إلى الحقيبة",
     "details": "التفاصيل",

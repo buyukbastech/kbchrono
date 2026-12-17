@@ -32,6 +32,10 @@
   },
   "stage": {
     "eyebrow": "Dubai · İstanbul · Özel Lüks Evi",
+    "sameDayBadge": "Aynı Gün Teslimat & Kapıda Ödeme · Dubai ve İstanbul",
+    "popularEyebrow": "Öne Çıkan Seçki",
+    "popularTitle": "Popüler Ürünler",
+    "popularViewAll": "Tümünü Gör",
     "exploreStage": "Sahneyi Keşfet",
     "addToBag": "Sepete Ekle",
     "details": "Detaylar",

@@ -29,7 +29,10 @@ export const WORLD_FILTER_DEFAULTS: WorldFilterState = {
 
 const KNOWN_BRANDS = [
   "Hermès",
+  "Hermes",
   "Loro Piana",
+  "Zegna",
+  "Brunello Cucinelli",
   "Louis Vuitton",
   "Chanel",
   "Dior",
@@ -119,9 +122,13 @@ function inferFacet(p: Product, key: WorldFilterKey): string {
 
   if (key === "brand") {
     const col = String(p.filterMeta?.collection || "").trim();
-    if (col && !GENERIC_WORLDS.has(col.toLowerCase())) return col;
+    if (col && !GENERIC_WORLDS.has(col.toLowerCase())) {
+      return col.toLowerCase() === "hermes" ? "Hermès" : col;
+    }
     for (const b of KNOWN_BRANDS) {
-      if (lower.includes(b.toLowerCase())) return b;
+      if (lower.includes(b.toLowerCase())) {
+        return b === "Hermes" ? "Hermès" : b;
+      }
     }
     return "";
   }
