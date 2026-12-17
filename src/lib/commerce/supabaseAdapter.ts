@@ -17,7 +17,46 @@ const SUPABASE_KEY =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9naHhndGpuaWJ6ZnhuemhkZHllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MDQxODAsImV4cCI6MjA5MjE4MDE4MH0.rXRG65ZwDKsZYYHf9uogPT9fuvheDk3DxRVgLuQxnf4";
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  global: {
+    fetch: (url, options) => fetch(url, { ...options, cache: "no-store" }),
+  },
+});
+
+const KNOWN_WATCH_BRANDS = [
+  "Rolex",
+  "Patek Philippe",
+  "Audemars Piguet",
+  "Richard Mille",
+  "Vacheron Constantin",
+  "Cartier",
+  "IWC",
+  "F.P. Journe",
+  "F.P Journe",
+  "Omega",
+  "Hublot",
+  "Panerai",
+  "Tudor",
+  "Breitling",
+  "Jaeger-LeCoultre",
+  "Breguet",
+  "Chopard",
+  "Bulgari",
+  "Bvlgari",
+  "Dior",
+  "Chanel",
+  "Hermès",
+  "Loro Piana",
+  "Van Cleef & Arpels",
+];
+
+function inferBrandFromName(rawName: string): string {
+  const lower = rawName.toLowerCase();
+  for (const b of KNOWN_WATCH_BRANDS) {
+    if (lower.includes(b.toLowerCase())) return b;
+  }
+  return "";
+}
 
 interface RawRow {
   id: string;
@@ -128,9 +167,11 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
         rawCat.toLowerCase()
       );
     const metaModel = String(meta.model || "").trim();
-    const brand = (!isGenericWorld && rawCat) || metaModel || rawCat || label;
+    const inferredBrand = inferBrandFromName(rawName);
+    const brand =
+      (!isGenericWorld && rawCat) || inferredBrand || metaModel || rawCat || label;
     const filterMeta = {
-      collection: rawCat,
+      collection: rawCat || inferredBrand,
       model: String(meta.model || "").trim(),
       concept: String(meta.concept || "").trim(),
       gender: String(meta.range || "").trim(),
@@ -210,7 +251,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
 
 let cachedProducts: Product[] | null = null;
 let cachedAt = 0;
-const CACHE_TTL_MS = 5 * 60 * 1000;
+const CACHE_TTL_MS = 10 * 1000;
 
 async function loadRawProducts(): Promise<RawRow[]> {
   try {
@@ -221,10 +262,10 @@ async function loadRawProducts(): Promise<RawRow[]> {
       const { data, error } = await supabase
         .from("products")
         .select(
-          "id,slug,name,sku,collection,price,tagline,description,image,images,movement,case_material,case_size,water_resistance,power_reserve,crystal,translations,views_count,status"
+          "id,slug,name,sku,collection,price,tagline,description,image,images,movement,case_material,case_size,water_resistance,power_reserve,crystal,translations,status,created_at"
         )
         .eq("status", "yayinda")
-        .order("id", { ascending: true })
+        .order("created_at", { ascending: false })
         .range(offset, offset + pageSize - 1);
 
       if (error || !data || data.length === 0) break;

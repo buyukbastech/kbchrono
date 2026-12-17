@@ -4,6 +4,8 @@ import { commerce } from "@/lib/commerce";
 import { CollectionsClient } from "@/components/catalog/CollectionsClient";
 import type { SceneId } from "@/lib/scenes";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({
   params,
 }: {

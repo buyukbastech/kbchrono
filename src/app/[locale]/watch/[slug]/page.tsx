@@ -4,6 +4,8 @@ import { setRequestLocale } from "next-intl/server";
 import { commerce } from "@/lib/commerce";
 import { ProductDetailClient } from "@/components/product/ProductDetailClient";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({
   params,
 }: {
