@@ -236,30 +236,10 @@ export function TuckStageHero({
     return () => window.removeEventListener("keydown", onKey);
   }, [stepSlide, mode, bagOpen, searchOpen, isMobile]);
 
-  // Bidirectional mouse-wheel motion on the hero stage:
-  // - At the top of the page, wheel down/up drives Overview <-> Slides 0..N-1 smoothly.
-  // - Once on the last slide, scrolling down releases naturally to the Popular Pieces rail below.
+  // Bidirectional mouse-wheel motion on the full-viewport hero stage
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       if (bagOpen || searchOpen) return;
-      if (window.scrollY > 6) return;
-
-      const rawDelta =
-        Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (Math.abs(rawDelta) < 2) return;
-
-      // On the last slide, scrolling down releases smoothly to the Popular Pieces section below
-      if (stageIndex === slides.length - 1 && rawDelta > 0) {
-        wheelAccum.current = 0;
-        return;
-      }
-
-      // On Overview, scrolling up does nothing (already at top)
-      if (stageIndex === -1 && rawDelta < 0) {
-        wheelAccum.current = 0;
-        return;
-      }
-
       e.preventDefault();
 
       const now = Date.now();
@@ -267,6 +247,10 @@ export function TuckStageHero({
         wheelAccum.current = 0;
         return;
       }
+
+      const rawDelta =
+        Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(rawDelta) < 2) return;
 
       if (
         wheelAccum.current !== 0 &&
@@ -287,7 +271,7 @@ export function TuckStageHero({
 
     window.addEventListener("wheel", onWheel, { passive: false });
     return () => window.removeEventListener("wheel", onWheel);
-  }, [stepSlide, bagOpen, searchOpen, stageIndex, slides.length]);
+  }, [stepSlide, bagOpen, searchOpen]);
 
   if (!activeSlide || !activePalette) return null;
 
