@@ -236,7 +236,58 @@ export function TuckStageHero({
     return () => window.removeEventListener("keydown", onKey);
   }, [stepSlide, mode, bagOpen, searchOpen, isMobile]);
 
-  // Allow natural desktop & mobile page scrolling (no wheel hijacking!)
+  // Bidirectional mouse-wheel motion on the hero stage:
+  // - At the top of the page, wheel down/up drives Overview <-> Slides 0..N-1 smoothly.
+  // - Once on the last slide, scrolling down releases naturally to the Popular Pieces rail below.
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (bagOpen || searchOpen) return;
+      if (window.scrollY > 6) return;
+
+      const rawDelta =
+        Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(rawDelta) < 2) return;
+
+      // On the last slide, scrolling down releases smoothly to the Popular Pieces section below
+      if (stageIndex === slides.length - 1 && rawDelta > 0) {
+        wheelAccum.current = 0;
+        return;
+      }
+
+      // On Overview, scrolling up does nothing (already at top)
+      if (stageIndex === -1 && rawDelta < 0) {
+        wheelAccum.current = 0;
+        return;
+      }
+
+      e.preventDefault();
+
+      const now = Date.now();
+      if (now - wheelLock.current < 560) {
+        wheelAccum.current = 0;
+        return;
+      }
+
+      if (
+        wheelAccum.current !== 0 &&
+        Math.sign(wheelAccum.current) !== Math.sign(rawDelta)
+      ) {
+        wheelAccum.current = 0;
+      }
+
+      wheelAccum.current += rawDelta;
+
+      if (Math.abs(wheelAccum.current) >= 35) {
+        const dir = wheelAccum.current > 0 ? 1 : -1;
+        wheelAccum.current = 0;
+        wheelLock.current = now;
+        stepSlide(dir);
+      }
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    return () => window.removeEventListener("wheel", onWheel);
+  }, [stepSlide, bagOpen, searchOpen, stageIndex, slides.length]);
 
   if (!activeSlide || !activePalette) return null;
 
@@ -263,7 +314,7 @@ export function TuckStageHero({
             stepSlide(dominant < 0 ? 1 : -1);
           }
         }}
-        className="relative min-h-[92svh] w-full overflow-x-clip select-none flex flex-col justify-between transition-colors duration-700 ease-kb-out"
+        className="relative h-[100svh] w-full overflow-hidden select-none flex flex-col justify-between transition-colors duration-700 ease-kb-out"
         style={{
           backgroundColor: currentBg,
           color: currentFg,
