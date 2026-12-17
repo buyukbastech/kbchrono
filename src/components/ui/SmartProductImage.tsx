@@ -174,8 +174,114 @@ export function cutoutImage(
           }
         }
 
-        // Case 1: Already transparent PNG/WebP -> keep untouched
-        if (transparentCorners >= 2) return done(src);
+        // Helper: remove enclosed pure-white studio holes (e.g. inside bag handles,
+        // bracelet rings) without touching shaded white straps, dials, or glints.
+        const removeEnclosedWhiteHoles = (): boolean => {
+          const totalPx = w * h;
+          const seen = new Uint8Array(totalPx);
+          const q = new Int32Array(totalPx);
+          const minHoleArea = Math.max(80, Math.round(totalPx * 0.0012));
+          let removedAny = false;
+
+          const isPureStudioWhite = (p: number) => {
+            const i = p * 4;
+            if (data[i + 3] < 240) return false;
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            return (
+              r >= 246 &&
+              g >= 246 &&
+              b >= 246 &&
+              Math.max(r, g, b) - Math.min(r, g, b) <= 6
+            );
+          };
+
+          for (let start = 0; start < totalPx; start++) {
+            if (seen[start] || !isPureStudioWhite(start)) continue;
+            let hHead = 0;
+            let hTail = 0;
+            seen[start] = 1;
+            q[hTail++] = start;
+            let brightSum = 0;
+
+            while (hHead < hTail) {
+              const cur = q[hHead++];
+              const ci = cur * 4;
+              brightSum += (data[ci] + data[ci + 1] + data[ci + 2]) / 3;
+              const cx = cur % w;
+              const cy = (cur - cx) / w;
+              if (cx > 0) {
+                const n = cur - 1;
+                if (!seen[n] && isPureStudioWhite(n)) {
+                  seen[n] = 1;
+                  q[hTail++] = n;
+                }
+              }
+              if (cx < w - 1) {
+                const n = cur + 1;
+                if (!seen[n] && isPureStudioWhite(n)) {
+                  seen[n] = 1;
+                  q[hTail++] = n;
+                }
+              }
+              if (cy > 0) {
+                const n = cur - w;
+                if (!seen[n] && isPureStudioWhite(n)) {
+                  seen[n] = 1;
+                  q[hTail++] = n;
+                }
+              }
+              if (cy < h - 1) {
+                const n = cur + w;
+                if (!seen[n] && isPureStudioWhite(n)) {
+                  seen[n] = 1;
+                  q[hTail++] = n;
+                }
+              }
+            }
+
+            const avgBright = brightSum / hTail;
+            if (hTail >= minHoleArea && avgBright >= 250.5) {
+              removedAny = true;
+              for (let k = 0; k < hTail; k++) {
+                data[q[k] * 4 + 3] = 0;
+              }
+              // Soften 1px halo right along the inner handle edge
+              for (let k = 0; k < hTail; k++) {
+                const cur = q[k];
+                const cx = cur % w;
+                const cy = (cur - cx) / w;
+                const neighbors = [
+                  cx > 0 ? cur - 1 : -1,
+                  cx < w - 1 ? cur + 1 : -1,
+                  cy > 0 ? cur - w : -1,
+                  cy < h - 1 ? cur + w : -1,
+                ];
+                for (const nb of neighbors) {
+                  if (nb < 0) continue;
+                  const ni = nb * 4;
+                  if (data[ni + 3] === 0) continue;
+                  const navg = (data[ni] + data[ni + 1] + data[ni + 2]) / 3;
+                  if (navg > 210) {
+                    const keep = Math.max(0, Math.min(1, (252 - navg) / 42));
+                    data[ni + 3] = Math.round(data[ni + 3] * keep);
+                  }
+                }
+              }
+            }
+          }
+          return removedAny;
+        };
+
+        // Case 1: Already transparent PNG/WebP -> still clean any enclosed pure-white handle holes
+        if (transparentCorners >= 2) {
+          if (removeEnclosedWhiteHoles()) {
+            ctx.putImageData(imageData, 0, 0);
+            return done(canvas.toDataURL("image/png"));
+          }
+          return done(src);
+        }
 
         // Case 3: Complex real-world photo (not white, not transparent) -> AI cutout
         if (whiteCorners < 3) {
@@ -257,6 +363,9 @@ export function cutoutImage(
             }
           }
         }
+
+        // Also remove any enclosed pure-white holes (e.g. inside bag handles)
+        removeEnclosedWhiteHoles();
 
         ctx.putImageData(imageData, 0, 0);
         done(canvas.toDataURL("image/png"));
