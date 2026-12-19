@@ -263,6 +263,33 @@
 }
 
 /* Reduced Motion — Section 8 & WCAG 2.2 AA */
+/* Seamless news-ticker marquee for Same-Day Delivery banner */
+@keyframes kb-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.kb-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: kb-marquee 24s linear infinite;
+  will-change: transform;
+}
+
+.kb-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-marquee-track {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

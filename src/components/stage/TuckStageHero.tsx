@@ -322,25 +322,41 @@ export function TuckStageHero({
           </span>
         </div>
 
-        {/* Spacer for minimal top header + Same-Day Delivery highlight badge */}
-        <div className="pt-20 pb-2 flex flex-col items-center justify-center px-4 relative z-20 flex-shrink-0">
+        {/* Spacer for minimal top header + Continuous News-Ticker Same-Day Delivery Marquee */}
+        <div className="pt-20 pb-1 w-full relative z-20 flex-shrink-0">
           <div
-            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border backdrop-blur-sm"
+            dir="ltr"
+            className="w-full overflow-hidden border-y py-2 backdrop-blur-sm"
             style={{
               borderColor:
                 mode === "overview" || activePalette.isLight
-                  ? "rgba(25,24,22,0.18)"
-                  : "rgba(247,244,238,0.22)",
+                  ? "rgba(25,24,22,0.14)"
+                  : "rgba(247,244,238,0.16)",
               backgroundColor:
                 mode === "overview" || activePalette.isLight
-                  ? "rgba(25,24,22,0.04)"
-                  : "rgba(247,244,238,0.06)",
+                  ? "rgba(25,24,22,0.035)"
+                  : "rgba(247,244,238,0.05)",
             }}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[#C9A96E] animate-pulse flex-shrink-0" />
-            <span className="font-mono text-[9px] sm:text-[10px] tracking-[0.18em] uppercase text-center">
-              {tStage("sameDayBadge")}
-            </span>
+            <div className="kb-marquee-track">
+              {[0, 1].map((dup) => (
+                <div
+                  key={dup}
+                  aria-hidden={dup === 1 ? "true" : undefined}
+                  className="flex items-center shrink-0"
+                >
+                  {[0, 1, 2, 3].map((i) => (
+                    <span
+                      key={i}
+                      className="inline-flex items-center gap-4 px-5 font-mono text-[9px] sm:text-[10px] tracking-[0.2em] uppercase whitespace-nowrap"
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#C9A96E] flex-shrink-0" />
+                      <span>{tStage("sameDayBadge")}</span>
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
