@@ -53,7 +53,7 @@ export function Halves({
               <div className="kb-serif mt-1.5 text-[30px] leading-[1.05] md:whitespace-nowrap md:text-[34px] xl:text-[48px]">{h.t}</div>
               <div className="kb-mono mt-2 hidden text-[11px] md:block">Shop →</div>
             </div>
-            <div className="text-right font-[var(--font-amiri)] text-[15px] md:text-[24px]">{h.ar}</div>
+            <div className="whitespace-nowrap text-right font-[var(--font-amiri)] text-[15px] md:text-[24px]">{h.ar}</div>
             <div className="kb-mono mt-2 text-[9.5px] md:hidden">Shop →</div>
           </div>
         </Link>
