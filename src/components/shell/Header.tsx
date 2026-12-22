@@ -1,260 +1,233 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { Menu, X, Search, ShoppingBag, User as UserIcon } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useLocale } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
+import { ChevronRight, Menu, Search, ShoppingBag, User as UserIcon, X } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useStage } from "@/components/providers/StageProvider";
-import { CURRENCIES, type CurrencyCode } from "@/lib/currency";
+import { brandsIn, deptByWorld, DEPTS, modelsIn, slugify } from "@/lib/kb/taxonomy";
+import { formatPrice } from "@/lib/currency";
 
-/**
- * Ultra-minimal TUCK-inspired top navigation bar:
- * - Zero cluttered boxes, zero heavy borders, zero mega-menu panels
- * - Clean centered wordmark/links and discreet right Bag (count) + locale/currency
- */
+const SERVICES = [
+  ["Request a piece", "https://wa.me/905306044763"],
+  ["Sell / trade", "https://wa.me/905306044763"],
+  ["Strap fitting", "/personalization"],
+  ["Gift", "/gift"],
+] as const;
+
+/** Header: same look as the current site. Desktop: menu on one line, opens on hover. Phone: ☰ opens the full menu. */
 export function Header() {
-  const t = useTranslations("nav");
   const locale = useLocale();
   const pathname = usePathname();
-  const router = useRouter();
-  const { currency, setCurrency, bagCount, setBagOpen, setSearchOpen } = useStage();
+  const { bagCount, setBagOpen, setSearchOpen, catalogPreview: catalog, currency } = useStage();
   const { user, openAuth } = useAuth();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [hover, setHover] = useState<string | null>(null);
+  const [tab, setTab] = useState<"shop" | "brands" | "services">("shop");
+  const isHome = pathname === `/${locale}` || pathname === `/${locale}/`;
 
   useEffect(() => {
-    setMobileOpen(false);
+    setOpen(false);
+    setHover(null);
   }, [pathname]);
 
-  const switchLocale = (nextLocale: string) => {
-    if (nextLocale === locale) return;
-    const segments = pathname.split("/");
-    if (segments[1] && ["en", "ar", "tr"].includes(segments[1])) {
-      segments[1] = nextLocale;
-      router.push(segments.join("/") || `/${nextLocale}`);
-    } else {
-      router.push(`/${nextLocale}${pathname}`);
-    }
-  };
+  const nav = DEPTS.map((d) => ({ ...d, href: `/${locale}/${d.slug}` }));
 
-  const navItems = [
-    { label: t("collections"), href: `/${locale}/collections` },
-    { label: t("rareBags"), href: `/${locale}/rare-bags` },
-    { label: t("jewellery"), href: `/${locale}/jewellery` },
-    { label: t("oldMoney"), href: `/${locale}/old-money` },
-    { label: t("personalization"), href: `/${locale}/personalization` },
-  ];
+  const menuData = useMemo(() => {
+    const out: Record<string, { brands: string[]; models: Array<[string, string]> }> = {};
+    for (const d of DEPTS) {
+      const list = catalog.filter((p) => deptByWorld(p.world)?.slug === d.slug);
+      out[d.slug] = {
+        brands: brandsIn(list).slice(0, 7).map((b) => b.label),
+        models: modelsIn(list)
+          .slice(0, 7)
+          .map((m) => [m.label, `/${locale}/${d.slug}/${slugify(m.cover.brand || "")}/${m.key}`] as [string, string]),
+      };
+    }
+    return out;
+  }, [catalog, locale]);
+
+  const fresh = catalog.slice(0, 3);
+  const account = () => (user ? (window.location.href = `/${locale}/account`) : openAuth("login"));
+
+  const Icons = (
+    <div className="flex items-center gap-5">
+      <button type="button" aria-label="Search" onClick={() => setSearchOpen(true)}>
+        <Search size={19} strokeWidth={1.4} />
+      </button>
+      <button type="button" aria-label="Account" onClick={account}>
+        <UserIcon size={19} strokeWidth={1.4} />
+      </button>
+      <button type="button" aria-label="Bag" onClick={() => setBagOpen(true)} className="relative">
+        <ShoppingBag size={19} strokeWidth={1.4} />
+        {bagCount ? (
+          <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--kb-ink)] px-1 font-mono text-[9px] text-white">
+            {bagCount}
+          </span>
+        ) : null}
+      </button>
+    </div>
+  );
 
   return (
-    <>
-      <header
-        className="absolute top-0 inset-x-0 z-50 h-20 flex items-center transition-colors duration-500"
-        style={{ color: "var(--scene-fg)" }}
-      >
-        <div className="mx-auto w-full max-w-stage flex items-center justify-between px-5 lg:px-12">
-          {/* Left: Wordmark (desktop) / Menu icon (mobile) */}
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              className="flex h-10 w-10 items-center justify-center lg:hidden"
-              aria-label={t("menu")}
-            >
-              <Menu className="h-5 w-5" strokeWidth={1.25} />
-            </button>
+    <div className="kb sticky top-0 z-50" onMouseLeave={() => setHover(null)}>
+      <header className="relative flex h-[60px] items-center border-b border-[var(--kb-line)] px-4 md:h-20 md:px-14">
+        <button type="button" aria-label="Menu" onClick={() => setOpen(true)} className="mr-3 md:hidden">
+          <Menu size={22} strokeWidth={1.3} />
+        </button>
+        <Link href={`/${locale}`} className="font-mono text-[12px] font-semibold tracking-[.32em] md:text-[14px]">
+          KBCHRONO
+        </Link>
+        <nav className="absolute left-1/2 hidden -translate-x-1/2 gap-8 whitespace-nowrap font-mono text-[11.5px] uppercase tracking-[.2em] text-[#4A463F] md:flex">
+          {nav.map((n) => (
             <Link
-              href={`/${locale}`}
-              className="font-mono text-[11px] tracking-[0.32em] uppercase font-medium"
+              key={n.slug}
+              href={n.href}
+              onMouseEnter={() => setHover(n.slug)}
+              className={pathname.startsWith(n.href) ? "border-b border-[var(--kb-ink)] pb-1 text-[var(--kb-ink)]" : ""}
             >
-              KBCHRONO
+              {n.title}
             </Link>
-          </div>
-
-          {/* Center: Clean ultra-minimal nav links */}
-          <nav className="hidden lg:flex items-center gap-7" aria-label="Primary">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="font-mono text-[10px] tracking-[0.22em] uppercase opacity-70 hover:opacity-100 transition-opacity"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-
-          {/* Right: Search icon, Locale, Currency, Bag icon */}
-          <div className="flex items-center gap-2 sm:gap-5">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label={t("search")}
-              className="flex h-11 w-11 items-center justify-center opacity-75 hover:opacity-100 transition-opacity cursor-pointer"
-            >
-              <Search className="h-4 w-4" strokeWidth={1.35} />
-            </button>
-
-            <div className="hidden md:flex items-center gap-2 font-mono text-[10px] tracking-[0.14em]">
-              {(["en", "ar", "tr"] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => switchLocale(l)}
-                  className={`cursor-pointer transition-opacity ${
-                    locale === l ? "opacity-100 underline underline-offset-4" : "opacity-45 hover:opacity-90"
-                  }`}
-                >
-                  {l === "ar" ? "AR" : l.toUpperCase()}
-                </button>
-              ))}
-            </div>
-
-            <select
-              aria-label="Currency"
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-              className="hidden sm:block bg-transparent font-mono text-[10px] tracking-[0.14em] uppercase opacity-70 hover:opacity-100 cursor-pointer focus:outline-none"
-              style={{ color: "var(--scene-fg)" }}
-            >
-              {CURRENCIES.map((c) => (
-                <option key={c} value={c} className="bg-[#0B0B0C] text-[#F3EFE7]">
-                  {c}
-                </option>
-              ))}
-            </select>
-
-            {user ? (
-              <Link
-                href={`/${locale}/account`}
-                aria-label={user.email || t("signIn")}
-                title={user.email || undefined}
-                className="relative flex h-11 w-11 items-center justify-center opacity-85 hover:opacity-100 transition-opacity cursor-pointer"
-              >
-                <UserIcon className="h-4 w-4" strokeWidth={1.35} />
-                <span className="absolute top-2.5 end-2.5 h-1.5 w-1.5 rounded-full bg-[#C9A96E]" />
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => openAuth("login")}
-                aria-label={t("signIn")}
-                title={t("signIn")}
-                className="flex h-11 w-11 items-center justify-center opacity-75 hover:opacity-100 transition-opacity cursor-pointer"
-              >
-                <UserIcon className="h-4 w-4" strokeWidth={1.35} />
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setBagOpen(true)}
-              aria-label={`${t("bag")} (${bagCount})`}
-              className="relative flex h-11 w-11 items-center justify-center opacity-85 hover:opacity-100 transition-opacity cursor-pointer"
-            >
-              <ShoppingBag className="h-4 w-4" strokeWidth={1.35} />
-              {bagCount > 0 && (
-                <span
-                  className="absolute top-1.5 end-1 min-w-[16px] h-[16px] px-1 rounded-full flex items-center justify-center font-mono text-[9px] font-semibold tabular-nums leading-none"
-                  style={{
-                    backgroundColor: "var(--scene-fg)",
-                    color: "var(--scene-bg)",
-                  }}
-                >
-                  {bagCount}
-                </span>
-              )}
-            </button>
-          </div>
-        </div>
+          ))}
+        </nav>
+        <div className="ml-auto">{Icons}</div>
       </header>
 
-      {/* Clean Minimal Mobile Overlay */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-[150] flex flex-col justify-between p-6 lg:hidden"
-          style={{ backgroundColor: "#0B0B0C", color: "#F3EFE7" }}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-xs tracking-[0.32em] uppercase">
-              KBCHRONO
-            </span>
-            <button
-              type="button"
-              onClick={() => setMobileOpen(false)}
-              className="p-2"
-              aria-label={t("close")}
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
-
-          <div className="flex flex-col gap-6">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="font-sans font-light text-2xl tracking-[0.18em] uppercase border-b border-white/10 pb-4"
-              >
-                {item.label}
-              </Link>
+      {!isHome ? (
+        <div className="hidden h-9 items-center overflow-hidden whitespace-nowrap border-b border-[#CFCAC0] bg-[#E6E2DA] font-mono text-[11.5px] uppercase tracking-[.16em] md:flex">
+          <div className="kb-marquee flex">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <span key={i} className="flex items-center">
+                Same-day delivery &amp; cash on delivery · Dubai · Abu Dhabi · Istanbul
+                <span className="mx-10 inline-block h-1.5 w-1.5 rounded-full bg-[#C9A96E]" />
+              </span>
             ))}
-            {user ? (
-              <Link
-                href={`/${locale}/account`}
-                onClick={() => setMobileOpen(false)}
-                className="font-sans font-light text-xl tracking-[0.18em] uppercase text-[#C9A96E] pt-2"
-              >
-                {user.email}
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  openAuth("login");
-                }}
-                className="text-start font-sans font-light text-xl tracking-[0.18em] uppercase text-[#C9A96E] pt-2"
-              >
-                {t("signIn")}
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between pt-4 font-mono text-xs">
-            <div className="flex gap-4">
-              {(["en", "ar", "tr"] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  onClick={() => {
-                    switchLocale(l);
-                    setMobileOpen(false);
-                  }}
-                  className={locale === l ? "underline opacity-100" : "opacity-50"}
-                >
-                  {l.toUpperCase()}
-                </button>
-              ))}
-            </div>
-            <select
-              aria-label="Mobile currency"
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-              className="bg-transparent border border-white/20 px-2 py-1 text-xs"
-            >
-              {CURRENCIES.map((c) => (
-                <option key={c} value={c} className="bg-[#0B0B0C]">
-                  {c}
-                </option>
-              ))}
-            </select>
           </div>
         </div>
-      )}
-    </>
+      ) : null}
+
+      {/* Desktop mega menu */}
+      {hover && menuData[hover] ? (
+        <div className="absolute left-0 right-0 top-20 hidden border-b border-[var(--kb-line)] bg-[var(--kb-bg)] px-14 pb-10 pt-8 shadow-[0_30px_60px_-30px_rgba(0,0,0,.35)] md:flex md:gap-14">
+          <div className="w-60">
+            <div className="kb-mono mb-2.5 text-[10.5px] text-[var(--kb-gold)]">Shop</div>
+            {nav.map((n) => (
+              <Link key={n.slug} href={n.href} className="kb-serif flex justify-between border-b border-[var(--kb-line)] py-2 text-[17px]">
+                {n.title} <ChevronRight size={14} className="text-[#8A8378]" />
+              </Link>
+            ))}
+          </div>
+          <div className="w-44">
+            <div className="kb-mono mb-2.5 text-[10.5px] text-[var(--kb-gold)]">Brands</div>
+            {menuData[hover].brands.map((b) => (
+              <Link key={b} href={`/${locale}/${hover}/${slugify(b)}`} className="block py-2 text-[15px]">
+                {b}
+              </Link>
+            ))}
+          </div>
+          <div className="w-44">
+            <div className="kb-mono mb-2.5 text-[10.5px] text-[var(--kb-gold)]">Models</div>
+            {menuData[hover].models.map(([m, href]) => (
+              <Link key={href} href={href} className="block py-2 text-[15px]">
+                {m}
+              </Link>
+            ))}
+          </div>
+          <div className="w-40">
+            <div className="kb-mono mb-2.5 text-[10.5px] text-[var(--kb-gold)]">Services</div>
+            {SERVICES.map(([l, h]) => (
+              <Link key={l} href={h.startsWith("http") ? h : `/${locale}${h}`} className="block py-2 text-[15px]">
+                {l}
+              </Link>
+            ))}
+          </div>
+          <div className="flex-1">
+            <div className="kb-mono mb-2.5 text-[10.5px] text-[var(--kb-gold)]">New in · ready in Dubai</div>
+            <div className="grid grid-cols-3 gap-2.5">
+              {fresh.map((p) => (
+                <Link key={p.id} href={`/${locale}/watch/${p.legacySlug || p.slug}`} className="border border-[var(--kb-line)] bg-[var(--kb-card)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.coverImage} alt="" className="kb-cut mx-auto h-32 w-[70%] object-contain py-3" />
+                  <div className="border-t border-[var(--kb-line)] px-3 py-2.5">
+                    <div className="kb-mono text-[9px] text-[var(--kb-gold)]">{p.brand}</div>
+                    <div className="kb-serif truncate text-[14px]">{p.rawName}</div>
+                    <div className="font-mono text-[11.5px]">{formatPrice(p.priceUsd, currency)}</div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+            <a href="https://wa.me/905306044763" className="mt-3 flex items-center gap-3.5 border border-[#B9D3C1] bg-[#E3EDE6] px-4 py-3.5">
+              <span className="kb-mono text-[10px]">WhatsApp</span>
+              <span className="flex-1 text-[14px]">Order or ask · we reply in minutes</span>→
+            </a>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Phone menu */}
+      {open ? (
+        <div className="kb fixed inset-0 z-[90] overflow-y-auto md:hidden">
+          <div className="flex h-[60px] items-center border-b border-[var(--kb-line)] px-4">
+            <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="mr-3">
+              <X size={22} strokeWidth={1.3} />
+            </button>
+            <span className="font-mono text-[12px] font-semibold tracking-[.32em]">KBCHRONO</span>
+            <div className="ml-auto">{Icons}</div>
+          </div>
+          <div className="kb-mono flex gap-6 border-b border-[var(--kb-line)] px-5 text-[10px]">
+            {(["shop", "brands", "services"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTab(t)}
+                className={`py-3.5 ${tab === t ? "border-b-[1.5px] border-[var(--kb-ink)]" : "text-[var(--kb-muted)]"}`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <div className="px-5">
+            {tab === "shop"
+              ? nav.map((n) => (
+                  <Link key={n.slug} href={n.href} className="flex items-center justify-between border-b border-[var(--kb-line)] py-4 text-[16px]">
+                    {n.title} <ChevronRight size={16} className="text-[#8A8378]" />
+                  </Link>
+                ))
+              : tab === "brands"
+                ? DEPTS.flatMap((d) =>
+                    (menuData[d.slug]?.brands || []).map((b) => (
+                      <Link key={d.slug + b} href={`/${locale}/${d.slug}/${slugify(b)}`} className="flex justify-between border-b border-[var(--kb-line)] py-4 text-[16px]">
+                        {b} <span className="kb-mono text-[9px] text-[var(--kb-muted)]">{d.title}</span>
+                      </Link>
+                    ))
+                  )
+                : SERVICES.map(([l, h]) => (
+                    <Link key={l} href={h.startsWith("http") ? h : `/${locale}${h}`} className="flex justify-between border-b border-[var(--kb-line)] py-4 text-[16px]">
+                      {l} <ChevronRight size={16} className="text-[#8A8378]" />
+                    </Link>
+                  ))}
+          </div>
+          <div className="kb-mono mt-6 px-5 text-[9.5px] text-[var(--kb-gold)]">New in · ready in Dubai</div>
+          <div className="kb-noscroll mt-3 flex gap-2.5 overflow-x-auto px-5">
+            {fresh.map((p) => (
+              <Link key={p.id} href={`/${locale}/watch/${p.legacySlug || p.slug}`} className="w-[140px] flex-none border border-[var(--kb-line)] bg-[var(--kb-card)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.coverImage} alt="" className="kb-cut mx-auto h-28 w-[75%] object-contain py-3" />
+                <div className="border-t border-[var(--kb-line)] px-2.5 py-2">
+                  <div className="kb-serif truncate text-[13px]">{p.rawName}</div>
+                  <div className="font-mono text-[11px]">{formatPrice(p.priceUsd, currency)}</div>
+                </div>
+              </Link>
+            ))}
+          </div>
+          <a href="https://wa.me/905306044763" className="mx-5 my-6 flex items-center gap-3.5 rounded-[4px] border border-[#B9D3C1] bg-[#E3EDE6] px-4 py-3.5">
+            <span className="kb-mono text-[10px]">WhatsApp</span>
+            <span className="flex-1 text-[14px]">Order or ask · we reply in minutes</span>→
+          </a>
+        </div>
+      ) : null}
+    </div>
   );
 }

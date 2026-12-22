@@ -1,0 +1,59 @@
+"use client";
+import Link from "next/link";
+import { useLocale } from "next-intl";
+import { Heart } from "lucide-react";
+import type { Product } from "@/lib/commerce/types";
+import { useStage } from "@/components/providers/StageProvider";
+import { SmartProductImage } from "@/components/ui/SmartProductImage";
+import { Price } from "./Price";
+
+export function productHref(locale: string, p: Product) {
+  return `/${locale}/watch/${p.legacySlug || p.slug}`;
+}
+
+export function displayName(p: Product) {
+  const n = p.rawName || p.name;
+  return p.brand && n.toLowerCase().startsWith(p.brand.toLowerCase()) ? n.slice(p.brand.length).trim() : n;
+}
+
+export function ProductCard({ p, tag }: { p: Product; tag?: string }) {
+  const locale = useLocale();
+  const { wishlist, toggleWishlist } = useStage();
+  const saved = wishlist.includes(p.id);
+  return (
+    <article className="relative min-w-0 border border-[var(--kb-line)] bg-[var(--kb-card)]">
+      <Link href={productHref(locale, p)} className="block">
+        <div className="relative aspect-[4/5]">
+          {tag ? (
+            <span
+              className={`kb-mono absolute left-2.5 top-2.5 z-[3] px-1.5 py-1 text-[8px] md:text-[9px] ${
+                /stock/i.test(tag) ? "bg-[var(--kb-green)] text-white" : "bg-[var(--kb-ink)] text-[#F3EFE7]"
+              }`}
+            >
+              {tag}
+            </span>
+          ) : null}
+          <span className="kb-shadow bottom-4" />
+          <SmartProductImage
+            src={p.coverImage}
+            alt={p.rawName}
+            className="kb-cut absolute left-[14%] top-[13%] z-[2] h-[68%] w-[72%] object-contain object-bottom"
+          />
+        </div>
+        <div className="border-t border-[var(--kb-line)] px-3 pb-4 pt-3 md:px-4">
+          <div className="kb-mono text-[9px] text-[var(--kb-gold)] md:text-[10px]">{p.brand}</div>
+          <div className="kb-serif mt-1.5 truncate text-[14px] md:text-[17px]">{displayName(p)}</div>
+          <Price usd={p.priceUsd} className="mt-1.5 block font-mono text-[12px] md:text-[13px]" />
+        </div>
+      </Link>
+      <button
+        type="button"
+        aria-label="Save"
+        onClick={() => toggleWishlist(p.id)}
+        className="absolute right-3 top-3 z-[4]"
+      >
+        <Heart size={15} strokeWidth={1.4} fill={saved ? "#0B0B0C" : "none"} />
+      </button>
+    </article>
+  );
+}

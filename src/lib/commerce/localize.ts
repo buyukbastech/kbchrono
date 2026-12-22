@@ -5,7 +5,8 @@ const WORLD_LABELS: Record<WorldSlug, Record<LocaleCode, string>> = {
   "rare-bags": { en: "Rare Bags", tr: "Nadir Çantalar", ar: "حقائب نادرة" },
   jewellery: { en: "Jewellery", tr: "Mücevher", ar: "المجوهرات" },
   personalization: { en: "Personalization", tr: "Kişiselleştirme", ar: "التخصيص" },
-  "old-money": { en: "Old Money", tr: "Old Money", ar: "أولد ماني" },
+  "old-money": { en: "Clothing & Shoes", tr: "Giyim & Ayakkabı", ar: "ملابس وأحذية" },
+  accessories: { en: "Accessories", tr: "Aksesuar", ar: "إكسسوارات" },
 };
 
 /** Exact phrase / term dictionary (case-insensitive lookup) */

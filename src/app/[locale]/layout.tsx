@@ -20,6 +20,7 @@ import { BagDrawer } from "@/components/shell/BagDrawer";
 import { SearchOverlay } from "@/components/shell/SearchOverlay";
 import { QuickViewModal } from "@/components/shell/QuickViewModal";
 import { YandexMetrika } from "@/components/analytics/YandexMetrika";
+import { KbFooter } from "@/components/kb/KbFooter";
 
 const bodoni = Bodoni_Moda({
   subsets: ["latin"],
@@ -133,6 +134,7 @@ export default async function LocaleLayout({
             <SmoothScroll />
             <Header />
             <main className="relative z-10">{children}</main>
+            <KbFooter locale={locale} />
             <BagDrawer />
             <SearchOverlay />
             <QuickViewModal />

@@ -303,3 +303,29 @@
     display: none;
   }
 }
+
+/* ───────── KB 2027 redesign: light boutique palette ───────── */
+.kb {
+  --kb-bg: #ECEAE5;
+  --kb-ink: #0B0B0C;
+  --kb-muted: #6B655C;
+  --kb-gold: #7D5F2F;
+  --kb-line: rgba(11, 11, 12, 0.13);
+  --kb-card: rgba(11, 11, 12, 0.035);
+  --kb-green: #1F6B4A;
+  background: var(--kb-bg);
+  color: var(--kb-ink);
+  font-family: var(--font-sans);
+}
+.kb-mono { font-family: var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; }
+.kb-serif { font-family: var(--font-display); }
+.kb-shadow {
+  position: absolute; left: 22%; width: 56%; height: 14px; border-radius: 50%;
+  background: radial-gradient(rgba(0,0,0,.5), rgba(0,0,0,.2) 42%, transparent 74%);
+  filter: blur(8px); opacity: .5; pointer-events: none;
+}
+.kb-cut { mix-blend-mode: multiply; }
+.kb-noscroll { scrollbar-width: none; }
+.kb-noscroll::-webkit-scrollbar { display: none; }
+@keyframes kb-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.kb-marquee { animation: kb-marquee 40s linear infinite; }

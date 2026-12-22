@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { commerce } from "@/lib/commerce";
-import { ProductDetailClient } from "@/components/product/ProductDetailClient";
+import { ProductView } from "@/components/kb/ProductView";
+import { modelOf } from "@/lib/kb/taxonomy";
 
 export const dynamic = "force-dynamic";
 
@@ -50,8 +51,13 @@ export default async function ProductPage({
   if (!product) notFound();
 
   const related = all
-    .filter((p) => p.id !== product.id && p.world === product.world)
-    .slice(0, 4);
+    .filter((p) => p.id !== product.id && p.world === product.world && p.brand === product.brand)
+    .slice(0, 8);
+  const model = modelOf(product).toLowerCase();
+  const parts =
+    product.world === "collections"
+      ? all.filter((p) => p.world === "personalization" && (p.rawName || "").toLowerCase().includes(model)).slice(0, 4)
+      : [];
 
   const productJsonLd = {
     "@context": "https://schema.org",
@@ -92,7 +98,7 @@ export default async function ProductPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <ProductDetailClient product={product} related={related} />
+      <ProductView product={product} related={related} parts={parts} />
     </>
   );
 }

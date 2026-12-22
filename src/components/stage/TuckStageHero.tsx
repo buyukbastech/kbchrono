@@ -138,7 +138,7 @@ export function TuckStageHero({
   }, [slides.length]);
 
   // Unified timeline index: -1 = Overview (5-piece lineup), 0..slides.length-1 = Stage slides
-  const [stageIndex, setStageIndex] = useState<number>(initialMobile ? 0 : -1);
+  const [stageIndex, setStageIndex] = useState<number>(0);
   const [direction, setDirection] = useState<number>(1);
   const wheelLock = useRef<number>(0);
   const wheelAccum = useRef<number>(0);
@@ -151,7 +151,8 @@ export function TuckStageHero({
     const syncViewportMode = () => {
       const mobile = media.matches;
       setIsMobile(mobile);
-      setStageIndex(mobile ? 0 : -1);
+      // Desktop opens like the phone: one big piece on stage, the next ones at the sides.
+      setStageIndex(0);
     };
 
     syncViewportMode();
