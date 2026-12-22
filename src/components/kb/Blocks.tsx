@@ -47,13 +47,13 @@ export function Halves({
             className="kb-cut absolute left-1/2 top-11 h-[170px] w-[78%] -translate-x-1/2 object-contain md:top-12 md:h-[300px]"
           />
           <span className="kb-shadow top-[205px] md:top-[350px]" />
-          <div className="absolute bottom-4 left-3.5 right-3.5 md:bottom-9 md:left-10 md:right-10 md:flex md:items-end md:justify-between">
+          <div className="absolute bottom-4 left-3.5 right-3.5 md:bottom-9 md:left-10 md:right-10 xl:flex xl:items-end xl:justify-between">
             <div>
               <div className="kb-mono text-[9px] tracking-[.2em] text-[var(--kb-gold)] md:text-[11px]">{h.k}</div>
               <div className="kb-serif mt-1.5 text-[30px] leading-[1.05] md:whitespace-nowrap md:text-[34px] xl:text-[48px]">{h.t}</div>
               <div className="kb-mono mt-2 hidden text-[11px] md:block">Shop →</div>
             </div>
-            <div className="whitespace-nowrap text-right font-[var(--font-amiri)] text-[15px] md:text-[24px]">{h.ar}</div>
+            <div className="whitespace-nowrap text-right font-[var(--font-amiri)] text-[15px] md:mt-2 md:text-left md:text-[22px] xl:mt-0 xl:text-right xl:text-[24px]">{h.ar}</div>
             <div className="kb-mono mt-2 text-[9.5px] md:hidden">Shop →</div>
           </div>
         </Link>
