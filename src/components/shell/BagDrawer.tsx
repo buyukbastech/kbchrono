@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useLocale } from "next-intl";
 import { X } from "lucide-react";
 import { useStage } from "@/components/providers/StageProvider";
+import { useAuth } from "@/components/providers/AuthProvider";
 import { formatPrice } from "@/lib/currency";
 import { displayName } from "@/components/kb/ProductCard";
 
@@ -14,14 +15,23 @@ const WA = "905306044763";
 export function BagDrawer() {
   const locale = useLocale();
   const { bag, bagOpen, setBagOpen, subtotalUsd, currency, removeFromBag, giftWrap, setGiftWrap, giftNote, setGiftNote } = useStage();
+  const { user, openAuth } = useAuth();
   const [delivery, setDelivery] = useState<"delivery" | "boutique">("delivery");
   if (!bagOpen) return null;
-  const total = formatPrice(subtotalUsd, currency);
+  // Member welcome: 10% off straps & accessories only (never watches, bags or jewellery)
+  const perkUsd = Math.round(
+    bag
+      .filter((i) => i.product.world === "accessories" || i.product.world === "personalization")
+      .reduce((s, i) => s + (i.product.priceUsd || 0) * i.quantity, 0) * 0.1
+  );
+  const memberOff = user && perkUsd > 0 ? perkUsd : 0;
+  const total = formatPrice(subtotalUsd - memberOff, currency);
   const msg = [
     "Hello KBCHRONO, I would like to order:",
     ...bag.map((i) => `- ${i.product.rawName}${i.size ? ` · Size ${i.size}` : ""} × ${i.quantity} (${formatPrice((i.product.priceUsd || 0) * i.quantity, currency)})`),
     delivery === "delivery" ? "Delivery to my address" : "I will visit the boutique",
     giftWrap ? `Gift in the original box${giftNote ? ` — card: "${giftNote}"` : ""}` : "",
+    memberOff ? `Member 10% off straps & accessories: -${formatPrice(memberOff, currency)}` : "",
     `Total: ${total}`,
   ]
     .filter(Boolean)
@@ -96,7 +106,12 @@ export function BagDrawer() {
               <textarea value={giftNote} onChange={(e) => setGiftNote(e.target.value)} placeholder="Card message (English or Arabic)" className="mt-2 h-20 w-full border border-[var(--kb-line)] bg-white/60 p-3 text-[14px] outline-none" />
             ) : null}
             <div className="mt-4 text-[13.5px]">
-              <div className="flex justify-between py-2"><span className="text-[var(--kb-muted)]">Subtotal</span><span className="font-mono">{total}</span></div>
+              <div className="flex justify-between py-2"><span className="text-[var(--kb-muted)]">Subtotal</span><span className="font-mono">{formatPrice(subtotalUsd, currency)}</span></div>
+              {memberOff ? (
+                <div className="flex justify-between py-2 text-[var(--kb-green)]"><span>Member 10% · straps &amp; accessories</span><span className="font-mono">-{formatPrice(memberOff, currency)}</span></div>
+              ) : perkUsd > 0 ? (
+                <button type="button" onClick={() => openAuth("register")} className="w-full py-2 text-left text-[12.5px] text-[var(--kb-green)] underline">Join free and save 10% on straps &amp; accessories</button>
+              ) : null}
               <div className="flex justify-between py-2"><span className="text-[var(--kb-muted)]">Delivery</span><span className="font-mono">Free</span></div>
               <div className="mt-1 flex justify-between border-t border-[var(--kb-ink)] pt-3 font-semibold"><span>Total</span><span className="font-mono">{total}</span></div>
             </div>

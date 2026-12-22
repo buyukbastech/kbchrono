@@ -1,306 +1,156 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { X, Eye, EyeOff } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
+import { Check, X } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
+import { DIAL, POPULAR, countryName, dialFor, flag } from "@/lib/kb/dial";
 
-const TXT = {
-  en: {
-    loginTitle: "Sign in to your account",
-    registerTitle: "Create your account",
-    forgotTitle: "Reset your password",
-    leadLogin: "Sign in to place orders and track your private reservations.",
-    leadRegister: "Create a client account to complete orders with our concierge.",
-    leadForgot: "Enter your account email and we will send you a password reset link.",
-    name: "Full name",
-    email: "Email address",
-    phone: "WhatsApp / Phone",
-    password: "Password (min. 6 characters)",
-    login: "Sign in",
-    register: "Create account",
-    sendReset: "Send reset link",
-    forgotLink: "Forgot password?",
-    toRegister: "No account yet? Create one",
-    toLogin: "Already have an account? Sign in",
-    backToLogin: "Back to sign in",
-    confirm:
-      "Account created. Please confirm the link we emailed you, then sign in.",
-    resetSent:
-      "Password reset link sent. Please check your inbox (and spam folder).",
-    invalidCreds: "Invalid email or password. Please check and try again.",
-    emailNotConfirmed: "Please confirm your email address before signing in.",
-    alreadyRegistered: "An account with this email already exists. Please sign in.",
-    wait: "Please wait…",
-  },
-  tr: {
-    loginTitle: "Hesabınıza giriş yapın",
-    registerTitle: "Hesabınızı oluşturun",
-    forgotTitle: "Şifrenizi sıfırlayın",
-    leadLogin: "Sipariş oluşturmak ve siparişlerinizi takip etmek için giriş yapın.",
-    leadRegister: "Danışmanımızla siparişinizi tamamlamak için müşteri hesabı oluşturun.",
-    leadForgot: "E-posta adresinizi girin; şifre sıfırlama bağlantısını hemen gönderelim.",
-    name: "Ad soyad",
-    email: "E-posta adresi",
-    phone: "WhatsApp / Telefon",
-    password: "Şifre (en az 6 karakter)",
-    login: "Giriş yap",
-    register: "Hesap oluştur",
-    sendReset: "Sıfırlama bağlantısı gönder",
-    forgotLink: "Şifremi unuttum",
-    toRegister: "Hesabınız yok mu? Kayıt olun",
-    toLogin: "Zaten hesabınız var mı? Giriş yapın",
-    backToLogin: "Giriş ekranına dön",
-    confirm:
-      "Hesap oluşturuldu. Lütfen e-postanıza gelen bağlantıyı onaylayıp giriş yapın.",
-    resetSent:
-      "Şifre sıfırlama bağlantısı gönderildi. Lütfen gelen kutunuzu (ve spam klasörünü) kontrol edin.",
-    invalidCreds: "E-posta veya şifre hatalı. Lütfen kontrol edip tekrar deneyin.",
-    emailNotConfirmed: "Giriş yapmadan önce lütfen e-posta adresinizi onaylayın.",
-    alreadyRegistered: "Bu e-posta ile kayıtlı bir hesap zaten var. Lütfen giriş yapın.",
-    wait: "Lütfen bekleyin…",
-  },
-  ar: {
-    loginTitle: "تسجيل الدخول إلى حسابك",
-    registerTitle: "أنشئ حسابك",
-    forgotTitle: "إعادة تعيين كلمة المرور",
-    leadLogin: "سجّل الدخول لإتمام الطلبات ومتابعة حجوزاتك الخاصة.",
-    leadRegister: "أنشئ حساب عميل لإتمام طلباتك مع الكونسيرج.",
-    leadForgot: "أدخل بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور.",
-    name: "الاسم الكامل",
-    email: "البريد الإلكتروني",
-    phone: "واتساب / هاتف",
-    password: "كلمة المرور (٦ أحرف على الأقل)",
-    login: "تسجيل الدخول",
-    register: "إنشاء حساب",
-    sendReset: "إرسال رابط إعادة التعيين",
-    forgotLink: "نسيت كلمة المرور؟",
-    toRegister: "ليس لديك حساب؟ سجّل الآن",
-    toLogin: "لديك حساب بالفعل؟ سجّل الدخول",
-    backToLogin: "العودة لتسجيل الدخول",
-    confirm: "تم إنشاء الحساب. يرجى تأكيد الرابط المرسل إلى بريدك ثم تسجيل الدخول.",
-    resetSent: "تم إرسال رابط إعادة التعيين. يرجى فحص بريدك الوارد (أو الرسائل غير المرغوب فيها).",
-    invalidCreds: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
-    emailNotConfirmed: "يرجى تأكيد بريدك الإلكتروني قبل تسجيل الدخول.",
-    alreadyRegistered: "يوجد حساب مسجل بهذا البريد بالفعل. يرجى تسجيل الدخول.",
-    wait: "يرجى الانتظار…",
-  },
-} as const;
+const PERKS: Array<[string, string]> = [
+  ["10% off straps & accessories", "Rubber straps, volume rings, belts, sunglasses, charms"],
+  ["Early access", "See new arrivals 24 hours before everyone"],
+  ["Free strap fitting", "At your door in Dubai"],
+];
 
-function translateAuthError(raw: string | undefined, t: (typeof TXT)["en"] | (typeof TXT)["tr"] | (typeof TXT)["ar"]) {
-  if (!raw) return "Error";
-  const lower = raw.toLowerCase();
-  if (lower.includes("invalid login credentials")) return t.invalidCreds;
-  if (lower.includes("email not confirmed")) return t.emailNotConfirmed;
-  if (lower.includes("already registered")) return t.alreadyRegistered;
-  return raw;
-}
-
+/** Sign in / join. Member welcome perks, phone with the visitor's country code (changeable), privacy note. */
 export function AuthModal() {
-  const {
-    modalOpen,
-    modalMode,
-    setModalMode,
-    closeAuth,
-    signIn,
-    signUp,
-    resetPassword,
-  } = useAuth();
-  const locale = useLocale() as "en" | "tr" | "ar";
-  const t = TXT[locale] || TXT.en;
-
+  const locale = useLocale();
+  const { modalOpen, modalMode, setModalMode, closeAuth, signIn, signUp, resetPassword } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [showPass, setShowPass] = useState(false);
+  const [cc, setCc] = useState("AE");
+  const [phone, setPhone] = useState("");
+  const [picker, setPicker] = useState(false);
+  const [find, setFind] = useState("");
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [detected, setDetected] = useState("AE");
 
   useEffect(() => {
-    if (!modalOpen) return;
-    setMsg(null);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeAuth();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [modalOpen, modalMode, closeAuth]);
+    const c = document.cookie.match(/(?:^|; )kb_cc=([A-Z]{2})/)?.[1];
+    if (c && DIAL.some(([x]) => x === c)) {
+      setCc(c);
+      setDetected(c);
+    }
+  }, [modalOpen]);
+
+  const list = useMemo(() => {
+    const q = find.toLowerCase();
+    return DIAL.map(([c, d]) => ({ c, d, n: countryName(c) })).filter((x) => !q || x.n.toLowerCase().includes(q) || x.d.includes(q));
+  }, [find]);
 
   if (!modalOpen) return null;
-  const isRegister = modalMode === "register";
-  const isForgot = modalMode === "forgot";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setMsg(null);
-
-    if (isForgot) {
-      const res = await resetPassword(email.trim(), locale);
-      setBusy(false);
-      if (!res.ok) setMsg({ text: translateAuthError(res.message, t), ok: false });
-      else setMsg({ text: t.resetSent, ok: true });
-      return;
-    }
-
-    const res = isRegister
-      ? await signUp(name.trim(), email.trim(), password, phone.trim())
-      : await signIn(email.trim(), password);
+    const r =
+      modalMode === "login"
+        ? await signIn(email, password)
+        : modalMode === "register"
+          ? await signUp(name, email, password, `+${dialFor(cc)} ${phone}`.trim())
+          : await resetPassword(email, locale);
     setBusy(false);
-
-    if (!res.ok) {
-      setMsg({ text: translateAuthError(res.message, t), ok: false });
-    } else if (res.needsConfirm) {
-      setMsg({ text: t.confirm, ok: true });
-      setModalMode("login");
-    }
+    if (r.ok && modalMode !== "forgot" && !r.needsConfirm) return closeAuth();
+    setMsg({ ok: r.ok, text: r.message || (r.ok ? "Check your e-mail to continue." : "Something went wrong.") });
   };
 
-  const field =
-    "w-full h-12 bg-transparent border border-white/20 px-4 text-sm text-[#F3EFE7] placeholder:text-white/35 focus:border-[#C9A96E] focus:outline-none";
+  const input = "mt-2.5 h-[52px] w-full border border-[var(--kb-ink)] bg-white px-4 text-[15px] outline-none";
+  const others = list.filter((x) => DIAL.findIndex(([c]) => c === x.c) >= POPULAR && x.c !== detected);
+  const popular = list.filter((x) => DIAL.findIndex(([c]) => c === x.c) < POPULAR && x.c !== detected);
+  const row = (x: { c: string; d: string; n: string }) => (
+    <button key={x.c} type="button" onClick={() => { setCc(x.c); setPicker(false); setFind(""); }} className="flex w-full items-center gap-3 border-b border-[var(--kb-line)] py-2.5 text-left text-[14px]">
+      <span className="text-[19px]">{flag(x.c)}</span>
+      <span className="flex-1">{x.n}</span>
+      <span className="font-mono text-[12px] text-[var(--kb-muted)]">+{x.d}</span>
+      {x.c === cc ? <Check size={14} className="text-[var(--kb-green)]" /> : null}
+    </button>
+  );
 
   return (
-    <div
-      className="fixed inset-0 z-[300] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
-      onClick={closeAuth}
-      role="dialog"
-      aria-modal="true"
-    >
-      <div
-        className="relative w-full max-w-md bg-[#0B0B0C] text-[#F3EFE7] border border-white/15 p-7 sm:p-9 space-y-5"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          onClick={closeAuth}
-          className="absolute top-3 end-3 h-10 w-10 flex items-center justify-center opacity-70 hover:opacity-100 cursor-pointer"
-          aria-label="Close"
-        >
-          <X className="h-5 w-5" strokeWidth={1.25} />
+    <div className="fixed inset-0 z-[170] flex items-end justify-center bg-black/40 md:items-center" onClick={closeAuth} role="dialog" aria-modal="true">
+      <div className="kb relative max-h-[94vh] w-full overflow-y-auto md:flex md:max-w-[1000px] md:gap-12 md:p-10" onClick={(e) => e.stopPropagation()}>
+        <button type="button" aria-label="Close" onClick={closeAuth} className="absolute right-4 top-4 z-[2]">
+          <X size={22} strokeWidth={1.3} />
         </button>
-
-        <div className="space-y-2 pe-8">
-          <p className="font-mono text-[10px] tracking-[0.24em] uppercase text-[#C9A96E]">
-            KBCHRONO
-          </p>
-          <h2 className="font-display text-2xl sm:text-3xl">
-            {isForgot ? t.forgotTitle : isRegister ? t.registerTitle : t.loginTitle}
+        <div className="px-5 pt-6 md:flex-1 md:px-0 md:pt-0">
+          <div className="kb-mono text-[9.5px] tracking-[.22em] text-[var(--kb-gold)]">My KBCHRONO</div>
+          <h2 className="kb-serif mt-2.5 text-[34px] leading-[1.08] md:text-[52px]">
+            Welcome to
+            <br />
+            <i>KBCHRONO.</i>
           </h2>
-          <p className="text-xs text-[#A9A39A] leading-relaxed">
-            {isForgot ? t.leadForgot : isRegister ? t.leadRegister : t.leadLogin}
-          </p>
+          <div className="mt-5 bg-[#13211B] px-5 py-5 text-[#F3EFE7]">
+            <div className="kb-mono text-[9.5px] tracking-[.22em] text-[#C9A96E]">Member welcome</div>
+            <div className="kb-serif mb-2 mt-1.5 text-[22px] md:text-[26px]">Join and enjoy</div>
+            {PERKS.map(([t, s], i) => (
+              <div key={t} className="flex gap-4 border-t border-white/10 py-3">
+                <span className="kb-serif w-5 text-[22px] text-[#C9A96E]">{i + 1}</span>
+                <div>
+                  <div className="text-[15px]">{t}</div>
+                  <div className="mt-0.5 text-[12px] text-[#B9C2BC]">{s}</div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <form onSubmit={submit} className="space-y-3">
-          {isRegister && (
-            <>
-              <input
-                required
-                className={field}
-                placeholder={t.name}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoComplete="name"
-              />
-              <input
-                required
-                className={field}
-                placeholder={t.phone}
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                autoComplete="tel"
-              />
-            </>
-          )}
-
-          <input
-            required
-            type="email"
-            className={field}
-            placeholder={t.email}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-          />
-
-          {!isForgot && (
-            <div className="relative">
-              <input
-                required
-                type={showPass ? "text" : "password"}
-                minLength={6}
-                className={`${field} pe-11`}
-                placeholder={t.password}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete={isRegister ? "new-password" : "current-password"}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPass((s) => !s)}
-                aria-label="Toggle password visibility"
-                className="absolute inset-y-0 end-0 flex w-11 items-center justify-center opacity-55 hover:opacity-100 cursor-pointer"
-              >
-                {showPass ? (
-                  <EyeOff className="h-4 w-4" strokeWidth={1.35} />
-                ) : (
-                  <Eye className="h-4 w-4" strokeWidth={1.35} />
-                )}
+        <form onSubmit={submit} className="px-5 pb-8 pt-6 md:w-[440px] md:border md:border-[var(--kb-line)] md:bg-white/55 md:p-9">
+          <div className="kb-mono flex gap-5 text-[10px]">
+            {(["login", "register"] as const).map((m) => (
+              <button key={m} type="button" onClick={() => setModalMode(m)} className={modalMode === m ? "border-b-[1.5px] border-[var(--kb-ink)] pb-1.5" : "text-[var(--kb-muted)]"}>
+                {m === "login" ? "Sign in" : "Join"}
               </button>
-            </div>
-          )}
-
-          {!isRegister && !isForgot && (
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => {
-                  setMsg(null);
-                  setModalMode("forgot");
-                }}
-                className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#A9A39A] hover:text-[#C9A96E] transition-colors cursor-pointer"
-              >
-                {t.forgotLink}
+            ))}
+          </div>
+          {modalMode === "register" ? <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" className={input} /> : null}
+          <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-mail" className={input} />
+          {modalMode !== "forgot" ? (
+            <input required type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" className={input} />
+          ) : null}
+          {modalMode === "register" ? (
+            <div className="mt-2.5 flex h-[52px] items-center border border-[var(--kb-ink)] bg-white">
+              <button type="button" onClick={() => setPicker(true)} className="flex h-full items-center gap-1.5 border-r border-[#C9C3B8] px-3.5 font-mono text-[13px]">
+                {flag(cc)} +{dialFor(cc)} ▾
               </button>
+              <input value={phone} onChange={(e) => setPhone(e.target.value.replace(/[^0-9 ]/g, ""))} inputMode="tel" placeholder="Mobile (WhatsApp)" className="h-full flex-1 px-3.5 text-[15px] outline-none" />
             </div>
-          )}
-
-          {msg && (
-            <p
-              className={`text-xs leading-relaxed ${
-                msg.ok ? "text-[#C9A96E]" : "text-red-400"
-              }`}
-            >
-              {msg.text}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full min-h-[50px] bg-[#C9A96E] text-[#0B0B0C] font-mono text-[11px] tracking-[0.22em] uppercase font-medium hover:opacity-90 disabled:opacity-60 cursor-pointer"
-          >
-            {busy
-              ? t.wait
-              : isForgot
-              ? t.sendReset
-              : isRegister
-              ? t.register
-              : t.login}
+          ) : null}
+          {msg ? <p className={`mt-3 text-[13px] ${msg.ok ? "text-[var(--kb-green)]" : "text-[#A62629]"}`}>{msg.text}</p> : null}
+          <button disabled={busy} className="kb-mono mt-3 h-[52px] w-full bg-[var(--kb-ink)] text-[11px] text-[#F3EFE7] disabled:opacity-60">
+            {modalMode === "login" ? "Sign in" : modalMode === "register" ? "Join KBCHRONO" : "Send reset link"}
           </button>
+          {modalMode === "login" ? (
+            <button type="button" onClick={() => setModalMode("forgot")} className="mt-3 text-[12.5px] text-[var(--kb-muted)] underline">
+              Forgot password?
+            </button>
+          ) : null}
+          <div className="mt-4 border border-[#B9D3C1] bg-[#E8F1EB] p-3.5 text-[12.5px] leading-relaxed">
+            <b>Private &amp; discreet.</b> Your details and orders are never shared or shown to anyone. We only use your number for your order updates.
+          </div>
         </form>
 
-        <button
-          type="button"
-          onClick={() => {
-            setMsg(null);
-            setModalMode(isForgot ? "login" : isRegister ? "login" : "register");
-          }}
-          className="w-full text-center font-mono text-[10px] tracking-[0.16em] uppercase text-[#A9A39A] hover:text-[#F3EFE7] cursor-pointer"
-        >
-          {isForgot ? t.backToLogin : isRegister ? t.toLogin : t.toRegister}
-        </button>
+        {picker ? (
+          <div className="fixed inset-0 z-[3] bg-black/35" onClick={() => setPicker(false)}>
+            <div className="kb absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto rounded-t-2xl px-5 pb-8 pt-3 md:left-1/2 md:top-1/2 md:max-h-[80vh] md:w-[460px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-none" onClick={(e) => e.stopPropagation()}>
+              <div className="mx-auto mb-3 h-1 w-10 rounded bg-[#C9C3B8]" />
+              <div className="kb-serif text-[24px]">Country code</div>
+              <input autoFocus value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search country" className="mt-3 h-11 w-full border border-[#C9C3B8] bg-transparent px-3 text-[14px] outline-none" />
+              {!find ? (
+                <>
+                  <div className="kb-mono mt-4 text-[9px] text-[#8A8378]">Detected from your location</div>
+                  {row({ c: detected, d: dialFor(detected), n: countryName(detected) })}
+                  <div className="kb-mono mt-4 text-[9px] text-[#8A8378]">Popular</div>
+                  {popular.map(row)}
+                  <div className="kb-mono mt-4 text-[9px] text-[#8A8378]">All countries · A–Z</div>
+                </>
+              ) : null}
+              {(find ? list : others.sort((a, b) => a.n.localeCompare(b.n))).map(row)}
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );

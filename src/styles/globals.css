@@ -313,6 +313,13 @@
   --kb-line: rgba(11, 11, 12, 0.13);
   --kb-card: rgba(11, 11, 12, 0.035);
   --kb-green: #1F6B4A;
+  /* older pages read these scene variables; inside .kb they become the light palette */
+  --scene-bg: #ECEAE5;
+  --scene-fg: #0B0B0C;
+  --scene-fg-muted: #6B655C;
+  --scene-accent: #7D5F2F;
+  --scene-surface: rgba(11, 11, 12, 0.035);
+  --scene-hairline: rgba(11, 11, 12, 0.14);
   background: var(--kb-bg);
   color: var(--kb-ink);
   font-family: var(--font-sans);

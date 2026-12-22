@@ -127,13 +127,13 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} dir={dir} className={fontVars} data-scene="MIDNIGHT">
-      <body className="min-h-screen antialiased">
+      <body className="min-h-screen bg-[#ECEAE5] antialiased">
         <NextIntlClientProvider messages={messages}>
           <AuthProvider>
           <StageProvider initialCatalog={allProducts}>
             <SmoothScroll />
             <Header />
-            <main className="relative z-10">{children}</main>
+            <main className="kb relative z-10">{children}</main>
             <KbFooter locale={locale} />
             <BagDrawer />
             <SearchOverlay />
