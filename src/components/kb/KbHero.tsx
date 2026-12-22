@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
@@ -20,11 +20,6 @@ export function KbHero({ slides }: { slides: HeroSlide[] }) {
   const n = slides.length;
   const touch = useRef<number | null>(null);
   const go = useCallback((d: number) => setI((x) => (x + d + n) % n), [n]);
-
-  useEffect(() => {
-    const t = setInterval(() => go(1), 6000);
-    return () => clearInterval(t);
-  }, [go, i]);
 
   if (!n) return null;
   const cur = slides[i];

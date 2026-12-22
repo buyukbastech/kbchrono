@@ -16,7 +16,9 @@ import { Bubbles, Chips, Crumbs, Halves, ModelTiles, Title, WhatsAppBand } from 
 import { ShopGrid, type FacetKey } from "./ShopGrid";
 import { AccessoryTiles } from "./AccessoryTiles";
 
-const pick = (list: Product[], f: (p: Product) => boolean) => (list.find(f) || list[0])?.coverImage || "";
+const clear = (p: Product) => /\.(png|webp)(\?|$)/i.test(p.coverImage);
+const pick = (list: Product[], f: (p: Product) => boolean) =>
+  (list.find((p) => f(p) && clear(p) && p.priceUsd) || list.find((p) => f(p) && clear(p)) || list.find(f) || list[0])?.coverImage || "";
 
 /** Department landing: title, two halves, brand bubbles, model chips, filter + grid. */
 export function DeptView({

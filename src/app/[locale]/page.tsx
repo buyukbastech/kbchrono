@@ -19,15 +19,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const of = (w: Product["world"], f: (p: Product) => boolean = () => true) =>
     all.filter((p) => p.world === w && f(p)).sort((a, b) => Number(good(b)) - Number(good(a)));
 
-  const pools: Array<[string, Product[]]> = [
-    ["Watch", of("collections", (p) => !!p.priceUsd)],
-    ["Bag", of("rare-bags", (p) => !isTravel(p))],
-    ["Jewellery", of("jewellery")],
-    ["Shoes", of("old-money")],
+  // Fixed first-screen pieces (chosen together). If one is sold/removed, the next best of its kind fills in.
+  const FIXED: Array<[string, string, Product["world"]]> = [
+    ["Watch", "48b01756-7b87-4d35-ac68-0ced46a59712", "collections"], // RM 67-02 Alexis Pinturault
+    ["Bag", "39d6fac8-47f7-416a-b728-18a357e579b9", "rare-bags"], // Birkin 25 Jaune Poussin
+    ["Jewellery", "db6ab17c-8c84-498d-9e36-8d73e4d1b75e", "jewellery"], // Cartier Love
+    ["Accessories", "", "accessories"],
+    ["Shoes", "a542b70d-9f0c-4516-9bba-605df558847e", "old-money"], // Hermès Bouncing White
   ];
   const slides: HeroSlide[] = [];
-  for (let k = 0; k < 2; k++) for (const [tab, list] of pools) if (list[k]) slides.push({ tab, p: list[k] });
-  slides.sort((a, b) => pools.findIndex(([t]) => t === a.tab) - pools.findIndex(([t]) => t === b.tab));
+  for (const [tab, id, world] of FIXED) {
+    const p = (id && all.find((x) => x.id === id)) || of(world, (x) => !isTravel(x))[0];
+    if (p) slides.push({ tab, p });
+  }
 
   const cats = DEPTS.filter((d) => d.slug !== "personalization").map((d) => {
     const list = all.filter((p) => p.world === d.world);

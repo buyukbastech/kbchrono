@@ -37,7 +37,7 @@ export function ProductCard({ p, tag }: { p: Product; tag?: string }) {
           <SmartProductImage
             src={p.coverImage}
             alt={p.rawName}
-            className="kb-cut absolute left-[14%] top-[13%] z-[2] h-[68%] w-[72%] object-contain object-bottom"
+            className="kb-cut absolute left-[14%] top-[19%] z-[2] h-[62%] w-[72%] object-contain object-bottom"
           />
         </div>
         <div className="border-t border-[var(--kb-line)] px-3 pb-4 pt-3 md:px-4">

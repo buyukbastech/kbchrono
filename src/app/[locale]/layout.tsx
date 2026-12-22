@@ -21,6 +21,7 @@ import { SearchOverlay } from "@/components/shell/SearchOverlay";
 import { QuickViewModal } from "@/components/shell/QuickViewModal";
 import { YandexMetrika } from "@/components/analytics/YandexMetrika";
 import { KbFooter } from "@/components/kb/KbFooter";
+import { WhatsAppFloat } from "@/components/kb/WhatsAppFloat";
 
 const bodoni = Bodoni_Moda({
   subsets: ["latin"],
@@ -135,6 +136,7 @@ export default async function LocaleLayout({
             <Header />
             <main className="kb relative z-10">{children}</main>
             <KbFooter locale={locale} />
+            <WhatsAppFloat />
             <BagDrawer />
             <SearchOverlay />
             <QuickViewModal />
