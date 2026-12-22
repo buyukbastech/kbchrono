@@ -34,6 +34,11 @@ export async function GET(req: Request) {
     .removeAlpha();
   const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
   const IW = info.width, H = info.height, C = info.channels;
+  // wipe: paint small leftover marks (stuffing ghosts etc.) in the backdrop white; rects as fractions [x0,y0,x1,y1]
+  for (const [a, bb, c, d] of fx.wipe || []) {
+    for (let y = Math.round(bb * H); y < Math.round(d * H); y++)
+      for (let x = Math.round(a * IW); x < Math.round(c * IW); x++) { const i = (y * IW + x) * C; data[i] = data[i + 1] = data[i + 2] = 255; }
+  }
   const y0 = Math.round(t * H), y1 = Math.round(b * H), h = y1 - y0;
   const x0 = Math.round(l * IW), W = Math.round(rr * IW) - x0;
   const out = Buffer.alloc(W * h * 3);

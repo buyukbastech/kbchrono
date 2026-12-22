@@ -1,4 +1,4 @@
-export interface Fix { file: string; src?: string; t: number; b: number; l?: number; r?: number; f: number; w: 1 | 0 }
+export interface Fix { file: string; src?: string; t: number; b: number; l?: number; r?: number; f: number; w: 1 | 0; wipe?: number[][] }
 
 /**
  * Covers with a damaged edge (half-erased strap end, watermark) or a grey photo box.
@@ -10,6 +10,20 @@ export const COVER_FIX: Record<string, Fix> = {
   "ae872173": { file: "gv3m75g7ueh-1796721067242.jpg", t: 0.1, b: 0.86, f: 0.07, w: 1 },
   "f5691148": { file: "r95z1bzmti-1796721167681.jpg", t: 0.11, b: 0.86, f: 0.07, w: 1 },
   "ed7f9f3c": { file: "g3qugvje4ai-1796721144223.jpg", t: 0.12, b: 0.83, f: 0.07, w: 1 },
+  "86b3fb54": { file: "p32q66ma3r8-1797097687209.webp", src: "https://sands-uae.com/cdn/shop/files/goyard-vendome-pm-bag-blue-front-view.jpg?v=1736928385&width=1500", t: 0, b: 1, f: 0, w: 1 },
+  "2326932e": { file: "bllukunf-1797667233004.webp", src: "https://luxeitfwd.com.au/cdn/shop/files/c14718ch_chanel_classic_flap_mini_square_front_strap.jpg?v=1756999085", t: 0, b: 1, f: 0, w: 1 },
+  "cddc56e6": { file: "crmqbpgl-1797667311252.webp", src: "https://www.fashionphile.com/cdn/shop/files/5e6415823b1ae2f53842202e8bacf534.jpg?v=1777742758", t: 0, b: 1, f: 0, w: 1 },
+  "4b1ee99c": { file: "nbeasmnn-1797667249870.webp", src: "https://madisonavenuecouture.com/cdn/shop/files/C-FN-261202-2-01_1024x1024.jpg?v=1796332141", t: 0, b: 1, f: 0, w: 1 },
+  "f7f3c92b": { file: "wjggub9mais-1796460303783.webp", src: "https://madisonavenuecouture.com/cdn/shop/files/VCA-B-240916-3-05_1024x1024.jpg?v=1738950035", t: 0, b: 1, f: 0, w: 1 },
+  "04ed735c": { file: "y0r8gncch99-1796291568068.webp", src: "https://sothebys-md.brightspotcdn.com/dims4/default/11f45ad/2147483647/strip/true/crop/850x850+0+0/resize/1024x1024!/quality/90/?url=http%3A%2F%2Fsothebys-brightspot.s3.amazonaws.com%2Fmedia-desk%2F60%2F6f%2F7e4d50b742379e6c73e3c9c22002%2F126n10962-c9lrh-t2-01.jpg", t: 0, b: 1, f: 0, w: 1 },
+  "6df5389f": { file: "kfls6wy5u2-1796254391842.webp", src: "https://sothebys-md.brightspotcdn.com/18/f5/e5a6588643e6afc0d9735cdf1b30/hermes-etoupe-togo-birkin-30-gold-hardware-2023.jpg", t: 0, b: 1, f: 0, w: 1 },
+  "5cb74481": { file: "9owemiui4qe-1796254341075.webp", src: "https://sothebys-md.brightspotcdn.com/dims4/default/07ceb34/2147483647/strip/true/crop/3543x3543+0+0/resize/1024x1024!/quality/90/?url=http%3A%2F%2Fsothebys-brightspot.s3.amazonaws.com%2Fmedia-desk%2Fba%2F9e%2Ff26d567d4aca9da0348f5c03612e%2Fpf2625-dk7w7-t2-01.jpg", t: 0, b: 1, f: 0, w: 1 },
+  "27c2994b": { file: "490nnd2657-1796162495508.webp", src: "https://madisonavenuecouture.com/cdn/shop/files/H-K-240129-1-01_1024x1024.jpg?v=1707517107", t: 0, b: 1, f: 0, w: 1 },
+  "07edf04b": { file: "g59278nlb3q-1796163208866.webp", src: "https://www.christies.com/img/LotImages/2024/NYR/2024_NYR_23090_0081_000(a_rare_matte_white_himalaya_niloticus_crocodile_retourne_kelly_28_with122650).jpg?mode=max&width=1400", t: 0, b: 1, f: 0, w: 1 },
+  "7f39d03c": { file: "e8jcluhr08i-1793190700641.webp", src: "https://madisonavenuecouture.com/cdn/shop/files/H-B-260922-4-01_1024x1024.jpg?v=1795597214", t: 0, b: 1, f: 0, w: 1 },
+  "2a187f1b": { file: "sve84znehb-1792148916903.webp", src: "https://luxlexicon.com/cdn/shop/files/CL2609-023553-1.jpg?v=1789107580", t: 0, b: 1, f: 0, w: 1 },
+  "69685d1c": { file: "pn57ydvw07c-1792148757608.webp", src: "https://sothebys-md.brightspotcdn.com/dims4/default/44bd20a/2147483647/strip/true/crop/3543x3543+0+0/resize/800x800!/quality/90/?url=http%3A%2F%2Fsothebys-brightspot.s3.amazonaws.com%2Fmedia-desk%2F87%2Fba%2F16e040c14b30a415ba643a45c5db%2F094n10962-c9cfh-t2-01.jpg", t: 0, b: 1, f: 0, w: 1 },
+  "86a516b2": { file: "9wnl00kmw1-1785288635813.webp", t: 0, b: 1, f: 0, w: 1, wipe: [[0.19, 0.15, 0.226, 0.31], [0.245, 0.155, 0.31, 0.198], [0.255, 0.215, 0.325, 0.30]] },
   "7a66437a": { file: "c6oiwjmmd4t-1785933846252.webp", src: "https://media.rolex.com/image/upload/q_auto/f_png/t_v7-cover-majesty-landscape/c_limit,w_1920/v1/a677b2c664f6/catalogue/2026/upright-c/m228238-0071", t: 0.18, b: 0.86, l: 0.18, r: 0.82, f: 0.06, w: 1 },
   "516ce756": { file: "e137auhyq1p-1797432190660.webp", t: 0.02, b: 0.87, f: 0.07, w: 1 },
   "2f6e5d10": { file: "tjvc51q0jan-1797435137808.webp", t: 0.03, b: 0.86, f: 0.07, w: 1 },
