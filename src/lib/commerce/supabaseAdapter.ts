@@ -1,4 +1,12 @@
 import { fixCover } from "./coverFix";
+
+/** Taken off the site at the owner's request (to be deleted in the panel too). */
+const REMOVED = [
+  "d602f266", // Patek Aquanaut Luce 5267/200A blue
+  "6bb43829", // Vacheron Overseas Chronograph rose gold black dial
+  "56b47c73", // Patek Nautilus 5711/1A grey dial diamond bezel
+  "4c0eb232", // Hermès Kelly Pochette 22 Craie
+];
 import fs from "fs";
 import path from "path";
 import { createClient } from "@supabase/supabase-js";
@@ -471,7 +479,7 @@ async function loadRawProducts(): Promise<RawRow[]> {
       if (data.length < pageSize) break;
       offset += pageSize;
     }
-    if (all.length > 0) return all;
+    if (all.length > 0) return all.filter((r) => !REMOVED.some((id) => String(r.id || "").startsWith(id)));
   } catch {
     // Fall through to audited local snapshot
   }
