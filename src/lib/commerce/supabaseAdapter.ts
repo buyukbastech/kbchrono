@@ -219,7 +219,7 @@ interface RawRow {
 function inferCategoryFromName(name: string): string {
   const n = name.toLowerCase();
   // Anything that is clearly a watch stays in Timepieces, even if the name says "bracelet"
-  if (/\b(rolex|omega|patek|audemars|richard mille|hublot|iwc|tudor|breitling|panerai|vacheron|jaeger|seamaster|speedmaster|constellation|daytona|submariner|nautilus|aquanaut|royal oak|chronograph|watch|dial|\d{2} ?mm)\b/.test(n)) return "";
+  if (/\b(rolex|omega|patek|audemars|richard mille|hublot|iwc|tudor|breitling|panerai|vacheron|jaeger|seamaster|speedmaster|constellation|cartier|ronde|ballon|tank|santos|baignoire|panth[eè]re|piaget|limelight|chopard|daytona|submariner|nautilus|aquanaut|royal oak|chronograph|watch|dial|\d{2} ?mm)\b/.test(n)) return "";
   if (/\b(belt|sunglass|glasses|eyewear|charm|key ?ring|keychain|wallet|card holder|phone|iphone|magsafe|scarf|scarves|twilly)\b/.test(n)) return "accessories";
   if (/\b(strap|volume ring|bezel)\b/.test(n)) return "personalization";
   if (/\b(sneaker|sandal|loafer|shoe|slipper|mule|boot)\b/.test(n)) return "old money";

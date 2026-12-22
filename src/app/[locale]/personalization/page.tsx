@@ -39,8 +39,27 @@ export default async function PersonalizationPage({
   const parts = pers.filter(isPart);
   // Custom watches: personalization pieces that are watches + any "custom-made" watch in Timepieces
   const customs = [
-    ...pers.filter((p) => !isPart(p)),
     ...all.filter((p) => p.world === "collections" && /custom/i.test(p.rawName)),
+    ...pers.filter((p) => !isPart(p)),
   ];
-  return <PersonalizationView parts={parts} customs={customs} tab={sp.tab === "parts" ? "parts" : "custom"} />;
+  // Tile photos chosen together with Muhammed; if one is removed from the panel, the next suitable piece fills in.
+  const byId = (id: string) => all.find((p) => p.id === id)?.coverImage;
+  const customImgs = [
+    byId("ba8662a4-944c-4694-9bff-6c72396e53ee") || customs[0]?.coverImage, // RM 35-03 Rafael Nadal White
+    byId("8ed3a556-ee54-4745-8e0b-b5d37ec6c0e5") || customs[1]?.coverImage, // AP Royal Oak Chronograph 26240OR rose gold, blue dial
+    byId("2fca1427-1f46-457f-8977-3106896e44c2") || customs[2]?.coverImage, // Patek Philippe Nautilus 5711/1R rose gold
+  ].filter(Boolean) as string[];
+  const partImgs = [
+    byId("716d320e-2c0c-4d58-b8f8-cf1f919a332d") || parts[0]?.coverImage, // RM 11-03 straps, straight front-on
+    (parts.find((p) => /volume ring/i.test(p.rawName)) || parts[1])?.coverImage,
+  ].filter(Boolean) as string[];
+  return (
+    <PersonalizationView
+      parts={parts}
+      customs={customs}
+      tab={sp.tab === "parts" ? "parts" : "custom"}
+      customImgs={customImgs}
+      partImgs={partImgs}
+    />
+  );
 }
