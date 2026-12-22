@@ -74,13 +74,13 @@ export function Header() {
   return (
     <div className="kb sticky top-0 z-50" onMouseLeave={() => setHover(null)}>
       <header className="relative flex h-[60px] items-center border-b border-[var(--kb-line)] px-4 md:h-20 md:px-14">
-        <button type="button" aria-label="Menu" onClick={() => setOpen(true)} className="mr-3 md:hidden">
+        <button type="button" aria-label="Menu" onClick={() => setOpen(true)} className="mr-3 lg:hidden">
           <Menu size={22} strokeWidth={1.3} />
         </button>
         <Link href={`/${locale}`} className="font-mono text-[12px] font-semibold tracking-[.32em] md:text-[14px]">
           KBCHRONO
         </Link>
-        <nav className="absolute left-1/2 hidden -translate-x-1/2 gap-8 whitespace-nowrap font-mono text-[11.5px] uppercase tracking-[.2em] text-[#4A463F] md:flex">
+        <nav className="mx-6 hidden flex-1 justify-center gap-5 whitespace-nowrap font-mono text-[10.5px] uppercase tracking-[.18em] text-[#4A463F] lg:flex xl:gap-8 xl:text-[11.5px] xl:tracking-[.2em]">
           {nav.map((n) => (
             <Link
               key={n.slug}
@@ -92,7 +92,7 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <div className="ml-auto">{Icons}</div>
+        <div className="ml-auto lg:ml-0">{Icons}</div>
       </header>
 
       {!isHome ? (
@@ -110,7 +110,7 @@ export function Header() {
 
       {/* Desktop mega menu */}
       {hover && menuData[hover] ? (
-        <div className="absolute left-0 right-0 top-20 hidden border-b border-[var(--kb-line)] bg-[var(--kb-bg)] px-14 pb-10 pt-8 shadow-[0_30px_60px_-30px_rgba(0,0,0,.35)] md:flex md:gap-14">
+        <div className="absolute left-0 right-0 top-20 hidden lg:flex border-b border-[var(--kb-line)] bg-[var(--kb-bg)] px-14 pb-10 pt-8 shadow-[0_30px_60px_-30px_rgba(0,0,0,.35)] lg:gap-14">
           <div className="w-60">
             <div className="kb-mono mb-2.5 text-[10.5px] text-[var(--kb-gold)]">Shop</div>
             {nav.map((n) => (
@@ -168,7 +168,7 @@ export function Header() {
 
       {/* Phone menu */}
       {open ? (
-        <div className="kb fixed inset-0 z-[90] overflow-y-auto md:hidden">
+        <div className="kb fixed inset-0 z-[90] overflow-y-auto lg:hidden">
           <div className="flex h-[60px] items-center border-b border-[var(--kb-line)] px-4">
             <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="mr-3">
               <X size={22} strokeWidth={1.3} />

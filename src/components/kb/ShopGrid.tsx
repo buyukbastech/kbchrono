@@ -161,7 +161,7 @@ export function ShopGrid({
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 px-3 md:mt-0 md:grid-cols-4 md:gap-3.5 md:px-0">
           {list.slice(0, limit).map((p, i) => (
-            <ProductCard key={p.id} p={p} tag={i < 2 ? "In stock · Dubai" : i < 4 ? "New in" : undefined} />
+            <ProductCard key={p.id} p={p} />
           ))}
         </div>
         {list.length > limit ? (

@@ -69,7 +69,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <h2 className="kb-serif mt-1.5 text-[28px] md:text-[40px]">Just arrived</h2>
         <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-3.5">
           {fresh.map((p, i) => (
-            <ProductCard key={p.id} p={p} tag={i % 2 ? "New in" : "In stock · Dubai"} />
+            <ProductCard key={p.id} p={p} tag="New in" />
           ))}
         </div>
       </section>
