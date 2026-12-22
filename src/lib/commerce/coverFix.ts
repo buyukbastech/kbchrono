@@ -13,7 +13,7 @@ export const COVER_FIX: Record<string, Fix> = {
   "7a66437a": { file: "c6oiwjmmd4t-1785933846252.webp", t: 0.13, b: 0.69, f: 0.08, w: 1 },
   "516ce756": { file: "e137auhyq1p-1797432190660.webp", t: 0.02, b: 0.87, f: 0.07, w: 1 },
   "2f6e5d10": { file: "tjvc51q0jan-1797435137808.webp", t: 0.03, b: 0.86, f: 0.07, w: 1 },
-  "53168245": { file: "25eunek5mr2-1797433796736.webp", src: "https://cdn.watchbase.com/watch/audemars-piguet/royal-oak/26331st-oo-1220st-01-e9.png", t: 0, b: 1, f: 0, w: 1 },
+  "53168245": { file: "25eunek5mr2-1797433796736.webp", src: "https://cdn.watchbase.com/watch/audemars-piguet/royal-oak/26331st-oo-1220st-01-e9.png", t: 0.001, b: 0.999, f: 0.07, w: 1 },
   "fa078e3c": { file: "bljf19g40av-1797433474921.webp", src: "https://cdn.watchbase.com/watch/patek-philippe/nautilus/5711-1a-010-fa.png", t: 0, b: 1, f: 0, w: 1 },
   "8c62d26e": { file: "m1k6wjx445c-1797433808230.webp", t: 0.08, b: 0.76, f: 0.08, w: 1 },
   "a674d5cf": { file: "suimg845uks-1797100471750.jpg", t: 0.02, b: 0.86, f: 0.07, w: 1 },
@@ -37,6 +37,6 @@ export function fixCover(id: string, url: string): string {
   const k = id.slice(0, 8);
   const fx = COVER_FIX[k];
   if (!fx || !url.endsWith("/" + fx.file)) return url;
-  return `/api/cover?k=${k}&v=4`;
+  return `/api/cover?k=${k}&v=5`;
 }
 
