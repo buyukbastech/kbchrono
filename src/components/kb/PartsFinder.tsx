@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import type { Product } from "@/lib/commerce/types";
 import { ProductCard } from "./ProductCard";
 
@@ -9,7 +10,61 @@ const BRANDS = ["Richard Mille", "Audemars Piguet", "Patek Philippe", "Rolex", "
 const brandOfPart = (p: Product) => BRANDS.find((b) => p.rawName.toLowerCase().includes(b.toLowerCase().replace("è", "e")) || p.rawName.includes(b)) || "Other";
 const modelOfPart = (p: Product) => p.rawName.match(/\bRM\s?\d{2,3}(?:-\d{2})?/i)?.[0].toUpperCase().replace(/^RM\s?/, "RM ") || "All models";
 
-/** Personalization: pick brand + model, see only the straps and rings that fit. */
+export const isPart = (p: Product) => /strap|ring|bezel|charm|rodeo|bracelet only/i.test(p.rawName) && !/royal oak|nautilus|aquanaut|calendar/i.test(p.rawName);
+
+/** Personalization: two halves — Custom Watches (made to the client's wish) and Straps & Volume Rings. */
+export function PersonalizationView({ parts, customs, tab }: { parts: Product[]; customs: Product[]; tab: string }) {
+  const halves = [
+    { key: "custom", t: "Custom Watches", k: "Made for you", ar: "ساعات حسب الطلب", bg: "#E4E7EE", img: customs.find((p) => /\.(png|webp)/i.test(p.coverImage))?.coverImage || customs[0]?.coverImage },
+    { key: "parts", t: "Straps & Rings", k: "Fits your model", ar: "أحزمة وحلقات", bg: "#EDE6DA", img: parts.find((p) => /\.(png|webp)/i.test(p.coverImage))?.coverImage || parts[0]?.coverImage },
+  ];
+  return (
+    <div className="pb-16">
+      <div className="px-4 pb-5 pt-6 text-center md:pb-9 md:pt-12">
+        <div className="kb-mono text-[10px] tracking-[.28em] text-[var(--kb-gold)] md:text-[12px]">Made your way</div>
+        <h1 className="kb-serif mt-2 text-[40px] uppercase leading-none tracking-[.04em] md:text-[84px]">Personalization</h1>
+        <p className="mt-2.5 text-[13px] text-[var(--kb-muted)] md:text-[16px]">Custom watches built to your wish · straps and rings for your exact model</p>
+      </div>
+      <div className="flex gap-2.5 px-3 md:gap-3.5 md:px-14">
+        {halves.map((h) => (
+          <a key={h.key} href={`?tab=${h.key}#shop`} className={`relative h-[300px] flex-1 overflow-hidden rounded-[4px] md:h-[460px] ${tab === h.key ? "outline outline-2 outline-offset-2 outline-[var(--kb-ink)]" : ""}`} style={{ background: h.bg }}>
+            {h.img ? <SmartProductImage src={h.img} alt="" className="kb-cut absolute left-1/2 top-8 h-[150px] w-[78%] -translate-x-1/2 object-contain md:top-12 md:h-[260px]" /> : null}
+            <div className="absolute bottom-4 left-3.5 right-3.5 md:bottom-9 md:left-10">
+              <div className="kb-mono text-[9px] tracking-[.2em] text-[var(--kb-gold)] md:text-[11px]">{h.k}</div>
+              <div className="kb-serif mt-1.5 text-[24px] leading-tight md:text-[44px]">{h.t}</div>
+              <div className="mt-1 font-[var(--font-amiri)] text-[14px] md:text-[20px]">{h.ar}</div>
+            </div>
+          </a>
+        ))}
+      </div>
+      <div id="shop" className="scroll-mt-20 md:scroll-mt-32">
+        {tab === "parts" ? (
+          <PartsFinder products={parts} />
+        ) : (
+          <div className="pt-8 md:pt-12">
+            <div className="mx-3 flex flex-col gap-4 rounded-[4px] bg-[#13213A] px-5 py-6 text-[#F3EFE7] md:mx-14 md:flex-row md:items-center md:px-12 md:py-10">
+              <div className="flex-1">
+                <div className="kb-mono text-[9px] tracking-[.2em] text-[#C9A96E] md:text-[11px]">Bespoke</div>
+                <div className="kb-serif mt-2 text-[24px] md:text-[36px]">Build your own watch</div>
+                <p className="mt-2 text-[13px] text-[#C9CCD4] md:text-[15px]">Choose the model, then the colours, diamonds, dial and strap. We send you a drawing to approve before we start.</p>
+              </div>
+              <a href={`https://wa.me/905306044763?text=${encodeURIComponent("Hello, I would like a custom watch.")}`} className="kb-mono flex h-[48px] items-center justify-center rounded-full bg-[var(--kb-green)] px-9 text-[10.5px]">
+                Start on WhatsApp
+              </a>
+            </div>
+            <div className="mt-6 grid grid-cols-2 gap-3 px-3 md:grid-cols-4 md:gap-3.5 md:px-14">
+              {customs.map((p) => (
+                <ProductCard key={p.id} p={p} />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Straps & rings: pick brand + model, see only the parts that fit. */
 export function PartsFinder({ products }: { products: Product[] }) {
   const [brand, setBrand] = useState("Richard Mille");
   const [model, setModel] = useState("All models");
@@ -27,8 +82,8 @@ export function PartsFinder({ products }: { products: Product[] }) {
   return (
     <div className="pb-16">
       <div className="px-4 pt-6 md:px-14 md:pt-12">
-        <h1 className="kb-serif text-[38px] md:text-[64px]">Personalization</h1>
-        <p className="mt-1.5 text-[13.5px] text-[var(--kb-muted)] md:text-[16px]">Straps and rings that fit your exact model.</p>
+        <h2 className="kb-serif text-[30px] md:text-[48px]">Straps &amp; Volume Rings</h2>
+        <p className="mt-1.5 text-[13.5px] text-[var(--kb-muted)] md:text-[16px]">Pick your watch, see only what fits.</p>
         <div className="kb-mono mt-6 text-[10px] text-[var(--kb-gold)]">Find parts for your watch</div>
         <div className="mt-2.5 flex gap-2.5">
           <select value={brand} onChange={(e) => { setBrand(e.target.value); setModel("All models"); }} className={sel}>

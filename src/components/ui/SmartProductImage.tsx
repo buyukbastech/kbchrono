@@ -414,7 +414,17 @@ export function SmartProductImage({
   stripComplexBg?: boolean;
 }) {
   const out = useCutoutSrc(src, stripComplexBg);
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    setWaited(false);
+    const t = setTimeout(() => setWaited(true), 2500); // never leave a photo hidden if the cut-out fails
+    return () => clearTimeout(t);
+  }, [src]);
   if (!out) return null;
+  // A photo with a white background stays invisible until its cut-out is ready,
+  // so the white box never flashes. Transparent PNG/WebP files show at once.
+  const clearAlready = /\.(png|webp)(\?|$)/i.test(src);
+  const ready = clearAlready || out !== src || waited;
   return (
     <img
       src={out}
@@ -422,6 +432,7 @@ export function SmartProductImage({
       loading={loading}
       decoding="async"
       className={className}
+      style={{ opacity: ready ? 1 : 0, transition: "opacity .35s ease" }}
     />
   );
 }
