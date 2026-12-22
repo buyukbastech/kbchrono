@@ -287,6 +287,7 @@ const COVER_FIX: Record<string, { file: string; t: number; b: number; f: number;
   "229f3f4f": { file: "t6aeb7k357-1796803539151.png", t: 0, b: 1, f: 0, w: 1 },
   "b2ce7f00": { file: "uiklbe2b5n-1796803515052.png", t: 0, b: 1, f: 0, w: 1 },
   "2055cbd8": { file: "3ir1p8kz1c1-1796803495141.png", t: 0, b: 1, f: 0, w: 1 },
+  "48b01756": { file: "k5dbxjuhtt-1796721040756.jpg", t: 0.001, b: 0.999, f: 0.07, w: 1 },
   "69833573": { file: "972mmmtfxlq-1796742978503.webp", t: 0, b: 1, f: 0, w: 1 },
 };
 function fixCover(id: string, url: string): string {
