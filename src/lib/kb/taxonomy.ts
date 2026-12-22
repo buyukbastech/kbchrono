@@ -177,3 +177,7 @@ export function genderOf(p: Product): "men" | "women" | "" {
 }
 
 export const isNew = (p: Product, idx: number) => idx < 8;
+
+/** Straps, volume rings and similar parts (vs. complete custom watches) in Personalization. */
+export const isPart = (p: Product) =>
+  /strap|ring|bezel|charm|rodeo/i.test(p.rawName) && !/royal oak|nautilus|aquanaut|calendar/i.test(p.rawName);

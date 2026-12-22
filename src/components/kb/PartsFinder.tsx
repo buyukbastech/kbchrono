@@ -10,7 +10,8 @@ const BRANDS = ["Richard Mille", "Audemars Piguet", "Patek Philippe", "Rolex", "
 const brandOfPart = (p: Product) => BRANDS.find((b) => p.rawName.toLowerCase().includes(b.toLowerCase().replace("è", "e")) || p.rawName.includes(b)) || "Other";
 const modelOfPart = (p: Product) => p.rawName.match(/\bRM\s?\d{2,3}(?:-\d{2})?/i)?.[0].toUpperCase().replace(/^RM\s?/, "RM ") || "All models";
 
-export const isPart = (p: Product) => /strap|ring|bezel|charm|rodeo|bracelet only/i.test(p.rawName) && !/royal oak|nautilus|aquanaut|calendar/i.test(p.rawName);
+import { isPart } from "@/lib/kb/taxonomy";
+export { isPart };
 
 /** Personalization: two halves — Custom Watches (made to the client's wish) and Straps & Volume Rings. */
 export function PersonalizationView({ parts, customs, tab }: { parts: Product[]; customs: Product[]; tab: string }) {

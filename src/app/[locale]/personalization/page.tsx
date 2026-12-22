@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { commerce } from "@/lib/commerce";
-import { PersonalizationView, isPart } from "@/components/kb/PartsFinder";
+import { PersonalizationView } from "@/components/kb/PartsFinder";
+import { isPart } from "@/lib/kb/taxonomy";
 
 export const dynamic = "force-dynamic";
 
