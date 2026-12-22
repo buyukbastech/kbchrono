@@ -39,13 +39,18 @@ export async function GET(req: Request) {
   const out = Buffer.alloc(W * h * 3);
   for (let y = 0; y < h; y++) data.copy(out, y * W * 3, ((y0 + y) * IW + x0) * C, ((y0 + y) * IW + x0 + W) * C);
 
-  if (whiten) {
+  // background colour = median of the border pixels
+  const border: number[] = [];
+  for (let x = 0; x < W; x += 2) border.push(x, (h - 1) * W + x);
+  for (let y = 0; y < h; y += 2) border.push(y * W, y * W + W - 1);
+  const med = (c: number) => { const v = border.map((i) => out[i * 3 + c]).sort((a, b) => a - b); return v[v.length >> 1]; };
+  const bg = [med(0), med(1), med(2)];
+  // only lift a light, flat off-white backdrop; a pure-white one is left alone (protects white products)
+  const doLift = whiten && Math.min(...bg) >= 225 && Math.min(...bg) < 252;
+  if (doLift) {
     const seen = new Uint8Array(W * h);
-    const ok = (i: number) => {
-      const r = out[i * 3], g = out[i * 3 + 1], bl = out[i * 3 + 2];
-      const mn = Math.min(r, g, bl), mx = Math.max(r, g, bl);
-      return mn >= 232 && mx - mn <= 14;
-    };
+    const ok = (i: number) =>
+      Math.abs(out[i * 3] - bg[0]) <= 6 && Math.abs(out[i * 3 + 1] - bg[1]) <= 6 && Math.abs(out[i * 3 + 2] - bg[2]) <= 6;
     const stack: number[] = [];
     for (let x = 0; x < W; x++) { stack.push(x, (h - 1) * W + x); }
     for (let y = 0; y < h; y++) { stack.push(y * W, y * W + W - 1); }

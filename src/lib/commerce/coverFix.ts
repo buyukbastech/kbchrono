@@ -37,11 +37,11 @@ const PANEL = "https://oghxgtjnibzfxnzhddye.supabase.co/storage/v1/object/public
 export function fixCover(id: string, url: string): string {
   const k = id.slice(0, 8);
   const fx = COVER_FIX[k];
-  if (fx && url.endsWith("/" + fx.file)) return `/api/cover?k=${k}&v=7&u=${fx.file}`;
+  if (fx && url.endsWith("/" + fx.file)) return `/api/cover?k=${k}&v=8&u=${fx.file}`;
   // every other panel cover goes through the background lift (keeps the file extension last)
   if (url.startsWith(PANEL)) {
     const file = url.slice(PANEL.length);
-    if (/^[a-z0-9._-]+\.(webp|jpe?g|png|avif)$/i.test(file)) return `/api/cover?w=1&u=${file}`;
+    if (/^[a-z0-9._-]+\.(webp|jpe?g|png|avif)$/i.test(file)) return `/api/cover?w=2&u=${file}`;
   }
   return url;
 }
