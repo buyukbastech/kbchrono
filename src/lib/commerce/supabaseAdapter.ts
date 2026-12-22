@@ -292,12 +292,8 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       row.images?.[0] ||
       row.galleryImages?.[0] ||
       "/og-image.png";
-    const allPool = (row.images?.length ? row.images : row.galleryImages) || [];
-    const transparentAlt =
-      /\.jpe?g(\?|$)/i.test(rawCover)
-        ? allPool.find((u) => /\.(png|webp)(\?|$)/i.test(u))
-        : undefined;
-    const coverImage = transparentAlt || rawCover;
+    // The cover is exactly the one chosen in the panel (never swapped for a gallery photo)
+    const coverImage = rawCover;
     const galleryImages = getDetailGalleryImages(
       coverImage,
       row.images?.length ? row.images : row.galleryImages
