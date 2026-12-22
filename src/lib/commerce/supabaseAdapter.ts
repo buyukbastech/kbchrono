@@ -263,6 +263,38 @@ function inferCategoryFromName(name: string): string {
   return "";
 }
 
+/**
+ * Covers with a damaged edge (half-erased strap end, watermark) or a grey photo box.
+ * /api/cover keeps only the clean band of the photo (t..b), fades the cut edges to white (f)
+ * and lifts the near-white background to pure white (w). The product itself is never altered.
+ * Only applied while the panel still has that exact file as the cover.
+ */
+const COVER_FIX: Record<string, { file: string; t: number; b: number; f: number; w: 1 | 0 }> = {
+  "ae872173": { file: "gv3m75g7ueh-1796721067242.jpg", t: 0.1, b: 0.86, f: 0.07, w: 1 },
+  "f5691148": { file: "r95z1bzmti-1796721167681.jpg", t: 0.11, b: 0.86, f: 0.07, w: 1 },
+  "ed7f9f3c": { file: "g3qugvje4ai-1796721144223.jpg", t: 0.12, b: 0.83, f: 0.07, w: 1 },
+  "7a66437a": { file: "c6oiwjmmd4t-1785933846252.webp", t: 0.13, b: 0.69, f: 0.08, w: 1 },
+  "516ce756": { file: "e137auhyq1p-1797432190660.webp", t: 0.02, b: 0.87, f: 0.07, w: 1 },
+  "2f6e5d10": { file: "tjvc51q0jan-1797435137808.webp", t: 0.03, b: 0.86, f: 0.07, w: 1 },
+  "53168245": { file: "25eunek5mr2-1797433796736.webp", t: 0.1, b: 0.76, f: 0.07, w: 1 },
+  "fa078e3c": { file: "bljf19g40av-1797433474921.webp", t: 0.1, b: 0.8, f: 0.1, w: 1 },
+  "8c62d26e": { file: "m1k6wjx445c-1797433808230.webp", t: 0.08, b: 0.76, f: 0.08, w: 1 },
+  "a674d5cf": { file: "suimg845uks-1797100471750.jpg", t: 0.02, b: 0.86, f: 0.07, w: 1 },
+  "56b47c73": { file: "ll56tr8xsnt-1797435274059.webp", t: 0.13, b: 0.87, f: 0.07, w: 1 },
+  "3e07ace4": { file: "gwct75p1fqn-1797100592948.jpg", t: 0, b: 1, f: 0, w: 1 },
+  "69251190": { file: "3cc1nufl0rq-1797433452573.webp", t: 0, b: 1, f: 0, w: 1 },
+  "b8824ac9": { file: "4lgb10avsof-1797433447968.webp", t: 0, b: 1, f: 0, w: 1 },
+  "229f3f4f": { file: "t6aeb7k357-1796803539151.png", t: 0, b: 1, f: 0, w: 1 },
+  "b2ce7f00": { file: "uiklbe2b5n-1796803515052.png", t: 0, b: 1, f: 0, w: 1 },
+  "2055cbd8": { file: "3ir1p8kz1c1-1796803495141.png", t: 0, b: 1, f: 0, w: 1 },
+  "69833573": { file: "972mmmtfxlq-1796742978503.webp", t: 0, b: 1, f: 0, w: 1 },
+};
+function fixCover(id: string, url: string): string {
+  const fx = COVER_FIX[id.slice(0, 8)];
+  if (!fx || !url.endsWith("/" + fx.file)) return url;
+  return `/api/cover?u=${fx.file}&t=${fx.t}&b=${fx.b}&f=${fx.f}&w=${fx.w}&v=1`;
+}
+
 /** Panel collections that belong to the Accessories department (lower-case). */
 const ACC_COLLECTIONS = [
   "accessories", "belts", "sunglasses", "bag charms", "key rings", "keychains", "phone cases",
@@ -329,7 +361,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       row.galleryImages?.[0] ||
       "/og-image.png";
     // The cover is exactly the one chosen in the panel (never swapped for a gallery photo)
-    const coverImage = rawCover;
+    const coverImage = fixCover(String(row.id || ""), rawCover);
     const galleryImages = getDetailGalleryImages(
       coverImage,
       row.images?.length ? row.images : row.galleryImages

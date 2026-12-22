@@ -20,6 +20,17 @@ const clear = (p: Product) => /\.(png|webp)(\?|$)/i.test(p.coverImage);
 const pick = (list: Product[], f: (p: Product) => boolean) =>
   (list.find((p) => f(p) && clear(p) && p.priceUsd) || list.find((p) => f(p) && clear(p)) || list.find(f) || list[0])?.coverImage || "";
 
+/** Fixed half covers chosen by the owner — they never change. Product id prefixes. */
+const FIXED: Record<string, Record<string, string>> = {
+  "rare-bags": { men: "47616c06", women: "1ff6c98c" }, // Kelly Dépêches 25 black Togo · Birkin 25 Gold Togo palladium
+  collections: { men: "48b01756", women: "aa64f265" }, // RM 67-02 Alexis Pinturault · Patek 7118/1200A blue dial
+  jewellery: { gold: "03e1e318", silver: "3afef4e6" }, // Cartier Love 18K with diamonds · Cuban chain 925
+};
+const fixedImg = (products: Product[], dept: string, half: string) => {
+  const id = FIXED[dept]?.[half];
+  return id ? products.find((p) => p.id.startsWith(id))?.coverImage || "" : "";
+};
+
 /** Department landing: title, two halves, brand bubbles, model chips, filter + grid. */
 export function DeptView({
   dept,
@@ -49,14 +60,14 @@ export function DeptView({
   let halves: Parameters<typeof Halves>[0]["items"] = [];
   if (dept === "jewellery") {
     halves = [
-      { href: `${base}?for=gold#shop`, img: pick(products, (p) => !isSilver(p) && /love|clou/i.test(p.rawName)), k: "Fine jewellery", t: "18K Gold & Diamond", ar: "ذهب عيار ١٨", bg: "#F4EDE0" },
-      { href: `${base}?for=silver#shop`, img: pick(products, isSilver), k: "Everyday", t: "925 Silver", ar: "فضة ٩٢٥", bg: "#E4E7EE" },
+      { href: `${base}?for=gold#shop`, img: fixedImg(products, dept, "gold") || pick(products, (p) => !isSilver(p) && /love|clou/i.test(p.rawName)), k: "Fine jewellery", t: "18K Gold & Diamond", ar: "ذهب عيار ١٨", bg: "#F4EDE0" },
+      { href: `${base}?for=silver#shop`, img: fixedImg(products, dept, "silver") || pick(products, isSilver), k: "Everyday", t: "925 Silver", ar: "فضة ٩٢٥", bg: "#E4E7EE" },
     ];
   } else if (dept !== "accessories" && dept !== "personalization") {
     const her = dept === "collections" ? 1 : 0;
     const H = [
-      { href: `${base}?for=men#shop`, img: pick(products, (p) => genderOf(p) === "men"), k: "For him", t: "Men", ar: "للرجال", bg: "#DCE3EC" },
-      { href: `${base}?for=women#shop`, img: pick(products, (p) => genderOf(p) === "women"), k: "For her", t: "Women", ar: "للنساء", bg: "#F2DDE2" },
+      { href: `${base}?for=men#shop`, img: fixedImg(products, dept, "men") || pick(products, (p) => genderOf(p) === "men"), k: "For him", t: "Men", ar: "للرجال", bg: "#DCE3EC" },
+      { href: `${base}?for=women#shop`, img: fixedImg(products, dept, "women") || pick(products, (p) => genderOf(p) === "women"), k: "For her", t: "Women", ar: "للنساء", bg: "#F2DDE2" },
     ];
     halves = (her ? H : [H[1], H[0]]).map((h) => ({ ...h, on: filter === h.t.toLowerCase() }));
   }
