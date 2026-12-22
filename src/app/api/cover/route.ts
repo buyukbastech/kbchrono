@@ -13,8 +13,13 @@ const BASE = "https://oghxgtjnibzfxnzhddye.supabase.co/storage/v1/object/public/
  */
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
-  const fx = COVER_FIX[q.get("k") || ""];
-  if (!fx) return new Response("bad", { status: 400 });
+  let fx = COVER_FIX[q.get("k") || ""];
+  if (!fx) {
+    // any panel cover: background lift only (removes grey photo boxes), product untouched
+    const u = q.get("u") || "";
+    if (!/^[a-z0-9._-]+\.(webp|jpe?g|png|avif)$/i.test(u)) return new Response("bad", { status: 400 });
+    fx = { file: u, t: 0, b: 1, f: 0, w: 1 };
+  }
   const { t, b, f } = fx;
   const l = fx.l ?? 0, rr = fx.r ?? 1;
   const whiten = fx.w === 1;
@@ -23,7 +28,10 @@ export async function GET(req: Request) {
   if (!res.ok) return new Response("not found", { status: 404 });
   const src = Buffer.from(await res.arrayBuffer());
 
-  const img = sharp(src).flatten({ background: "#ffffff" }).removeAlpha();
+  const img = sharp(src)
+    .resize({ width: 1400, height: 1400, fit: "inside", withoutEnlargement: true })
+    .flatten({ background: "#ffffff" })
+    .removeAlpha();
   const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
   const IW = info.width, H = info.height, C = info.channels;
   const y0 = Math.round(t * H), y1 = Math.round(b * H), h = y1 - y0;

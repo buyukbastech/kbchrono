@@ -30,7 +30,7 @@ export async function generateMetadata({
     openGraph: {
       title: `${product.name} | kbchrono`,
       description: product.subtitle,
-      images: [{ url: product.coverImage, alt: product.name }],
+      images: [{ url: product.coverImage.startsWith("/") ? `https://www.kbchrono.com${product.coverImage}` : product.coverImage, alt: product.name }],
     },
   };
 }
