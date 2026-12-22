@@ -42,7 +42,7 @@ export function KbHero({ slides }: { slides: HeroSlide[] }) {
         touch.current = null;
       }}
     >
-      <div className="flex h-9 items-center overflow-hidden whitespace-nowrap border-b border-[#CFCAC0] bg-[#E6E2DA] font-mono text-[11px] uppercase tracking-[.16em] md:hidden">
+      <div className="flex h-9 items-center overflow-hidden whitespace-nowrap border-b border-[#CFCAC0] bg-[#E6E2DA] font-mono text-[11px] uppercase tracking-[.16em] md:text-[11.5px]">
         <div className="kb-marquee flex">
           {Array.from({ length: 8 }).map((_, k) => (
             <span key={k} className="flex items-center">

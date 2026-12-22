@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Product } from "@/lib/commerce/types";
 import type { Group } from "@/lib/kb/taxonomy";
+import { SmartProductImage } from "@/components/ui/SmartProductImage";
 
 export function Title({ top, big, sub, ar }: { top: string; big: string; sub?: string; ar?: string }) {
   return (
@@ -40,8 +41,7 @@ export function Halves({
           className="relative h-[360px] flex-1 overflow-hidden rounded-[4px] md:h-[520px]"
           style={{ background: h.bg }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <SmartProductImage
             src={h.img}
             alt=""
             className="kb-cut absolute left-1/2 top-11 h-[170px] w-[78%] -translate-x-1/2 object-contain md:top-12 md:h-[300px]"
@@ -68,8 +68,7 @@ export function Bubbles({ items }: { items: Array<{ href: string; img: string; l
       {items.map((b) => (
         <Link key={b.label} href={b.href} className="w-[70px] flex-none text-center md:w-[110px]">
           <div className="mx-auto flex h-[64px] w-[64px] items-center justify-center overflow-hidden rounded-full border border-[var(--kb-line)] bg-white md:h-[104px] md:w-[104px]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={b.img} alt="" className="kb-cut h-[78%] w-[78%] object-contain" />
+            <SmartProductImage src={b.img} alt="" className="kb-cut h-[78%] w-[78%] object-contain" />
           </div>
           <div className="kb-mono mt-2 text-[8.5px] leading-tight md:text-[10.5px]">{b.label}</div>
         </Link>
@@ -114,8 +113,7 @@ export function ModelTiles({ groups, base, allHref }: { groups: Group[]; base: s
             className="relative flex h-[214px] flex-col items-center justify-end overflow-hidden rounded-[4px] border border-[var(--kb-line)] pb-3.5 md:h-[250px] md:pb-5"
             style={{ background: "radial-gradient(120% 80% at 50% 30%,#FFFFFF,#EEEBE5 70%)" }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={g.cover.coverImage} alt="" className="kb-cut absolute left-[12%] top-5 h-[120px] w-[76%] object-contain md:h-[150px]" />
+            <SmartProductImage src={g.cover.coverImage} alt="" className="kb-cut absolute left-[12%] top-5 h-[120px] w-[76%] object-contain md:h-[150px]" />
             <div className="kb-serif text-[11px] italic text-[var(--kb-gold)]">Discover</div>
             <div className="kb-serif mt-0.5 px-1 text-center text-[15px] leading-tight md:text-[20px]">{g.label}</div>
           </Link>

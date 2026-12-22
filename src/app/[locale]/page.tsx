@@ -4,6 +4,7 @@ import { commerce } from "@/lib/commerce";
 import type { Product } from "@/lib/commerce/types";
 import { KbHero, type HeroSlide } from "@/components/kb/KbHero";
 import { ProductCard } from "@/components/kb/ProductCard";
+import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { WhatsAppBand } from "@/components/kb/Blocks";
 import { brandsIn, DEPTS, isTravel } from "@/lib/kb/taxonomy";
 
@@ -46,9 +47,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           {cats.map(({ d, cover, brands }, k) => (
             <Link key={d.slug} href={`/${locale}/${d.slug}`} className="relative h-[300px] w-[230px] flex-none overflow-hidden md:h-[420px] md:w-auto" style={{ background: bg[k] }}>
               {cover ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={cover.coverImage} alt="" className="kb-cut absolute left-[12%] top-12 h-[150px] w-[76%] object-contain md:top-[60px] md:h-[220px]" />
-              ) : null}
+                <SmartProductImage src={cover.coverImage} alt="" className="kb-cut absolute left-[12%] top-12 h-[150px] w-[76%] object-contain md:top-[60px] md:h-[220px]" />
+              ) : (
+                <span className="kb-serif absolute left-1/2 top-24 -translate-x-1/2 text-[56px] text-[var(--kb-gold)] md:top-32">✦</span>
+              )}
               <div className="absolute bottom-6 left-6">
                 <div className="kb-mono text-[9px] text-[var(--kb-gold)] md:text-[10px]">{brands}</div>
                 <div className="kb-serif mt-1.5 text-[26px] md:text-[30px]">{d.title}</div>

@@ -131,7 +131,10 @@ export function groupBy(products: Product[], keyOf: (p: Product) => string): Gro
     g.count++;
     g.items.push(p);
     // Prefer a cover with a transparent PNG/WebP
-    if (!/\.(png|webp)/i.test(g.cover.coverImage) && /\.(png|webp)/i.test(p.coverImage)) g.cover = p;
+    const score = (x: Product) =>
+      (/\.(png|webp)/i.test(x.coverImage) ? 2 : 0) +
+      (/custom|picto|patch|graffiti|stud|clou|doll|rodeo|shadow|faubourg|cargo|lucky|limited/i.test(x.rawName) ? 0 : 1);
+    if (score(p) > score(g.cover)) g.cover = p;
     map.set(key, g);
   }
   return [...map.values()].sort((a, b) => b.count - a.count);
@@ -154,12 +157,23 @@ export function modelsIn(products: Product[]) {
   return groupBy(products, modelOf);
 }
 
-/** Gender from panel metadata, or from the name. */
+/** Gender from panel metadata; if the panel has none, a careful guess from the name. */
+const HER: Partial<Record<WorldSlug, RegExp>> = {
+  collections: /\b(lady|ladies|women|limelight|baignoire|panth[eè]re|pink|purple|rose dial|28 ?mm|31 ?mm|33 ?mm|34 ?mm|aquanaut luce|twenty~?4|happy)\b/i,
+  "rare-bags": /\b(birkin|kelly|constance|picotin|lindy|evelyne|garden party|bolide|classic|flap|vanity|22 bag|31 bag|boy|muse|hobo|anjou|saint louis|drawstring|raffia|shopping|charm|mini)\b/i,
+  "old-money": /\b(oran|oasis|santorini|giulia|kelly|women|lady|heel|pump|ballerina|rose|pink)\b/i,
+};
+const HIM: Partial<Record<WorldSlug, RegExp>> = {
+  "rare-bags": /\b(hac|haut [aà] courroies|messenger|backpack|briefcase|d[eé]p[eê]ches|plumet|extra pouch|l19|lp19|extra backpack|cap-vert|belvedere)\b/i,
+};
 export function genderOf(p: Product): "men" | "women" | "" {
   const g = `${p.filterMeta?.gender || ""} ${p.specs?.gender || ""}`.toLowerCase();
   if (/wom|kad|lady|her/.test(g)) return "women";
-  if (/men|erkek|him/.test(g)) return "men";
-  return "";
+  if (/\bmen\b|erkek|him/.test(g)) return "men";
+  const n = p.rawName || p.name || "";
+  if (HIM[p.world]?.test(n)) return "men";
+  if (HER[p.world]?.test(n)) return "women";
+  return p.world === "collections" || p.world === "old-money" || p.world === "rare-bags" ? "men" : "";
 }
 
 export const isNew = (p: Product, idx: number) => idx < 8;
