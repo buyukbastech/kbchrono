@@ -38,7 +38,7 @@ export function PersonalizationView({ parts, customs, tab, customImgs, partImgs 
             />
             <div className="absolute bottom-4 left-3.5 right-3.5 md:bottom-9 md:left-10">
               <div className="kb-mono text-[9px] tracking-[.2em] text-[var(--kb-gold)] md:text-[11px]">{h.k}</div>
-              <div className="kb-serif mt-1.5 text-[22px] leading-tight md:text-[44px]">{h.t}</div>
+              <div className="kb-serif mt-1.5 whitespace-nowrap text-[22px] leading-tight md:text-[34px] xl:text-[44px]">{h.t}</div>
               <div className="mt-1 font-[var(--font-amiri)] text-[14px] md:text-[20px]">{h.ar}</div>
             </div>
           </a>
