@@ -18,8 +18,10 @@ const FACET_TITLE: Record<FacetKey, string> = {
 
 function valueOf(p: Product, k: FacetKey): string {
   switch (k) {
-    case "brand":
-      return brandOf(p);
+    case "brand": {
+      const b = brandOf(p);
+      return /^(other|jewellery|jewelry|rare bags|bags|old money|timepieces|clothing & shoes|accessories|personalization)$/i.test(b) ? "" : b;
+    }
     case "model":
       return modelOf(p);
     case "gender":
