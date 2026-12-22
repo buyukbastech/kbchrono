@@ -215,6 +215,17 @@ interface RawRow {
   status?: string | null;
 }
 
+/** Panel category left empty: guess it from the product name so nothing lands in the wrong place. */
+function inferCategoryFromName(name: string): string {
+  const n = name.toLowerCase();
+  if (/\b(belt|sunglass|glasses|eyewear|charm|key ?ring|keychain|wallet|card holder|phone|iphone|magsafe|scarf|scarves|twilly)\b/.test(n)) return "accessories";
+  if (/\b(strap|volume ring|bezel)\b/.test(n)) return "personalization";
+  if (/\b(sneaker|sandal|loafer|shoe|slipper|mule|boot)\b/.test(n)) return "old money";
+  if (/\b(bracelet|necklace|ring|earring|pendant|alhambra|love|juste un clou|serpenti)\b/.test(n) && !/\b(watch|oyster|daytona|dial)\b/.test(n)) return "jewellery";
+  if (/\b(bag|birkin|kelly|tote|pouch|backpack|trunk|luggage|suitcase)\b/.test(n)) return "rare bags";
+  return "";
+}
+
 function classifyWorld(rawCategory: string): { world: WorldSlug; label: string } {
   const c = rawCategory.toLowerCase().trim();
   if (c === "rare bags" || c === "bags") return { world: "rare-bags", label: "Rare Bags" };
@@ -258,7 +269,9 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
   return attachColorVariations(
     rows.map((row) => {
     const rawCat = String(row.collection ?? row.category ?? "").trim();
-    const { world, label } = classifyWorld(rawCat);
+    const { world, label } = rawCat
+      ? classifyWorld(rawCat)
+      : classifyWorld(inferCategoryFromName(String(row.name || "")));
     const idx = worldCounters[world]++;
     const rawName = String(row.name || "").trim();
     const scene = inferSceneFromProduct(
