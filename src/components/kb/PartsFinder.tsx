@@ -23,7 +23,7 @@ export function PersonalizationView({ parts, customs, tab }: { parts: Product[];
     <div className="pb-16">
       <div className="px-4 pb-5 pt-6 text-center md:pb-9 md:pt-12">
         <div className="kb-mono text-[10px] tracking-[.28em] text-[var(--kb-gold)] md:text-[12px]">Made your way</div>
-        <h1 className="kb-serif mt-2 text-[40px] uppercase leading-none tracking-[.04em] md:text-[84px]">Personalization</h1>
+        <h1 className="kb-serif mt-2 text-[32px] uppercase leading-none tracking-[.02em] md:text-[84px] md:tracking-[.04em]">Personalization</h1>
         <p className="mt-2.5 text-[13px] text-[var(--kb-muted)] md:text-[16px]">Custom watches built to your wish · straps and rings for your exact model</p>
       </div>
       <div className="flex gap-2.5 px-3 md:gap-3.5 md:px-14">
