@@ -180,4 +180,5 @@ export const isNew = (p: Product, idx: number) => idx < 8;
 
 /** Straps, volume rings and similar parts (vs. complete custom watches) in Personalization. */
 export const isPart = (p: Product) =>
-  /strap|ring|bezel|charm|rodeo/i.test(p.rawName) && !/royal oak|nautilus|aquanaut|calendar/i.test(p.rawName);
+  /\b(straps?|volume rings?|bezels?|charms?|rodeo)\b/i.test(p.rawName) &&
+  !/\b(watch|dial|ronde|tank|santos|baignoire|royal oak|nautilus|aquanaut|calendar|automatic|\d{2} ?mm)\b/i.test(p.rawName);

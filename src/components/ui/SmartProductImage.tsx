@@ -400,12 +400,16 @@ export function useCutoutSrc(src: string, stripComplexBg = true): string {
   return out;
 }
 
+/**
+ * Product photo. The in-browser background removal damaged some photos (straps erased,
+ * half-faded pieces), so photos are now shown untouched: transparent PNG/WebP as they are,
+ * white backgrounds melt into the page with a multiply blend (the kb-cut class).
+ */
 export function SmartProductImage({
   src,
   alt,
   className,
   loading = "lazy",
-  stripComplexBg = true,
 }: {
   src: string;
   alt: string;
@@ -413,26 +417,9 @@ export function SmartProductImage({
   loading?: "eager" | "lazy";
   stripComplexBg?: boolean;
 }) {
-  const out = useCutoutSrc(src, stripComplexBg);
-  const [waited, setWaited] = useState(false);
-  useEffect(() => {
-    setWaited(false);
-    const t = setTimeout(() => setWaited(true), 2500); // never leave a photo hidden if the cut-out fails
-    return () => clearTimeout(t);
-  }, [src]);
-  if (!out) return null;
-  // A photo with a white background stays invisible until its cut-out is ready,
-  // so the white box never flashes. Transparent PNG/WebP files show at once.
-  const clearAlready = /\.(png|webp)(\?|$)/i.test(src);
-  const ready = clearAlready || out !== src || waited;
+  if (!src) return null;
   return (
-    <img
-      src={out}
-      alt={alt}
-      loading={loading}
-      decoding="async"
-      className={className}
-      style={{ opacity: ready ? 1 : 0, transition: "opacity .35s ease" }}
-    />
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} loading={loading} decoding="async" className={`${className || ""} mix-blend-multiply`} />
   );
 }

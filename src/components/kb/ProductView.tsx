@@ -13,6 +13,11 @@ import { Crumbs } from "./Blocks";
 import { ProductCard, displayName } from "./ProductCard";
 
 const WA = "905306044763";
+const TR_EN: Record<string, string> = {
+  karbon: "Carbon", otomatik: "Automatic", kurmalı: "Manual winding", kuvars: "Quartz", çelik: "Steel",
+  "paslanmaz çelik": "Stainless steel", altın: "Gold", "pembe altın": "Rose gold", "beyaz altın": "White gold",
+  "sarı altın": "Yellow gold", titanyum: "Titanium", seramik: "Ceramic", deri: "Leather", kauçuk: "Rubber", platin: "Platinum",
+};
 
 /** Product page: phone = photo on top, info below; desktop = photo left, info right. */
 export function ProductView({ product, related, parts }: { product: Product; related: Product[]; parts: Product[] }) {
@@ -102,7 +107,7 @@ export function ProductView({ product, related, parts }: { product: Product; rel
         <div className="px-4 pt-6 text-center md:max-w-[560px] md:flex-1 md:px-0 md:pt-0 md:text-left">
           <div className="kb-mono text-[9.5px] tracking-[.22em] text-[var(--kb-gold)] md:text-[11.5px]">{product.brand}</div>
           <h1 className="kb-serif mt-2 text-[25px] leading-tight md:text-[42px]">{displayName(product)}</h1>
-          {loc.subtitle && !/masterpiece|başyapıt|atelier/i.test(loc.subtitle) ? <p className="mt-1.5 text-[13px] text-[var(--kb-muted)] md:text-[15px]">{loc.subtitle}</p> : null}
+          {loc.subtitle && !/masterpiece|başyapıt|atelier|atölye|مشغل/i.test(`${loc.subtitle} ${product.subtitle}`) ? <p className="mt-1.5 text-[13px] text-[var(--kb-muted)] md:text-[15px]">{loc.subtitle}</p> : null}
           <div className="mt-3 font-mono text-[20px] md:text-[26px]">{price}</div>
           {!product.priceUsd ? (
             <a href={`https://wa.me/${WA}?text=${waText}`} className="kb-mono mt-2 inline-block text-[10px] underline">
@@ -199,11 +204,12 @@ export function ProductView({ product, related, parts }: { product: Product; rel
           <div className="mt-7 text-left">
             <div className="kb-mono mb-1 text-[10px] text-[var(--kb-gold)]">The piece</div>
             {spec
-              .filter(([, v]) => v)
+              .filter(([, v]) => v && (locale === "ar" || !/[\u0600-\u06FF]/.test(v)))
+              .map(([k, v]) => [k, TR_EN[(v || "").toLowerCase()] || v] as [string, string])
               .map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4 border-b border-[var(--kb-line)] py-3 text-[13.5px] md:text-[14.5px]">
                   <span className="text-[var(--kb-muted)]">{k}</span>
-                  <span className="text-right">{v}</span>
+                  <span dir="ltr" className="text-right">{v}</span>
                 </div>
               ))}
           </div>
