@@ -1,0 +1,165 @@
+/**
+ * Builds departments → brands → models automatically from panel products.
+ * Nothing here is hard-coded per product: a new brand or model uploaded in the
+ * panel shows up on its own, with its own page and counts.
+ */
+import type { Product, WorldSlug } from "@/lib/commerce/types";
+
+export type DeptSlug =
+  | "collections"
+  | "rare-bags"
+  | "jewellery"
+  | "clothing-shoes"
+  | "accessories"
+  | "personalization";
+
+export interface Dept {
+  slug: DeptSlug;
+  title: string;
+  ar: string;
+  sub: string;
+  world: WorldSlug;
+}
+
+export const DEPTS: Dept[] = [
+  { slug: "collections", title: "Timepieces", ar: "الساعات", sub: "Same-day delivery in Dubai, Abu Dhabi & Istanbul", world: "collections" },
+  { slug: "rare-bags", title: "Rare Bags", ar: "حقائب نادرة", sub: "Same-day delivery in Dubai", world: "rare-bags" },
+  { slug: "jewellery", title: "Jewellery", ar: "المجوهرات", sub: "18K gold · same-day delivery in Dubai", world: "jewellery" },
+  { slug: "clothing-shoes", title: "Clothing & Shoes", ar: "ملابس وأحذية", sub: "Same-day delivery in Dubai", world: "old-money" },
+  { slug: "accessories", title: "Accessories", ar: "إكسسوارات", sub: "Belts · sunglasses · charms · key rings · phone cases", world: "accessories" },
+  { slug: "personalization", title: "Personalization", ar: "التخصيص", sub: "Straps and rings that fit your exact model", world: "personalization" },
+];
+
+export const deptBySlug = (s: string) => DEPTS.find((d) => d.slug === s);
+export const deptByWorld = (w: WorldSlug) => DEPTS.find((d) => d.world === w);
+
+export const slugify = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** Known model names, longest first per brand family, so "Kelly Pochette" wins over "Kelly". */
+const MODELS: string[] = [
+  // Hermès
+  "Birkin Cargo", "Shadow Birkin", "Shoulder Birkin", "Birkin", "Kelly Pochette", "Kelly Cut", "Kelly Lakis",
+  "Kelly Doll", "Kelly Messenger", "Kelly Elan", "Kelly Danse", "Mini Kelly", "Kelly", "Constance", "Picotin",
+  "Evelyne", "Lindy", "Herbag", "Garden Party", "Bolide", "Hac à Dos", "Haut à Courroies", "Geta", "Roulis",
+  // Chanel
+  "Classic 11.12", "Classic Flap", "Classic Jumbo", "Classic Mini", "Chanel 22", "22 Bag", "31 Bag", "Boy Bag",
+  "Vanity", "Top Handle", "Drawstring",
+  // Goyard
+  "Saint Louis", "Anjou", "Artois", "Saint Léger", "Bourget", "Muse Vanity", "Mini Hobo", "Hobo", "Boston", "Dome",
+  "Belvedere", "Cap-Vert", "Rouette",
+  // Loro Piana / travel
+  "Extra Pouch", "Extra Bag", "Extra Backpack", "L19", "LP19", "L27", "L33", "Rolling Trunk", "Horizon",
+  "Essential", "Original", "Classic Cabin",
+  // Watches
+  "Daytona", "Submariner", "GMT-Master II", "Day-Date", "Datejust", "Oyster Perpetual", "Sky-Dweller",
+  "Yacht-Master", "Explorer", "Air-King", "Nautilus", "Aquanaut", "Calatrava", "Grand Complications",
+  "Twenty~4", "Royal Oak Offshore", "Royal Oak Concept", "Royal Oak", "Code 11.59", "Santos", "Tank",
+  "Ballon Bleu", "Panthère", "Panthere", "Baignoire", "Ronde", "Speedmaster", "Seamaster", "Big Bang",
+  "Limelight",
+  // Jewellery
+  "Vintage Alhambra", "Sweet Alhambra", "Magic Alhambra", "Alhambra", "Perlée", "Perlee", "Frivole", "Flora",
+  "Fauna", "Lucky Spring", "Lucky Animals", "Love", "Juste un Clou", "Clash", "Trinity", "Serpenti", "B.Zero1",
+  "Possession", "Tennis",
+  // Shoes
+  "Chypre", "Oran", "Oasis", "Izmir", "Bouncing", "Giulia", "Kelly Sandal", "Triple Stitch", "Summer Walk",
+  "Open Walk", "Babouche", "Lift Slip", "360",
+];
+
+const RM_RE = /\bRM\s?-?\s?(\d{2,3})(?:[-\s](\d{2}))?/i;
+
+export function modelOf(p: Product): string {
+  const meta = String(p.filterMeta?.model || "").trim();
+  if (meta) return /^\d{2,3}-\d{2}$/.test(meta) && /richard mille/i.test(p.brand) ? `RM ${meta}` : meta;
+  const name = `${p.rawName || p.name}`;
+  const rm = name.match(RM_RE);
+  if (rm) return `RM ${rm[1]}${rm[2] ? `-${rm[2]}` : ""}`.toUpperCase();
+  const fold = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const low = fold(name);
+  for (const m of MODELS) {
+    const re = new RegExp(`(^|[^a-z])${fold(m).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`);
+    if (re.test(low)) {
+      if (m === "Panthere") return "Panthère";
+      if (m === "Perlee") return "Perlée";
+      return m;
+    }
+  }
+  // Fallback: first two meaningful words after the brand
+  const rest = name.replace(new RegExp(p.brand || "^$", "i"), "").trim().split(/\s+/).slice(0, 2).join(" ");
+  return rest || "Other";
+}
+
+const TRAVEL_RE = /\b(trunk|trolley|luggage|suitcase|horizon|rimowa|bourget|cabin|check-in|rolling)\b/i;
+export const isTravel = (p: Product) => p.world === "rare-bags" && TRAVEL_RE.test(p.rawName || p.name);
+
+/** Accessory sub-categories; a tile switches from SOON to its own photo once one product exists. */
+export const ACC_CATS = [
+  { slug: "belts", title: "Belts", re: /\bbelt\b/i },
+  { slug: "sunglasses", title: "Sunglasses", re: /\b(sunglass|glasses|eyewear)\w*/i },
+  { slug: "bag-charms", title: "Bag Charms", re: /\b(charm|rodeo|twilly)\b/i },
+  { slug: "key-rings", title: "Key Rings", re: /\b(key ?ring|keychain|key holder)\b/i },
+  { slug: "phone-cases", title: "Phone Cases & MagSafe", re: /\b(phone|iphone|magsafe|case)\b/i },
+  { slug: "wallets", title: "Wallets & Card Holders", re: /\b(wallet|card holder|cardholder|calvi|bearn)\b/i },
+  { slug: "scarves", title: "Scarves", re: /\b(scarf|scarves|carré|carre|shawl)\b/i },
+] as const;
+
+export function accCatOf(p: Product): string {
+  const t = `${p.filterMeta?.type || ""} ${p.rawName}`;
+  return ACC_CATS.find((c) => c.re.test(t))?.slug || "other";
+}
+
+export interface Group {
+  key: string;
+  label: string;
+  count: number;
+  cover: Product;
+  items: Product[];
+}
+
+export function groupBy(products: Product[], keyOf: (p: Product) => string): Group[] {
+  const map = new Map<string, Group>();
+  for (const p of products) {
+    const label = keyOf(p) || "Other";
+    const key = slugify(label);
+    const g = map.get(key) || { key, label, count: 0, cover: p, items: [] };
+    g.count++;
+    g.items.push(p);
+    // Prefer a cover with a transparent PNG/WebP
+    if (!/\.(png|webp)/i.test(g.cover.coverImage) && /\.(png|webp)/i.test(p.coverImage)) g.cover = p;
+    map.set(key, g);
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count);
+}
+
+export const isSilver = (p: Product) =>
+  p.world === "jewellery" && /\b(925|silver|moissanite|mossanite|zirconia)\b/i.test(p.rawName || p.name);
+const CLOTHING_RE = /\b(shirt|t-shirt|polo|jacket|coat|sweater|knit|cardigan|trousers|pants|jeans|shorts|hoodie|dress|skirt|blazer|vest|gilet)\b/i;
+export const isClothing = (p: Product) => p.world === "old-money" && CLOTHING_RE.test(p.rawName || p.name);
+
+export const brandOf = (p: Product) =>
+  isTravel(p) ? "Travel" : isSilver(p) ? "925 Silver" : p.brand || "Other";
+
+const GENERIC = ["other", "rare bags", "bags", "jewellery", "jewelry", "old money", "timepieces", "clothing & shoes", "accessories", "personalization"];
+export function brandsIn(products: Product[]) {
+  return groupBy(products, brandOf).filter((g) => !GENERIC.includes(g.label.toLowerCase()));
+}
+
+export function modelsIn(products: Product[]) {
+  return groupBy(products, modelOf);
+}
+
+/** Gender from panel metadata, or from the name. */
+export function genderOf(p: Product): "men" | "women" | "" {
+  const g = `${p.filterMeta?.gender || ""} ${p.specs?.gender || ""}`.toLowerCase();
+  if (/wom|kad|lady|her/.test(g)) return "women";
+  if (/men|erkek|him/.test(g)) return "men";
+  return "";
+}
+
+export const isNew = (p: Product, idx: number) => idx < 8;

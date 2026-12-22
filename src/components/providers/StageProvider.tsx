@@ -10,7 +10,7 @@ import React, {
   useState,
 } from "react";
 import { getTimeBasedScene, type SceneId } from "@/lib/scenes";
-import { CURRENCIES, type CurrencyCode } from "@/lib/currency";
+import { CURRENCIES, type CurrencyCode, currencyForCountry } from "@/lib/currency";
 import type { Product } from "@/lib/commerce/types";
 
 export type CursorMode = "default" | "loupe" | "drag" | "view";
@@ -113,8 +113,12 @@ export function StageProvider({
       setSceneState(initialScene);
       document.documentElement.dataset.scene = initialScene;
 
-      const savedCur = localStorage.getItem("kb_currency") as CurrencyCode | null;
-      if (savedCur && CURRENCIES.includes(savedCur)) setCurrencyState(savedCur);
+      // Currency follows the visitor's country (cookie set by middleware); ?cc=IT lets us preview.
+      const qs = new URLSearchParams(window.location.search).get("cc");
+      const cookieCc = document.cookie.match(/(?:^|; )kb_cc=([A-Z]{2})/)?.[1];
+      const cc = (qs || cookieCc || "").toUpperCase();
+      if (qs) document.cookie = `kb_cc=${cc}; path=/; max-age=604800; samesite=lax`;
+      setCurrencyState(currencyForCountry(cc));
 
       const savedBag = localStorage.getItem("kb_bag");
       if (savedBag) setBag(JSON.parse(savedBag));

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { commerce } from "@/lib/commerce";
-import { PersonalizationClient } from "@/components/worlds/PersonalizationClient";
+import { PartsFinder } from "@/components/kb/PartsFinder";
 
 export const dynamic = "force-dynamic";
 
@@ -31,5 +31,5 @@ export default async function PersonalizationPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const products = await commerce.getProductsByWorld("personalization");
-  return <PersonalizationClient products={products} />;
+  return <PartsFinder products={products} />;
 }

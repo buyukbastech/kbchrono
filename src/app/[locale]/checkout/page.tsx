@@ -110,8 +110,43 @@ export default function CheckoutPage() {
     window.open(buildWhatsAppUrl(lines), "_blank", "noopener,noreferrer");
   };
 
+  if (orderNo) {
+    const steps: Array<[string, string]> = [
+      ["Order received", "Just now"],
+      ["We confirm on WhatsApp", "Within 15 minutes"],
+      ["Delivered to you", "In the original brand box"],
+      ["Pay on delivery", "Cash, card, payment link, crypto or PayPal"],
+    ];
+    return (
+      <div className="kb min-h-screen px-5 pb-24 pt-10 text-center md:pt-16">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#1F6B4A] text-[28px] text-white md:h-20 md:w-20">✓</div>
+        <h1 className="kb-serif mt-5 text-[36px] leading-tight md:text-[60px]">
+          Thank you{customer.name ? "," : "."} <i>{customer.name.split(" ")[0]}</i>
+        </h1>
+        <p className="mt-2 text-[14px] text-[var(--kb-muted)] md:text-[16px]">Your order is received.</p>
+        <p className="mt-1 text-[18px]">شكراً لك</p>
+        <div className="kb-mono mt-4 inline-block border border-[var(--kb-ink)] px-4 py-2 text-[11px]">Order {orderNo}</div>
+        <div className="mx-auto mt-8 max-w-[1000px] border border-[var(--kb-line)] bg-white/50 p-5 text-left md:flex md:p-8 md:text-center">
+          {steps.map(([t, s2], k) => (
+            <div key={t} className="flex gap-3.5 py-2.5 md:block md:flex-1">
+              <span className={`inline-flex h-8 w-8 flex-none items-center justify-center rounded-full font-mono text-[12px] md:h-10 md:w-10 ${k === 0 ? "bg-[#1F6B4A] text-white" : "border border-[var(--kb-ink)]"}`}>{k === 0 ? "✓" : k + 1}</span>
+              <div className="md:mt-3">
+                <div className="text-[15px]">{t}</div>
+                <div className="text-[12.5px] text-[var(--kb-muted)]">{s2}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mx-auto mt-6 flex max-w-[660px] flex-col gap-2.5 md:flex-row">
+          <a href="https://wa.me/905306044763" className="kb-mono flex h-[52px] flex-1 items-center justify-center bg-[#1F6B4A] text-[11px] text-white">Chat with us on WhatsApp</a>
+          <a href={`/${locale}`} className="kb-mono flex h-[52px] flex-1 items-center justify-center border border-[var(--kb-ink)] text-[11px]">Continue shopping</a>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="pt-32 pb-28 min-h-screen">
+    <div className="kb pt-12 pb-28 min-h-screen">
       <div className="mx-auto max-w-4xl px-5 lg:px-12 space-y-10">
         <div className="pb-8 hairline-b space-y-2">
           <p className="small-caps-label" style={{ color: "var(--scene-accent)" }}>

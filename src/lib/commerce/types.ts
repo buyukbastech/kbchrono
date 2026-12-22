@@ -5,7 +5,8 @@ export type WorldSlug =
   | "rare-bags"
   | "jewellery"
   | "personalization"
-  | "old-money";
+  | "old-money"
+  | "accessories";
 
 export interface ProductVariant {
   id: string;
@@ -80,6 +81,8 @@ export interface Product {
   variants: ProductVariant[];
   colorVariations?: ColorVariation[];
   viewsCount: number;
+  /** Sizes from the panel: `in` = in stock, `out` = shown grey, asked on WhatsApp. */
+  sizes?: { in: string[]; out: string[] };
   localized?: Partial<Record<LocaleCode, ProductLocaleOverride>>;
 }
 

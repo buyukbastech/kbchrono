@@ -239,6 +239,12 @@ export function buildProprietaryName(
         reference: `KB-AT-${num3}`,
         subtitle: finish || "Bespoke commission",
       };
+    case "accessories":
+      return {
+        name: `Accessory No. ${num2}`,
+        reference: `KB-AC-${num3}`,
+        subtitle: finish || "Accessory",
+      };
     case "old-money":
       return {
         name: `Wardrobe No. ${num2}`,

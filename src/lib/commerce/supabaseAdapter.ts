@@ -57,6 +57,20 @@ const KNOWN_WATCH_BRANDS = [
   "Zegna",
   "Brunello Cucinelli",
   "Van Cleef & Arpels",
+  "Goyard",
+  "Louis Vuitton",
+  "Rimowa",
+  "Celine",
+  "Gucci",
+  "Bottega Veneta",
+  "Chrome Hearts",
+  "Saint Laurent",
+  "Prada",
+  "Fendi",
+  "Dolce & Gabbana",
+  "Tiffany",
+  "Messika",
+  "Piaget",
 ];
 
 function inferBrandFromName(rawName: string): string {
@@ -207,8 +221,28 @@ function classifyWorld(rawCategory: string): { world: WorldSlug; label: string }
   if (c === "jewellery" || c === "jewelry") return { world: "jewellery", label: "Jewellery" };
   if (c === "personalization")
     return { world: "personalization", label: "Personalization" };
-  if (c === "old money") return { world: "old-money", label: "Old Money" };
+  if (c === "old money" || c === "clothing & shoes" || c === "clothing" || c === "shoes")
+    return { world: "old-money", label: "Clothing & Shoes" };
+  if (
+    [
+      "accessories", "belts", "sunglasses", "bag charms", "key rings", "phone cases",
+      "phone cases & magsafe", "wallets", "wallets & card holders", "scarves", "straps & volume rings",
+    ].includes(c)
+  )
+    return { world: "accessories", label: "Accessories" };
   return { world: "collections", label: "Timepieces" };
+}
+
+function readSizes(raw: unknown): { in: string[]; out: string[] } | undefined {
+  try {
+    const v = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (!v || typeof v !== "object") return undefined;
+    const arr = (x: unknown) => (Array.isArray(x) ? x.map((s) => String(s)) : []);
+    const out = { in: arr((v as any).in), out: arr((v as any).out) };
+    return out.in.length || out.out.length ? out : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function mapRawRowsToProducts(rows: RawRow[]): Product[] {
@@ -218,6 +252,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
     jewellery: 0,
     personalization: 0,
     "old-money": 0,
+    accessories: 0,
   };
 
   return attachColorVariations(
@@ -360,6 +395,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       filterMeta,
       variants,
       viewsCount: Number(row.views_count || 0),
+      sizes: readSizes(meta.sizes),
       localized,
     };
   })
