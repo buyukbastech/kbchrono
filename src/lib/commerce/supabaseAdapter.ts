@@ -71,6 +71,41 @@ const KNOWN_WATCH_BRANDS = [
   "Tiffany",
   "Messika",
   "Piaget",
+  "A. Lange & Söhne",
+  "Lange & Söhne",
+  "Jacob & Co",
+  "Franck Muller",
+  "Frank Muller",
+  "Ulysse Nardin",
+  "Graff",
+  "Boucheron",
+  "Chaumet",
+  "Pomellato",
+  "Balenciaga",
+  "Valentino",
+  "Givenchy",
+  "Versace",
+  "Moncler",
+  "Burberry",
+  "Tom Ford",
+  "Berluti",
+  "Miu Miu",
+  "Loewe",
+  "Alaïa",
+  "Christian Louboutin",
+  "Louboutin",
+  "Jimmy Choo",
+  "Golden Goose",
+  "Off-White",
+  "Moynat",
+  "Delvaux",
+  "Christofle",
+  "Baccarat",
+  "Lalique",
+  "Bernardaud",
+  "Fornasetti",
+  "Ginori",
+  "Apple",
 ];
 
 function inferBrandFromName(rawName: string): string {
@@ -228,6 +263,12 @@ function inferCategoryFromName(name: string): string {
   return "";
 }
 
+/** Panel collections that belong to the Accessories department (lower-case). */
+const ACC_COLLECTIONS = [
+  "accessories", "belts", "sunglasses", "bag charms", "key rings", "keychains", "phone cases",
+  "phone cases & magsafe", "magsafe", "wallets", "wallets & card holders", "scarves", "straps & volume rings",
+  "home accessories", "home", "tableware",
+];
 function classifyWorld(rawCategory: string): { world: WorldSlug; label: string } {
   const c = rawCategory.toLowerCase().trim();
   if (c === "rare bags" || c === "bags") return { world: "rare-bags", label: "Rare Bags" };
@@ -236,12 +277,7 @@ function classifyWorld(rawCategory: string): { world: WorldSlug; label: string }
     return { world: "personalization", label: "Personalization" };
   if (c === "old money" || c === "clothing & shoes" || c === "clothing" || c === "shoes")
     return { world: "old-money", label: "Clothing & Shoes" };
-  if (
-    [
-      "accessories", "belts", "sunglasses", "bag charms", "key rings", "phone cases",
-      "phone cases & magsafe", "wallets", "wallets & card holders", "scarves", "straps & volume rings",
-    ].includes(c)
-  )
+  if (ACC_COLLECTIONS.includes(c))
     return { world: "accessories", label: "Accessories" };
   return { world: "collections", label: "Timepieces" };
 }
@@ -325,7 +361,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
 
     const isGenericWorld =
       rawCat.toLowerCase() === label.toLowerCase() ||
-      ["rare bags", "bags", "jewellery", "jewelry", "personalization", "old money"].includes(
+      ["rare bags", "bags", "jewellery", "jewelry", "personalization", "old money", "clothing & shoes", "clothing", "shoes", ...ACC_COLLECTIONS].includes(
         rawCat.toLowerCase()
       );
     const metaModel = String(meta.model || "").trim();

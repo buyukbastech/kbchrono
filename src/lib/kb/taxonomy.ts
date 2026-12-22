@@ -107,9 +107,20 @@ export const ACC_CATS = [
   { slug: "phone-cases", title: "Phone Cases & MagSafe", re: /\b(phone|iphone|magsafe|case)\b/i },
   { slug: "wallets", title: "Wallets & Card Holders", re: /\b(wallet|card holder|cardholder|calvi|bearn)\b/i },
   { slug: "scarves", title: "Scarves", re: /\b(scarf|scarves|carré|carre|shawl)\b/i },
+  { slug: "home", title: "Home Accessories", re: /\b(plates?|bowls?|cups?|mugs?|trays?|vases?|candles?|cushions?|pillows?|blankets?|plaid|tableware|dinnerware|teapot|ashtray|home|decor)\b/i },
 ] as const;
 
+/** Panel collection → accessory sub-category (wins over the name guess). */
+const ACC_BY_COLLECTION: Record<string, string> = {
+  belts: "belts", sunglasses: "sunglasses", "bag charms": "bag-charms", "key rings": "key-rings", keychains: "key-rings",
+  "phone cases": "phone-cases", "phone cases & magsafe": "phone-cases", magsafe: "phone-cases",
+  wallets: "wallets", "wallets & card holders": "wallets", scarves: "scarves",
+  "home accessories": "home", home: "home", tableware: "home",
+};
+
 export function accCatOf(p: Product): string {
+  const byCol = ACC_BY_COLLECTION[(p.filterMeta?.collection || "").toLowerCase().trim()];
+  if (byCol) return byCol;
   const t = `${p.filterMeta?.type || ""} ${p.rawName}`;
   return ACC_CATS.find((c) => c.re.test(t))?.slug || "other";
 }
