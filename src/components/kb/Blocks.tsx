@@ -30,7 +30,7 @@ export function Crumbs({ items }: { items: Array<[string, string?]> }) {
 export function Halves({
   items,
 }: {
-  items: Array<{ href: string; img: string; k: string; t: string; ar: string; bg: string }>;
+  items: Array<{ href: string; img: string; k: string; t: string; ar: string; bg: string; on?: boolean }>;
 }) {
   return (
     <div className="flex gap-2.5 px-3 md:gap-3.5 md:px-14">
@@ -38,7 +38,7 @@ export function Halves({
         <Link
           key={h.t}
           href={h.href}
-          className="relative h-[360px] flex-1 overflow-hidden rounded-[4px] md:h-[520px]"
+          className={`relative h-[360px] flex-1 overflow-hidden rounded-[4px] md:h-[520px] ${h.on ? "outline outline-2 outline-offset-2 outline-[var(--kb-ink)]" : ""}`}
           style={{ background: h.bg }}
         >
           <SmartProductImage

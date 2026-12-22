@@ -49,16 +49,16 @@ export function DeptView({
   let halves: Parameters<typeof Halves>[0]["items"] = [];
   if (dept === "jewellery") {
     halves = [
-      { href: `${base}?for=gold`, img: pick(products, (p) => !isSilver(p) && /love|clou/i.test(p.rawName)), k: "Fine jewellery", t: "18K Gold & Diamond", ar: "ذهب عيار ١٨", bg: "#F4EDE0" },
-      { href: `${base}?for=silver`, img: pick(products, isSilver), k: "Everyday", t: "925 Silver", ar: "فضة ٩٢٥", bg: "#E4E7EE" },
+      { href: `${base}?for=gold#shop`, img: pick(products, (p) => !isSilver(p) && /love|clou/i.test(p.rawName)), k: "Fine jewellery", t: "18K Gold & Diamond", ar: "ذهب عيار ١٨", bg: "#F4EDE0" },
+      { href: `${base}?for=silver#shop`, img: pick(products, isSilver), k: "Everyday", t: "925 Silver", ar: "فضة ٩٢٥", bg: "#E4E7EE" },
     ];
   } else if (dept !== "accessories" && dept !== "personalization") {
     const her = dept === "collections" ? 1 : 0;
     const H = [
-      { href: `${base}?for=men`, img: pick(products, (p) => genderOf(p) === "men"), k: "For him", t: "Men", ar: "للرجال", bg: "#DCE3EC" },
-      { href: `${base}?for=women`, img: pick(products, (p) => genderOf(p) === "women"), k: "For her", t: "Women", ar: "للنساء", bg: "#F2DDE2" },
+      { href: `${base}?for=men#shop`, img: pick(products, (p) => genderOf(p) === "men"), k: "For him", t: "Men", ar: "للرجال", bg: "#DCE3EC" },
+      { href: `${base}?for=women#shop`, img: pick(products, (p) => genderOf(p) === "women"), k: "For her", t: "Women", ar: "للنساء", bg: "#F2DDE2" },
     ];
-    halves = her ? H : [H[1], H[0]];
+    halves = (her ? H : [H[1], H[0]]).map((h) => ({ ...h, on: filter === h.t.toLowerCase() }));
   }
 
   const facets: FacetKey[] =
@@ -75,10 +75,10 @@ export function DeptView({
       {dept === "clothing-shoes" ? (
         <div className="flex justify-center px-3 pt-6 md:pt-9">
           <div className="kb-mono flex w-full border border-[var(--kb-ink)] text-[10.5px] md:w-auto">
-            <a href={`${base}?for=shoes`} className={`flex-1 px-6 py-3.5 text-center md:px-14 ${filter !== "clothing" ? "bg-[var(--kb-ink)] text-[#F3EFE7]" : ""}`}>
+            <a href={`${base}?for=shoes#shop`} className={`flex-1 px-6 py-3.5 text-center md:px-14 ${filter !== "clothing" ? "bg-[var(--kb-ink)] text-[#F3EFE7]" : ""}`}>
               Shoes · {products.filter((p) => !isClothing(p)).length}
             </a>
-            <a href={`${base}?for=clothing`} className={`flex-1 px-6 py-3.5 text-center md:px-14 ${filter === "clothing" ? "bg-[var(--kb-ink)] text-[#F3EFE7]" : ""}`}>
+            <a href={`${base}?for=clothing#shop`} className={`flex-1 px-6 py-3.5 text-center md:px-14 ${filter === "clothing" ? "bg-[var(--kb-ink)] text-[#F3EFE7]" : ""}`}>
               Clothing
             </a>
           </div>
@@ -102,7 +102,7 @@ export function DeptView({
           <p className="mt-2 text-[14px] text-[var(--kb-muted)]">Clothing arrives shortly. Ask us on WhatsApp for a piece.</p>
         </div>
       ) : (
-        <ShopGrid products={list} facets={facets} label={word} />
+        <ShopGrid products={list} facets={facets} label={filter && !["shoes"].includes(filter) ? `${filter.toUpperCase()} · ${word}` : word} />
       )}
       <WhatsAppBand />
     </div>

@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { accCatOf, ACC_CATS, brandOf, genderOf, modelOf } from "@/lib/kb/taxonomy";
@@ -35,7 +35,7 @@ function valueOf(p: Product, k: FacetKey): string {
   }
 }
 
-type Sort = "newest" | "low" | "high";
+type Sort = "mixed" | "newest" | "low" | "high";
 
 export function ShopGrid({
   products,
@@ -51,7 +51,14 @@ export function ShopGrid({
   initial?: Partial<Record<FacetKey, string[]>>;
 }) {
   const [sel, setSel] = useState<Partial<Record<FacetKey, string[]>>>(initial);
-  const [sort, setSort] = useState<Sort>("newest");
+  const [sort, setSort] = useState<Sort>("mixed");
+  // Every visit shows the pieces in a fresh mixed order (new and older together)
+  const [order, setOrder] = useState<Map<string, number> | null>(null);
+  useEffect(() => {
+    const m = new Map<string, number>();
+    products.forEach((p) => m.set(p.id, Math.random()));
+    setOrder(m);
+  }, [products]);
   const [sheet, setSheet] = useState(false);
   const [limit, setLimit] = useState(pageSize);
 
@@ -72,7 +79,9 @@ export function ShopGrid({
     let l = products.filter((p) =>
       (Object.keys(sel) as FacetKey[]).every((k) => !sel[k]?.length || sel[k]!.includes(valueOf(p, k)))
     );
-    if (sort !== "newest") {
+    if (sort === "mixed" && order) {
+      l = [...l].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+    } else if (sort === "low" || sort === "high") {
       l = [...l].sort((a, b) => {
         const x = a.priceUsd ?? Infinity;
         const y = b.priceUsd ?? Infinity;
@@ -80,7 +89,7 @@ export function ShopGrid({
       });
     }
     return l;
-  }, [products, sel, sort]);
+  }, [products, sel, sort, order]);
 
   const toggle = (k: FacetKey, v: string) =>
     setSel((s) => {
@@ -119,6 +128,7 @@ export function ShopGrid({
       onChange={(e) => setSort(e.target.value as Sort)}
       className="kb-mono cursor-pointer bg-transparent text-[10.5px] outline-none"
     >
+      <option value="mixed">Featured</option>
       <option value="newest">Newest</option>
       <option value="low">Price ↑</option>
       <option value="high">Price ↓</option>
@@ -126,7 +136,7 @@ export function ShopGrid({
   );
 
   return (
-    <section className="mt-6 md:mt-10 md:flex md:gap-10 md:px-14">
+    <section id="shop" className="mt-6 scroll-mt-20 md:mt-10 md:flex md:gap-10 md:scroll-mt-32 md:px-14">
       {/* Desktop: filter always open on the left */}
       <aside className="hidden w-60 flex-none md:block">
         <div className="kb-mono border-b border-[var(--kb-ink)] pb-1.5 text-[11px]">Filter</div>

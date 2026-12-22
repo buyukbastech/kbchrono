@@ -455,12 +455,19 @@ async function loadRawProducts(): Promise<RawRow[]> {
 }
 
 let inflightProducts: Promise<Product[]> | null = null;
+// Keep the catalogue for 60 s so moving between pages is instant; new panel uploads show within a minute.
+let cached: { at: number; data: Product[] } | null = null;
 
 export const supabaseCommerceProvider: CommerceProvider = {
   async getAllProducts(): Promise<Product[]> {
+    if (cached && Date.now() - cached.at < 60_000) return cached.data;
     if (inflightProducts) return inflightProducts;
     inflightProducts = loadRawProducts()
       .then((raw) => mapRawRowsToProducts(raw))
+      .then((data) => {
+        if (data.length) cached = { at: Date.now(), data };
+        return data;
+      })
       .finally(() => {
         inflightProducts = null;
       });

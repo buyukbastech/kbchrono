@@ -15,7 +15,7 @@ export function AccessoryTiles({ products, base }: { products: Product[]; base: 
           return (
             <Link
               key={c.slug}
-              href={`${base}?for=${c.slug}`}
+              href={`${base}?for=${c.slug}#shop`}
               className="relative h-[230px] flex-1 overflow-hidden rounded-[4px] md:h-[380px]"
               style={{ background: i ? "#E6E8EC" : "#EDE6DA" }}
             >
@@ -37,7 +37,7 @@ export function AccessoryTiles({ products, base }: { products: Product[]; base: 
           return (
             <Link
               key={c.slug}
-              href={`${base}?for=${c.slug}`}
+              href={`${base}?for=${c.slug}#shop`}
               className="flex h-[150px] flex-col items-center justify-center gap-2 rounded-[4px] border border-[var(--kb-line)] bg-white/50 px-2 text-center md:h-[200px]"
             >
               {items[0] ? (
