@@ -1,10 +1,22 @@
 "use client";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 /** Small green WhatsApp button, bottom-right on every page (sits above the product page's buttons on phones). */
 export function WhatsAppFloat() {
   const path = usePathname();
   const onProduct = /\/watch\//.test(path);
+  const isHome = /^\/(en|ar|tr)\/?$/.test(path);
+  // On the home first screen it would cover the slider arrows, so it appears once the visitor scrolls.
+  const [show, setShow] = useState(!isHome);
+  useEffect(() => {
+    if (!isHome) return setShow(true);
+    const on = () => setShow(window.scrollY > 400);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, [isHome]);
+  if (!show) return null;
   return (
     <a
       href="https://wa.me/905306044763?text=Hello%20KBCHRONO"
