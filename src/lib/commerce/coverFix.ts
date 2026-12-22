@@ -24,11 +24,11 @@ export const COVER_FIX: Record<string, Fix> = {
   "229f3f4f": { file: "t6aeb7k357-1796803539151.png", t: 0, b: 1, f: 0, w: 1 },
   "b2ce7f00": { file: "uiklbe2b5n-1796803515052.png", t: 0, b: 1, f: 0, w: 1 },
   "2055cbd8": { file: "3ir1p8kz1c1-1796803495141.png", t: 0, b: 1, f: 0, w: 1 },
-  "48b01756": { file: "k5dbxjuhtt-1796721040756.jpg", t: 0.001, b: 0.999, f: 0.07, w: 1 },
+  "48b01756": { file: "ouyn2np8yte-1796721508116.jpg", t: 0.001, b: 0.999, f: 0.07, w: 1 },
   // too small in the frame / strap ends: show the watch itself
   "d602f266": { file: "qmcsusdv7j-1797435273629.webp", t: 0.2, b: 0.64, l: 0.22, r: 0.82, f: 0.1, w: 1 },
   "6bb43829": { file: "uvv17lagps-1797435277823.webp", t: 0.17, b: 0.64, l: 0.22, r: 0.82, f: 0.1, w: 1 },
-  "c49a6f46": { file: "vckl1rvpe6i-1785018170669.webp", t: 0.08, b: 0.6, f: 0.05, w: 1 },
+  "c49a6f46": { file: "vckl1rvpe6i-1785018170669.webp", t: 0.08, b: 0.6, l: 0.28, r: 0.72, f: 0.05, w: 1 },
   // replaced by the brand's own catalogue photo of the same model and colour
   "ce452306": { file: "fjsdylm6-1797667853432.webp", src: "https://media.loropiana.com/PRODUCTS/HYBRIS/FAO/FAO3001/B4NE/FR/33013F2B-D490-4D67-BB19-0C174FF5C07D_FAO3001_B4NE_MEDIUM.jpg", t: 0.5, b: 0.94, l: 0.16, r: 0.88, f: 0, w: 1 },
   "69833573": { file: "972mmmtfxlq-1796742978503.webp", t: 0, b: 1, f: 0, w: 1 },
@@ -37,6 +37,6 @@ export function fixCover(id: string, url: string): string {
   const k = id.slice(0, 8);
   const fx = COVER_FIX[k];
   if (!fx || !url.endsWith("/" + fx.file)) return url;
-  return `/api/cover?k=${k}&v=2`;
+  return `/api/cover?k=${k}&v=3`;
 }
 
