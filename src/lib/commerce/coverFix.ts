@@ -10,7 +10,7 @@ export const COVER_FIX: Record<string, Fix> = {
   "ae872173": { file: "gv3m75g7ueh-1796721067242.jpg", t: 0.1, b: 0.86, f: 0.07, w: 1 },
   "f5691148": { file: "r95z1bzmti-1796721167681.jpg", t: 0.11, b: 0.86, f: 0.07, w: 1 },
   "ed7f9f3c": { file: "g3qugvje4ai-1796721144223.jpg", t: 0.12, b: 0.83, f: 0.07, w: 1 },
-  "7a66437a": { file: "c6oiwjmmd4t-1785933846252.webp", src: "https://media.rolex.com/image/upload/q_auto/f_png/t_v7-cover-majesty-landscape/c_limit,w_1920/v1/a677b2c664f6/catalogue/2026/upright-c/m228238-0071", t: 0.2, b: 0.85, l: 0.28, r: 0.72, f: 0.06, w: 1 },
+  "7a66437a": { file: "c6oiwjmmd4t-1785933846252.webp", src: "https://media.rolex.com/image/upload/q_auto/f_png/t_v7-cover-majesty-landscape/c_limit,w_1920/v1/a677b2c664f6/catalogue/2026/upright-c/m228238-0071", t: 0.18, b: 0.86, l: 0.18, r: 0.82, f: 0.06, w: 1 },
   "516ce756": { file: "e137auhyq1p-1797432190660.webp", t: 0.02, b: 0.87, f: 0.07, w: 1 },
   "2f6e5d10": { file: "tjvc51q0jan-1797435137808.webp", t: 0.03, b: 0.86, f: 0.07, w: 1 },
   "53168245": { file: "25eunek5mr2-1797433796736.webp", src: "https://cdn.watchbase.com/watch/audemars-piguet/royal-oak/26331st-oo-1220st-01-e9.png", t: 0.001, b: 0.999, f: 0.07, w: 1 },
@@ -37,6 +37,6 @@ export function fixCover(id: string, url: string): string {
   const k = id.slice(0, 8);
   const fx = COVER_FIX[k];
   if (!fx || !url.endsWith("/" + fx.file)) return url;
-  return `/api/cover?k=${k}&v=6`;
+  return `/api/cover?k=${k}&v=7`;
 }
 
