@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { COVER_FIX } from "@/lib/commerce/coverFix";
 
 export const runtime = "nodejs";
 
@@ -12,23 +13,23 @@ const BASE = "https://oghxgtjnibzfxnzhddye.supabase.co/storage/v1/object/public/
  */
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
-  const file = q.get("u") || "";
-  if (!/^[a-z0-9._-]+\.(webp|jpe?g|png|avif)$/i.test(file)) return new Response("bad", { status: 400 });
-  const t = Math.max(0, Math.min(0.9, Number(q.get("t") || 0)));
-  const b = Math.max(t + 0.1, Math.min(1, Number(q.get("b") || 1)));
-  const f = Math.max(0, Math.min(0.3, Number(q.get("f") || 0)));
-  const whiten = q.get("w") === "1";
+  const fx = COVER_FIX[q.get("k") || ""];
+  if (!fx) return new Response("bad", { status: 400 });
+  const { t, b, f } = fx;
+  const l = fx.l ?? 0, rr = fx.r ?? 1;
+  const whiten = fx.w === 1;
 
-  const res = await fetch(BASE + file, { cache: "force-cache" });
+  const res = await fetch(fx.src || BASE + fx.file, { cache: "force-cache" });
   if (!res.ok) return new Response("not found", { status: 404 });
   const src = Buffer.from(await res.arrayBuffer());
 
   const img = sharp(src).flatten({ background: "#ffffff" }).removeAlpha();
   const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
-  const W = info.width, H = info.height, C = info.channels;
+  const IW = info.width, H = info.height, C = info.channels;
   const y0 = Math.round(t * H), y1 = Math.round(b * H), h = y1 - y0;
+  const x0 = Math.round(l * IW), W = Math.round(rr * IW) - x0;
   const out = Buffer.alloc(W * h * 3);
-  for (let y = 0; y < h; y++) data.copy(out, y * W * 3, ((y0 + y) * W) * C, ((y0 + y) * W + W) * C);
+  for (let y = 0; y < h; y++) data.copy(out, y * W * 3, ((y0 + y) * IW + x0) * C, ((y0 + y) * IW + x0 + W) * C);
 
   if (whiten) {
     const seen = new Uint8Array(W * h);
