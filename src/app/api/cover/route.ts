@@ -32,6 +32,14 @@ export async function GET(req: Request) {
     .resize({ width: 1400, height: 1400, fit: "inside", withoutEnlargement: true })
     .flatten({ background: "#ffffff" })
     .removeAlpha();
+  if (fx.pad) {
+    // tightly framed catalogue shot: give it white margins so it sits like the other covers
+    const m = await img.clone().metadata();
+    const r0 = await img.clone().toBuffer({ resolveWithObject: true });
+    const px = Math.round(r0.info.width * fx.pad), py = Math.round(r0.info.height * fx.pad);
+    img.extend({ top: py, bottom: py, left: px, right: px, background: "#ffffff" });
+    void m;
+  }
   const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
   const IW = info.width, H = info.height, C = info.channels;
   // wipe: paint small leftover marks (stuffing ghosts etc.) in the backdrop white; rects as fractions [x0,y0,x1,y1]
