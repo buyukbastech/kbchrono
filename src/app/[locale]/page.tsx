@@ -8,6 +8,7 @@ import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { WhatsAppBand } from "@/components/kb/Blocks";
 import { brandsIn, DEPTS, isTravel } from "@/lib/kb/taxonomy";
 import { RecentlyViewed } from "@/components/kb/RecentlyViewed";
+import { arBrand, t } from "@/lib/kb/ar";
 
 export const revalidate = 60;
 
@@ -78,7 +79,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <KbHero slides={slides} />
       <section className="px-3 pt-12 md:px-14 md:pt-[70px]">
         <div className="flex items-end justify-between">
-          <h2 className="kb-serif text-[28px] md:text-[40px]">Shop by category</h2>
+          <h2 className="kb-serif text-[28px] md:text-[40px]">{t(locale, "Shop by category")}</h2>
         </div>
         <div className="kb-noscroll mt-5 flex gap-2.5 overflow-x-auto md:grid md:grid-cols-5 md:gap-3 md:overflow-visible">
           {cats.map(({ d, cover, brands }, k) => (
@@ -89,17 +90,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <span className="kb-serif absolute left-1/2 top-24 -translate-x-1/2 text-[56px] text-[var(--kb-gold)] md:top-32">✦</span>
               )}
               <div className="absolute bottom-6 left-6">
-                <div className="kb-mono text-[9px] text-[var(--kb-gold)] md:text-[10px]">{brands}</div>
-                <div className="kb-serif mt-1.5 text-[26px] md:text-[30px]">{d.title}</div>
-                <div className="kb-mono mt-2.5 text-[10px]">Shop →</div>
+                <div className="kb-mono text-[9px] text-[var(--kb-gold)] md:text-[10px]">{locale === "ar" ? brands.split(" · ").map((b) => arBrand(b, locale)).join(" · ") : brands}</div>
+                <div className="kb-serif mt-1.5 text-[26px] md:text-[30px]">{locale === "ar" ? d.ar : d.title}</div>
+                <div className="kb-mono mt-2.5 text-[10px]">{t(locale, "Shop →")}</div>
               </div>
             </Link>
           ))}
         </div>
       </section>
       <section className="px-3 pt-14 md:px-14 md:pt-20">
-        <div className="kb-mono text-[10px] text-[var(--kb-gold)] md:text-[11px]">In stock · Dubai</div>
-        <h2 className="kb-serif mt-1.5 text-[28px] md:text-[40px]">Just arrived</h2>
+        <div className="kb-mono text-[10px] text-[var(--kb-gold)] md:text-[11px]">{t(locale, "In stock · Dubai")}</div>
+        <h2 className="kb-serif mt-1.5 text-[28px] md:text-[40px]">{t(locale, "Just arrived")}</h2>
         <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-3.5">
           {fresh.map((p, i) => (
             <ProductCard key={p.id} p={p} tag="New in" />

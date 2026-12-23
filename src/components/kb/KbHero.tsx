@@ -6,6 +6,7 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { cutout, tightCover } from "@/lib/commerce/coverFix";
+import { arBrand, t } from "@/lib/kb/ar";
 import { Price } from "./Price";
 import { displayName, productHref } from "./ProductCard";
 
@@ -50,10 +51,9 @@ export function KbHero({ slides }: { slides: HeroSlide[] }) {
       </div>
 
       <div className="relative z-[2] pt-7 text-center md:pt-11">
-        <div className="kb-mono text-[10px] tracking-[.42em] text-[var(--kb-muted)] md:text-[12px]">Private delivery</div>
+        <div className="kb-mono text-[10px] tracking-[.42em] text-[var(--kb-muted)] md:text-[12px]">{t(locale, "Private delivery")}</div>
         <h1 className="mt-3 text-[34px] font-normal uppercase leading-[1.08] tracking-[.09em] md:mt-3.5 md:text-[56px]">
-          Time, kept <br className="md:hidden" />
-          beautifully.
+          {locale === "ar" ? "الوقت، بأناقة." : <>Time, kept <br className="md:hidden" />beautifully.</>}
         </h1>
       </div>
 
@@ -80,20 +80,20 @@ export function KbHero({ slides }: { slides: HeroSlide[] }) {
       </div>
 
       <div className="relative z-[2] mt-5 flex justify-center gap-7 md:mt-4 md:gap-11">
-        {tabs.map((t) => (
+        {tabs.map((tab) => (
           <button
-            key={t}
+            key={tab}
             type="button"
-            onClick={() => setI(slides.findIndex((s) => s.tab === t))}
-            className={`kb-mono pb-2.5 text-[11px] tracking-[.24em] md:text-[12.5px] ${cur.tab === t ? "border-b-[1.5px] border-[var(--kb-ink)] px-3" : "text-[#8A8378]"}`}
+            onClick={() => setI(slides.findIndex((s) => s.tab === tab))}
+            className={`kb-mono pb-2.5 text-[11px] tracking-[.24em] md:text-[12.5px] ${cur.tab === tab ? "border-b-[1.5px] border-[var(--kb-ink)] px-3" : "text-[#8A8378]"}`}
           >
-            {t}
+            {t(locale, tab)}
           </button>
         ))}
       </div>
       <div className="relative z-[2] mt-5 px-4 text-center">
-        <div className="kb-mono text-[11px] tracking-[.3em] text-[var(--kb-gold)] md:text-[12.5px]">{cur.p.brand}</div>
-        <div className="kb-serif mt-2 truncate text-[26px] md:text-[40px]">{displayName(cur.p)}</div>
+        <div className="kb-mono text-[11px] tracking-[.3em] text-[var(--kb-gold)] md:text-[12.5px]">{arBrand(cur.p.brand, locale)}</div>
+        <div className="kb-serif mt-2 truncate text-[26px] md:text-[40px]">{displayName(cur.p, locale)}</div>
         <Price usd={cur.p.priceUsd} className="mt-1.5 block font-mono text-[17px] tracking-[.08em] md:text-[18px]" />
       </div>
       <div className="relative z-[2] mt-6 flex items-center justify-center gap-4 md:mt-6">
@@ -101,7 +101,7 @@ export function KbHero({ slides }: { slides: HeroSlide[] }) {
           <ChevronLeft size={18} />
         </button>
         <Link href={productHref(locale, cur.p)} className="kb-mono flex h-[54px] items-center gap-2.5 rounded-full bg-[var(--kb-ink)] px-10 text-[12px] tracking-[.3em] text-[#F3EFE7] md:h-[58px] md:text-[13px]">
-          View piece <ArrowRight size={14} />
+          {t(locale, "View piece")} <ArrowRight size={14} />
         </Link>
         <button type="button" aria-label="Next" onClick={() => go(1)} className="flex h-[54px] w-[54px] items-center justify-center rounded-full border border-[#B9B2A6] md:h-[58px] md:w-[58px]">
           <ChevronRight size={18} />

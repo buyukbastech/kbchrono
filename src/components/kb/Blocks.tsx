@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { arText, t } from "@/lib/kb/ar";
 import type { Product } from "@/lib/commerce/types";
 import type { Group } from "@/lib/kb/taxonomy";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
@@ -97,7 +98,7 @@ export function Chips({ label, items }: { label?: string; items: Array<{ href: s
 }
 
 /** "Choose your model": the 5 biggest models + a sixth "All models" tile. All from panel data. */
-export function ModelTiles({ groups, base, allHref }: { groups: Group[]; base: string; allHref: string }) {
+export function ModelTiles({ groups, base, allHref, locale }: { groups: Group[]; base: string; allHref: string; locale?: string }) {
   const top = groups.slice(0, 5);
   const rest = groups.length - top.length;
   return (
@@ -114,16 +115,16 @@ export function ModelTiles({ groups, base, allHref }: { groups: Group[]; base: s
             style={{ background: "radial-gradient(120% 80% at 50% 30%,#FFFFFF,#EEEBE5 70%)" }}
           >
             <SmartProductImage src={g.cover.coverImage} alt="" className="kb-cut absolute left-[12%] top-5 h-[120px] w-[76%] object-contain md:h-[150px]" />
-            <div className="kb-serif text-[11px] italic text-[var(--kb-gold)]">Discover</div>
-            <div className="kb-serif mt-0.5 px-1 text-center text-[15px] leading-tight md:text-[20px]">{g.label}</div>
+            <div className="kb-serif text-[11px] italic text-[var(--kb-gold)]">{t(locale, "Discover")}</div>
+            <div className="kb-serif mt-0.5 px-1 text-center text-[15px] leading-tight md:text-[20px]">{arText(g.label, locale)}</div>
           </Link>
         ))}
         <Link
           href={allHref}
           className="flex h-[214px] flex-col justify-end rounded-[4px] bg-[#1E3B30] p-3.5 text-[#F3EFE7] md:h-[250px] md:p-5"
         >
-          <div className="kb-serif text-[11px] italic text-[#C9A96E] md:text-[14px]">Discover</div>
-          <div className="kb-serif mt-1 text-[17px] leading-tight md:text-[24px]">All models</div>
+          <div className="kb-serif text-[11px] italic text-[#C9A96E] md:text-[14px]">{t(locale, "Discover")}</div>
+          <div className="kb-serif mt-1 text-[17px] leading-tight md:text-[24px]">{t(locale, "All models")}</div>
           {rest > 0 ? <div className="kb-mono mt-2.5 text-[9px] text-[#C9CFC9] md:text-[10.5px]">+{rest} more →</div> : null}
         </Link>
       </div>

@@ -14,6 +14,7 @@ import { ProductGallery } from "./ProductGallery";
 import { RecentlyViewed, rememberViewed } from "./RecentlyViewed";
 import { track, countForPanel } from "@/lib/track";
 import { usePreview } from "@/lib/preview";
+import { arBrand, arText, t } from "@/lib/kb/ar";
 
 const WA = "905306044763";
 const TR_EN: Record<string, string> = {
@@ -105,13 +106,13 @@ export function ProductView({ product, related, parts }: { product: Product; rel
 
         {/* Info */}
         <div className="px-4 pt-6 text-center md:max-w-[560px] md:flex-1 md:px-0 md:pt-0 md:text-left">
-          <div className="kb-mono text-[9.5px] tracking-[.22em] text-[var(--kb-gold)] md:text-[11.5px]">{product.brand}</div>
-          <h1 className="kb-serif mt-2 text-[25px] leading-tight md:text-[42px]">{displayName(product)}</h1>
+          <div className="kb-mono text-[9.5px] tracking-[.22em] text-[var(--kb-gold)] md:text-[11.5px]">{arBrand(product.brand, locale)}</div>
+          <h1 className="kb-serif mt-2 text-[25px] leading-tight md:text-[42px]">{displayName(product, locale)}</h1>
           {loc.subtitle && !/masterpiece|başyapıt|atelier|atölye|مشغل/i.test(`${loc.subtitle} ${product.subtitle}`) ? <p className="mt-1.5 text-[13px] text-[var(--kb-muted)] md:text-[15px]">{loc.subtitle}</p> : null}
           <div className="mt-3 font-mono text-[20px] md:text-[26px]">{price}</div>
           {!product.priceUsd ? (
             <a href={`https://wa.me/${WA}?text=${waText}`} className="kb-mono mt-2 inline-block text-[10px] underline">
-              Ask on WhatsApp
+              {t(locale, "Ask on WhatsApp")}
             </a>
           ) : null}
 
@@ -130,14 +131,14 @@ export function ProductView({ product, related, parts }: { product: Product; rel
           ) : null}
 
           <div className="mt-5 flex border-y border-[var(--kb-line)]">
-            {["Same-day delivery<br/>Dubai", "Pay on<br/>delivery", "Worldwide<br/>shipping"].map((t) => (
-              <div key={t} className="kb-mono flex-1 border-r border-[var(--kb-line)] px-1 py-3.5 text-center text-[8.5px] leading-relaxed last:border-r-0 md:text-[10px]" dangerouslySetInnerHTML={{ __html: t }} />
+            {["Same-day delivery<br/>Dubai", "Pay on<br/>delivery", "Worldwide<br/>shipping"].map((x) => (
+              <div key={x} className="kb-mono flex-1 border-r border-[var(--kb-line)] px-1 py-3.5 text-center text-[8.5px] leading-relaxed last:border-r-0 md:text-[10px]" dangerouslySetInnerHTML={{ __html: t(locale, x) }} />
             ))}
           </div>
 
           {product.sizes ? (
             <div className="mt-5 text-left">
-              <div className="kb-mono text-[10px]">Size</div>
+              <div className="kb-mono text-[10px]">{t(locale, "Size")}</div>
               <div className="kb-noscroll mt-2.5 flex gap-1.5 overflow-x-auto">
                 {[...product.sizes.in, ...product.sizes.out]
                   .sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b))
@@ -153,23 +154,23 @@ export function ProductView({ product, related, parts }: { product: Product; rel
                     )
                   )}
               </div>
-              {product.sizes.out.length ? <p className="mt-2 text-[12px] text-[var(--kb-muted)]">Grey sizes: tap to ask us on WhatsApp.</p> : null}
+              {product.sizes.out.length ? <p className="mt-2 text-[12px] text-[var(--kb-muted)]">{t(locale, "Grey sizes: tap to ask us on WhatsApp.")}</p> : null}
             </div>
           ) : null}
 
           {/* Desktop buttons (phone has a sticky bar) */}
           <div className="mt-5 hidden gap-2.5 md:flex">
             <a href={`https://wa.me/${WA}?text=${waText}`} className="kb-mono flex h-14 flex-1 items-center justify-center gap-2 bg-[var(--kb-green)] text-[11.5px] text-white">
-              <MessageCircle size={16} /> WhatsApp
+              <MessageCircle size={16} /> {t(locale, "WhatsApp")}
             </a>
             <button type="button" onClick={add} className="kb-mono h-14 flex-1 bg-[var(--kb-ink)] text-[11.5px] text-[#F3EFE7]">
-              Add to bag
+              {t(locale, "Add to bag")}
             </button>
           </div>
 
           {isSilver(product) ? (
             <div className="mt-5 border border-[#D9C9A6] bg-[#F6EFE0] p-4 text-left text-[13px] leading-relaxed">
-              <div className="kb-mono mb-1 text-[10px] text-[var(--kb-gold)]">Also in 18K gold</div>
+              <div className="kb-mono mb-1 text-[10px] text-[var(--kb-gold)]">{t(locale, "Also in 18K gold")}</div>
               This piece is also available in 18K gold with genuine diamonds.{" "}
               <a href={`https://wa.me/${WA}?text=${encodeURIComponent(`Hello, I would like ${product.rawName} in 18K gold with genuine diamonds.\n${url}`)}`} className="underline">
                 Ask on WhatsApp
@@ -179,22 +180,22 @@ export function ProductView({ product, related, parts }: { product: Product; rel
 
           {parts.length ? (
             <div className="mt-7 text-left">
-              <div className="kb-mono text-[10px] text-[var(--kb-gold)]">Personalize</div>
-              <div className="kb-serif mt-1 text-[22px] md:text-[26px]">Make it yours</div>
+              <div className="kb-mono text-[10px] text-[var(--kb-gold)]">{t(locale, "Personalize")}</div>
+              <div className="kb-serif mt-1 text-[22px] md:text-[26px]">{t(locale, "Make it yours")}</div>
               <div className="mt-3 grid grid-cols-2 gap-2.5">
                 {parts.slice(0, 4).map((p) => (
                   <button key={p.id} type="button" onClick={() => setPart(part === p.id ? null : p.id)} className={`relative border p-3 text-left ${part === p.id ? "border-[var(--kb-ink)] bg-white/60" : "border-[var(--kb-line)]"}`}>
                     <span className={`absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center border-[1.5px] border-[var(--kb-ink)] text-[11px] ${part === p.id ? "bg-[var(--kb-ink)] text-white" : ""}`}>{part === p.id ? "✓" : ""}</span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.coverImage} alt="" className="kb-cut h-24 w-full object-contain" />
-                    <div className="kb-serif mt-2 text-[15px] leading-tight">{displayName(p)}</div>
+                    <div className="kb-serif mt-2 text-[15px] leading-tight">{displayName(p, locale)}</div>
                     <div className="mt-1 font-mono text-[12px]">{formatPrice(p.priceUsd, currency)}</div>
                   </button>
                 ))}
               </div>
               {total ? (
                 <div className="mt-4 flex justify-between border-t border-[var(--kb-ink)] pt-3 text-[15px]">
-                  <span>Watch + {displayName(partItem!)}</span>
+                  <span>{t(locale, "Watch")} + {displayName(partItem!, locale)}</span>
                   <span className="font-mono">{total}</span>
                 </div>
               ) : null}
@@ -202,14 +203,14 @@ export function ProductView({ product, related, parts }: { product: Product; rel
           ) : null}
 
           <div className="mt-7 text-left">
-            <div className="kb-mono mb-1 text-[10px] text-[var(--kb-gold)]">The piece</div>
+            <div className="kb-mono mb-1 text-[10px] text-[var(--kb-gold)]">{t(locale, "The piece")}</div>
             {spec
               .filter(([, v]) => v && (locale === "ar" || !/[\u0600-\u06FF]/.test(v)))
               .map(([k, v]) => [k, TR_EN[(v || "").toLowerCase()] || v] as [string, string])
               .map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4 border-b border-[var(--kb-line)] py-3 text-[13.5px] md:text-[14.5px]">
-                  <span className="text-[var(--kb-muted)]">{k}</span>
-                  <span dir="ltr" className="text-right">{v}</span>
+                  <span className="text-[var(--kb-muted)]">{t(locale, k)}</span>
+                  <span dir={locale === "ar" ? "rtl" : "ltr"} className="text-right">{k === "Reference" ? v : t(locale, v) !== v ? t(locale, v) : arText(v, locale)}</span>
                 </div>
               ))}
           </div>
@@ -224,19 +225,19 @@ export function ProductView({ product, related, parts }: { product: Product; rel
           </a> : null}
 
           <div className="mt-6 border border-[var(--kb-line)] bg-white/45 p-4 text-left text-[13.5px] leading-relaxed">
-            <div className="kb-mono mb-1.5 text-[10px]">Delivery &amp; payment</div>
-            Same-day hand delivery in Dubai, Abu Dhabi &amp; Istanbul
+            <div className="kb-mono mb-1.5 text-[10px]">{t(locale, "Delivery & payment")}</div>
+            {t(locale, "Same-day hand delivery in Dubai, Abu Dhabi & Istanbul")}
             <br />
-            Free worldwide express shipping
+            {t(locale, "Free worldwide express shipping")}
             <br />
-            Pay with cash, credit card, payment link, crypto or PayPal
+            {t(locale, "Pay with cash, credit card, payment link, crypto or PayPal")}
           </div>
         </div>
       </div>
 
       {related.length ? (
         <div className="px-3 pt-10 md:px-14 md:pt-16">
-          <div className="kb-mono text-[10px] text-[var(--kb-gold)] md:text-[11px]">You may also like</div>
+          <div className="kb-mono text-[10px] text-[var(--kb-gold)] md:text-[11px]">{t(locale, "You may also like")}</div>
           <div className="kb-serif mt-1 text-[22px] md:text-[34px]">More from {product.brand}</div>
           <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-3.5">
             {related.slice(0, 4).map((p) => (
@@ -251,10 +252,10 @@ export function ProductView({ product, related, parts }: { product: Product; rel
       {/* Phone: sticky buttons */}
       <div className="fixed bottom-0 left-0 right-0 z-40 flex gap-2 bg-[var(--kb-bg)] px-3 py-2.5 md:hidden">
         <a href={`https://wa.me/${WA}?text=${waText}`} className="kb-mono flex h-12 flex-1 items-center justify-center gap-2 bg-[var(--kb-green)] text-[10.5px] text-white">
-          <MessageCircle size={15} /> WhatsApp
+          <MessageCircle size={15} /> {t(locale, "WhatsApp")}
         </a>
         <button type="button" onClick={add} className="kb-mono h-12 flex-1 bg-[var(--kb-ink)] text-[10.5px] text-[#F3EFE7]">
-          Add to bag
+          {t(locale, "Add to bag")}
         </button>
       </div>
     </div>

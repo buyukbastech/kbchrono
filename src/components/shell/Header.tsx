@@ -9,6 +9,7 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { useStage } from "@/components/providers/StageProvider";
 import { brandsIn, deptByWorld, DEPTS, modelsIn, slugify } from "@/lib/kb/taxonomy";
 import { formatPrice } from "@/lib/currency";
+import { arBrand, arText, t } from "@/lib/kb/ar";
 
 const SERVICES = [
   ["Request a piece", "https://wa.me/905306044763"],
@@ -33,7 +34,7 @@ export function Header() {
     setHover(null);
   }, [pathname]);
 
-  const nav = DEPTS.map((d) => ({ ...d, href: `/${locale}/${d.slug}` }));
+  const nav = DEPTS.map((d) => ({ ...d, title: locale === "ar" ? d.ar : d.title, href: `/${locale}/${d.slug}` }));
 
   const menuData = useMemo(() => {
     const out: Record<string, { brands: string[]; models: Array<[string, string]> }> = {};
@@ -112,7 +113,7 @@ export function Header() {
       {hover && menuData[hover] ? (
         <div className="absolute left-0 right-0 top-20 hidden lg:flex border-b border-[var(--kb-line)] bg-[var(--kb-bg)] px-14 pb-10 pt-8 shadow-[0_30px_60px_-30px_rgba(0,0,0,.35)] lg:gap-14">
           <div className="w-60">
-            <div className="kb-mono mb-2.5 text-[10.5px] text-[var(--kb-gold)]">Shop</div>
+            <div className="kb-mono mb-2.5 text-[10.5px] text-[var(--kb-gold)]">{t(locale, "Shop")}</div>
             {nav.map((n) => (
               <Link key={n.slug} href={n.href} className="kb-serif flex justify-between border-b border-[var(--kb-line)] py-2 text-[17px]">
                 {n.title} <ChevronRight size={14} className="text-[#8A8378]" />
@@ -120,18 +121,18 @@ export function Header() {
             ))}
           </div>
           <div className="w-44">
-            <div className="kb-mono mb-2.5 text-[10.5px] text-[var(--kb-gold)]">Brands</div>
+            <div className="kb-mono mb-2.5 text-[10.5px] text-[var(--kb-gold)]">{t(locale, "Brands")}</div>
             {menuData[hover].brands.map((b) => (
               <Link key={b} href={`/${locale}/${hover}/${slugify(b)}`} className="block py-2 text-[15px]">
-                {b}
+                {arBrand(b, locale)}
               </Link>
             ))}
           </div>
           <div className="w-44">
-            <div className="kb-mono mb-2.5 text-[10.5px] text-[var(--kb-gold)]">Models</div>
+            <div className="kb-mono mb-2.5 text-[10.5px] text-[var(--kb-gold)]">{t(locale, "Models")}</div>
             {menuData[hover].models.map(([m, href]) => (
               <Link key={href} href={href} className="block py-2 text-[15px]">
-                {m}
+                {arText(m, locale)}
               </Link>
             ))}
           </div>
@@ -151,8 +152,8 @@ export function Header() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.coverImage} alt="" className="kb-cut mx-auto h-32 w-[70%] object-contain py-3" />
                   <div className="border-t border-[var(--kb-line)] px-3 py-2.5">
-                    <div className="kb-mono text-[9px] text-[var(--kb-gold)]">{p.brand}</div>
-                    <div className="kb-serif truncate text-[14px]">{p.rawName}</div>
+                    <div className="kb-mono text-[9px] text-[var(--kb-gold)]">{arBrand(p.brand, locale)}</div>
+                    <div className="kb-serif truncate text-[14px]">{arText(p.rawName, locale)}</div>
                     <div className="font-mono text-[11.5px]">{formatPrice(p.priceUsd, currency)}</div>
                   </div>
                 </Link>
@@ -199,7 +200,7 @@ export function Header() {
                 ? DEPTS.flatMap((d) =>
                     (menuData[d.slug]?.brands || []).map((b) => (
                       <Link key={d.slug + b} href={`/${locale}/${d.slug}/${slugify(b)}`} className="flex justify-between border-b border-[var(--kb-line)] py-4 text-[16px]">
-                        {b} <span className="kb-mono text-[9px] text-[var(--kb-muted)]">{d.title}</span>
+                        {arBrand(b, locale)} <span className="kb-mono text-[9px] text-[var(--kb-muted)]">{locale === "ar" ? d.ar : d.title}</span>
                       </Link>
                     ))
                   )
@@ -216,7 +217,7 @@ export function Header() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.coverImage} alt="" className="kb-cut mx-auto h-28 w-[75%] object-contain py-3" />
                 <div className="border-t border-[var(--kb-line)] px-2.5 py-2">
-                  <div className="kb-serif truncate text-[13px]">{p.rawName}</div>
+                  <div className="kb-serif truncate text-[13px]">{arText(p.rawName, locale)}</div>
                   <div className="font-mono text-[11px]">{formatPrice(p.priceUsd, currency)}</div>
                 </div>
               </Link>

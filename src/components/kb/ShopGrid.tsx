@@ -1,6 +1,8 @@
 "use client";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useLocale } from "next-intl";
+import { arBrand, arText, t } from "@/lib/kb/ar";
 import { SlidersHorizontal, X } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { accCatOf, ACC_CATS, brandOf, filterFor, genderOf, modelOf, type DeptSlug } from "@/lib/kb/taxonomy";
@@ -76,7 +78,8 @@ function ShopGridInner({
   // department pages: the Men / Women / Gold / Silver… choice is read here, so the page itself can be pre-built
 
   const products = useMemo(() => (dept ? filterFor(dept, forParam, allProducts) : allProducts), [dept, forParam, allProducts]);
-  const label = dept && forParam && forParam !== "shoes" ? `${forParam.toUpperCase()} · ${baseLabel}` : baseLabel;
+  const locale = useLocale();
+  const label = dept && forParam && forParam !== "shoes" ? `${t(locale, forParam.charAt(0).toUpperCase() + forParam.slice(1)).toUpperCase()} · ${baseLabel}` : baseLabel;
 
   const [sel, setSel] = useState<Partial<Record<FacetKey, string[]>>>(initial);
   const [sort, setSort] = useState<Sort>("mixed");
@@ -129,7 +132,7 @@ function ShopGridInner({
     <div>
       {(Object.keys(options) as FacetKey[]).map((k) => (
         <div key={k} className="border-b border-[var(--kb-line)] py-4">
-          <div className="kb-mono text-[10.5px]">{FACET_TITLE[k]}</div>
+          <div className="kb-mono text-[10.5px]">{t(locale, FACET_TITLE[k])}</div>
           {options[k]!.map(([v, n]) => {
             const on = sel[k]?.includes(v);
             return (
@@ -140,7 +143,7 @@ function ShopGridInner({
                 className="mt-3 flex w-full items-center gap-2.5 text-left text-[14px]"
               >
                 <span className={`h-3.5 w-3.5 border border-[var(--kb-ink)] ${on ? "bg-[var(--kb-ink)]" : ""}`} />
-                <span className="flex-1">{v}</span>
+                <span className="flex-1">{k === "brand" ? arBrand(v, locale) : arText(t(locale, v), locale)}</span>
                 <span className="font-mono text-[11px] text-[var(--kb-muted)]">{n}</span>
               </button>
             );
@@ -156,8 +159,8 @@ function ShopGridInner({
       onChange={(e) => setSort(e.target.value as Sort)}
       className="kb-mono cursor-pointer bg-transparent text-[10.5px] outline-none"
     >
-      <option value="mixed">Featured</option>
-      <option value="newest">Newest</option>
+      <option value="mixed">{t(locale, "Featured")}</option>
+      <option value="newest">{t(locale, "Newest")}</option>
       <option value="low">Price ↑</option>
       <option value="high">Price ↓</option>
     </select>
@@ -167,13 +170,13 @@ function ShopGridInner({
     <section id="shop" className="mt-6 scroll-mt-20 md:mt-10 md:flex md:gap-10 md:scroll-mt-32 md:px-14">
       {/* Desktop: filter always open on the left */}
       <aside className="hidden w-60 flex-none md:block">
-        <div className="kb-mono border-b border-[var(--kb-ink)] pb-1.5 text-[11px]">Filter</div>
+        <div className="kb-mono border-b border-[var(--kb-ink)] pb-1.5 text-[11px]">{t(locale, "Filter")}</div>
         {Filters}
       </aside>
       {/* Mobile: filter bar opens a sheet */}
       <div className="flex h-[54px] items-center justify-between border-y border-[#D6D1C7] px-4 md:hidden">
         <button type="button" onClick={() => setSheet(true)} className="kb-mono flex items-center gap-2 text-[11px]">
-          <SlidersHorizontal size={15} strokeWidth={1.5} /> Filter
+          <SlidersHorizontal size={15} strokeWidth={1.5} /> {t(locale, "Filter")}
         </button>
         <span className="kb-mono text-[10px] text-[var(--kb-muted)]">
           {list.length} {label}
@@ -189,7 +192,7 @@ function ShopGridInner({
         </div>
         {dept && !products.length ? (
           <div className="px-6 py-20 text-center">
-            <div className="kb-serif text-[34px]">Coming soon</div>
+            <div className="kb-serif text-[34px]">{t(locale, "Coming soon")}</div>
             <p className="mt-2 text-[14px] text-[var(--kb-muted)]">New pieces arrive shortly. Ask us on WhatsApp for a piece.</p>
           </div>
         ) : null}
@@ -205,7 +208,7 @@ function ShopGridInner({
               onClick={() => setLimit((l) => l + pageSize)}
               className="kb-mono border border-[var(--kb-ink)] px-8 py-4 text-[11px]"
             >
-              Show more · {list.length - limit}
+              {t(locale, "Show more")} · {list.length - limit}
             </button>
           </div>
         ) : null}
@@ -217,7 +220,7 @@ function ShopGridInner({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <span className="kb-serif text-[24px]">Filter</span>
+              <span className="kb-serif text-[24px]">{t(locale, "Filter")}</span>
               <button type="button" aria-label="Close" onClick={() => setSheet(false)}>
                 <X size={20} />
               </button>
@@ -228,7 +231,7 @@ function ShopGridInner({
               onClick={() => setSheet(false)}
               className="kb-mono mt-5 h-12 w-full bg-[var(--kb-ink)] text-[11px] text-[#F3EFE7]"
             >
-              Show {list.length}
+              {t(locale, "Show")} {list.length}
             </button>
           </div>
         </div>

@@ -7,6 +7,7 @@ import { useStage } from "@/components/providers/StageProvider";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { cardSize, tightCover } from "@/lib/commerce/coverFix";
 import { Price } from "./Price";
+import { arBrand, arText } from "@/lib/kb/ar";
 
 export function productHref(locale: string, p: Product) {
   return `/${locale}/watch/${p.legacySlug || p.slug}`;
@@ -14,9 +15,10 @@ export function productHref(locale: string, p: Product) {
 
 const plain = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 /** Name without the brand in front (the brand is shown above it); "Hermes" and "Hermès" count as the same. */
-export function displayName(p: Product) {
+export function displayName(p: Product, locale?: string) {
   const n = p.rawName || p.name;
-  return p.brand && plain(n).startsWith(plain(p.brand)) ? n.slice(p.brand.length).trim() : n;
+  const short = p.brand && plain(n).startsWith(plain(p.brand)) ? n.slice(p.brand.length).trim() : n;
+  return arText(short, locale);
 }
 
 export function ProductCard({ p, tag }: { p: Product; tag?: string }) {
@@ -56,8 +58,8 @@ export function ProductCard({ p, tag }: { p: Product; tag?: string }) {
           )}
         </div>
         <div className="border-t border-[var(--kb-line)] px-3 pb-4 pt-3 md:px-4">
-          <div className="kb-mono text-[9px] text-[var(--kb-gold)] md:text-[10px]">{p.brand}</div>
-          <div className="kb-serif mt-1.5 truncate text-[14px] md:text-[17px]">{displayName(p)}</div>
+          <div className="kb-mono text-[9px] text-[var(--kb-gold)] md:text-[10px]">{arBrand(p.brand, locale)}</div>
+          <div className="kb-serif mt-1.5 truncate text-[14px] md:text-[17px]">{displayName(p, locale)}</div>
           <Price usd={p.priceUsd} className="mt-1.5 block font-mono text-[12px] md:text-[13px]" />
         </div>
       </Link>

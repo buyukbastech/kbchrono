@@ -1,5 +1,6 @@
 import type { Product } from "@/lib/commerce/types";
 import { lite } from "@/lib/commerce/lite";
+import { arBrand, arText, t } from "@/lib/kb/ar";
 import {
   ACC_CATS,
   accCatOf,
@@ -56,14 +57,14 @@ export function DeptView({
   let halves: Parameters<typeof Halves>[0]["items"] = [];
   if (dept === "jewellery") {
     halves = [
-      { href: `${base}?for=gold#shop`, img: fixedImg(products, dept, "gold") || pick(products, (p) => !isSilver(p) && /love|clou/i.test(p.rawName)), k: "Fine jewellery", t: "18K Gold & Diamond", ar: "ذهب عيار ١٨", bg: "#F4EDE0" },
-      { href: `${base}?for=silver#shop`, img: fixedImg(products, dept, "silver") || pick(products, isSilver), k: "Everyday", t: "925 Silver", ar: "فضة ٩٢٥", bg: "#E4E7EE" },
+      { href: `${base}?for=gold#shop`, img: fixedImg(products, dept, "gold") || pick(products, (p) => !isSilver(p) && /love|clou/i.test(p.rawName)), k: t(locale, "Fine jewellery"), t: t(locale, "18K Gold & Diamond"), ar: "ذهب عيار ١٨", bg: "#F4EDE0" },
+      { href: `${base}?for=silver#shop`, img: fixedImg(products, dept, "silver") || pick(products, isSilver), k: t(locale, "Everyday"), t: t(locale, "925 Silver"), ar: "فضة ٩٢٥", bg: "#E4E7EE" },
     ];
   } else if (dept !== "accessories" && dept !== "personalization") {
     const her = dept === "collections" ? 1 : 0;
     const H = [
-      { href: `${base}?for=men#shop`, img: fixedImg(products, dept, "men") || pick(products, (p) => genderOf(p) === "men"), k: "For him", t: "Men", ar: "للرجال", bg: "#DCE3EC" },
-      { href: `${base}?for=women#shop`, img: fixedImg(products, dept, "women") || pick(products, (p) => genderOf(p) === "women"), k: "For her", t: "Women", ar: "للنساء", bg: "#F2DDE2" },
+      { href: `${base}?for=men#shop`, img: fixedImg(products, dept, "men") || pick(products, (p) => genderOf(p) === "men"), k: t(locale, "For him"), t: t(locale, "Men"), ar: "للرجال", bg: "#DCE3EC" },
+      { href: `${base}?for=women#shop`, img: fixedImg(products, dept, "women") || pick(products, (p) => genderOf(p) === "women"), k: t(locale, "For her"), t: t(locale, "Women"), ar: "للنساء", bg: "#F2DDE2" },
     ];
     halves = her ? H : [H[1], H[0]];
   }
@@ -73,7 +74,7 @@ export function DeptView({
 
   return (
     <div className="kb pb-16">
-      <Title top={`${products.length} PIECES`} big={d.title} sub={d.sub} />
+      <Title top={`${products.length} ${t(locale, "PIECES")}`} big={locale === "ar" ? d.ar : d.title} sub={t(locale, d.sub)} />
       {dept === "accessories" ? (
         <AccessoryTiles products={products} base={base} />
       ) : (
@@ -83,18 +84,18 @@ export function DeptView({
         <ForTabs base={base} shoes={products.filter((p) => !isClothing(p)).length} />
       ) : null}
       {brands.length > 1 ? (
-        <Bubbles items={brands.map((b) => ({ href: `${base}/${slugify(b.label)}`, img: b.cover.coverImage, label: b.label }))} />
+        <Bubbles items={brands.map((b) => ({ href: `${base}/${slugify(b.label)}`, img: b.cover.coverImage, label: arBrand(b.label, locale) }))} />
       ) : null}
       {models.length > 1 ? (
         <Chips
-          label="Models"
+          label={t(locale, "Models")}
           items={[
-            { href: base, label: "All models", on: true },
-            ...models.map((m) => ({ href: `${base}/${slugify(brandOf(m.cover))}/${m.key}`, label: m.label })),
+            { href: base, label: t(locale, "All models"), on: true },
+            ...models.map((m) => ({ href: `${base}/${slugify(brandOf(m.cover))}/${m.key}`, label: arText(m.label, locale) })),
           ]}
         />
       ) : null}
-      <ShopGrid dept={dept} products={list.map(lite)} facets={facets} label={word} />
+      <ShopGrid dept={dept} products={list.map(lite)} facets={facets} label={t(locale, word)} />
       <WhatsAppBand />
     </div>
   );
@@ -108,7 +109,7 @@ export function BrandView({ dept, brand, products, locale }: { dept: DeptSlug; b
   const travel = brand === "Travel";
   return (
     <div className="kb pb-16">
-      <Crumbs items={[["Home", `/${locale}`], [d.title, `/${locale}/${dept}`], [brand]]} />
+      <Crumbs items={[[t(locale, "Home"), `/${locale}`], [locale === "ar" ? d.ar : d.title, `/${locale}/${dept}`], [brand]]} />
       {travel ? (
         <div className="px-4 pt-6 text-center md:pt-8">
           <div className="kb-mono text-[10px] tracking-[.28em] text-[var(--kb-gold)] md:text-[12px]">The art of travel</div>
@@ -120,17 +121,17 @@ export function BrandView({ dept, brand, products, locale }: { dept: DeptSlug; b
         </div>
       ) : (
         <div className="px-4 pt-3 md:px-14 md:pt-4">
-          <h1 className="kb-serif text-[40px] md:text-[64px]">{brand}</h1>
+          <h1 className="kb-serif text-[40px] md:text-[64px]">{arBrand(brand, locale)}</h1>
           <p className="mt-1 text-[13px] text-[var(--kb-muted)] md:text-[15px]">
-            {products.length} pieces · same-day delivery in Dubai
+            {products.length} {t(locale, "pieces · same-day delivery in Dubai")}
           </p>
         </div>
       )}
-      {models.length > 1 ? <ModelTiles groups={models} base={base} allHref={`${base}/models`} /> : null}
+      {models.length > 1 ? <ModelTiles groups={models} base={base} allHref={`${base}/models`} locale={locale} /> : null}
       {models.length > 5 ? (
-        <Chips label="More" items={models.slice(5, 11).map((m) => ({ href: `${base}/${m.key}`, label: m.label }))} />
+        <Chips label="More" items={models.slice(5, 11).map((m) => ({ href: `${base}/${m.key}`, label: arText(m.label, locale) }))} />
       ) : null}
-      <ShopGrid products={products.map(lite)} facets={["model", "color", "material"]} label="PIECES" />
+      <ShopGrid products={products.map(lite)} facets={["model", "color", "material"]} label={t(locale, "PIECES")} />
       <WhatsAppBand />
     </div>
   );
@@ -140,13 +141,13 @@ export function ModelView({ dept, brand, model, products, locale }: { dept: Dept
   const d = deptBySlug(dept)!;
   return (
     <div className="kb pb-16">
-      <Crumbs items={[["Home", `/${locale}`], [d.title, `/${locale}/${dept}`], [brand, `/${locale}/${dept}/${slugify(brand)}`], [model]]} />
+      <Crumbs items={[[t(locale, "Home"), `/${locale}`], [locale === "ar" ? d.ar : d.title, `/${locale}/${dept}`], [brand, `/${locale}/${dept}/${slugify(brand)}`], [model]]} />
       <div className="px-4 pt-3 md:px-14 md:pt-4">
         <div className="kb-mono text-[10px] text-[var(--kb-gold)] md:text-[11px]">{brand}</div>
-        <h1 className="kb-serif mt-1 text-[40px] md:text-[64px]">{model}</h1>
-        <p className="mt-1 text-[13px] text-[var(--kb-muted)] md:text-[15px]">{products.length} pieces</p>
+        <h1 className="kb-serif mt-1 text-[40px] md:text-[64px]">{arText(model, locale)}</h1>
+        <p className="mt-1 text-[13px] text-[var(--kb-muted)] md:text-[15px]">{products.length} {t(locale, "pieces")}</p>
       </div>
-      <ShopGrid products={products.map(lite)} facets={["color", "material"]} label="PIECES" />
+      <ShopGrid products={products.map(lite)} facets={["color", "material"]} label={t(locale, "PIECES")} />
       <WhatsAppBand title={`Not the ${model} you want?`} text={`We source any ${model} for you.`} />
     </div>
   );
@@ -158,7 +159,7 @@ export function AllModelsView({ dept, brand, products, locale }: { dept: DeptSlu
   const models = modelsIn(products);
   return (
     <div className="kb pb-16">
-      <Crumbs items={[["Home", `/${locale}`], [d.title, `/${locale}/${dept}`], [brand, base], ["All models"]]} />
+      <Crumbs items={[[t(locale, "Home"), `/${locale}`], [locale === "ar" ? d.ar : d.title, `/${locale}/${dept}`], [brand, base], ["All models"]]} />
       <div className="px-4 pt-3 md:px-14">
         <h1 className="kb-serif text-[36px] md:text-[56px]">All {brand} models</h1>
       </div>
@@ -187,18 +188,18 @@ export function AccCategoryView({ cat, products, locale }: { cat: string; produc
   const models = modelsIn(products).slice(0, 10);
   return (
     <div className="kb pb-16">
-      <Crumbs items={[["Home", `/${locale}`], ["Accessories", `/${locale}/accessories`], [c.title]]} />
-      <Title top={`${products.length} PIECES`} big={c.title} sub="Same-day delivery in Dubai, Abu Dhabi & Istanbul" />
+      <Crumbs items={[[t(locale, "Home"), `/${locale}`], [t(locale, "Accessories"), `/${locale}/accessories`], [t(locale, c.title)]]} />
+      <Title top={`${products.length} ${t(locale, "PIECES")}`} big={t(locale, c.title)} sub={t(locale, "Same-day delivery in Dubai, Abu Dhabi & Istanbul")} />
       {brands.length > 1 ? (
-        <Bubbles items={brands.map((b) => ({ href: `${base}/${slugify(b.label)}`, img: b.cover.coverImage, label: b.label }))} />
+        <Bubbles items={brands.map((b) => ({ href: `${base}/${slugify(b.label)}`, img: b.cover.coverImage, label: arBrand(b.label, locale) }))} />
       ) : null}
       {models.length > 1 ? (
         <Chips
-          label="Models"
-          items={[{ href: base, label: "All models", on: true }, ...models.map((m) => ({ href: `/${locale}/accessories/${slugify(brandOf(m.cover))}/${m.key}`, label: m.label }))]}
+          label={t(locale, "Models")}
+          items={[{ href: base, label: t(locale, "All models"), on: true }, ...models.map((m) => ({ href: `/${locale}/accessories/${slugify(brandOf(m.cover))}/${m.key}`, label: arText(m.label, locale) }))]}
         />
       ) : null}
-      <ShopGrid products={products.map(lite)} facets={["brand", "model", "color"]} label="PIECES" />
+      <ShopGrid products={products.map(lite)} facets={["brand", "model", "color"]} label={t(locale, "PIECES")} />
       <WhatsAppBand />
     </div>
   );
