@@ -38,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const product of products) {
     for (const locale of routing.locales) {
       entries.push({
-        url: `${BASE}/${locale}/watch/${product.slug}`,
+        url: `${BASE}/${locale}/watch/${product.legacySlug || product.slug}`,
         lastModified: now,
         changeFrequency: "weekly",
         priority: 0.7,

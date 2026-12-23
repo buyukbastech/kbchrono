@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { commerce } from "@/lib/commerce";
 import { ProductView } from "@/components/kb/ProductView";
-import { modelOf } from "@/lib/kb/taxonomy";
+import { deptByWorld, modelOf } from "@/lib/kb/taxonomy";
+import { lite } from "@/lib/commerce/lite";
+import { absUrl, productPath, productSeo } from "@/lib/kb/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -16,22 +18,24 @@ export async function generateMetadata({
   const product = await commerce.getProductBySlug(slug);
   if (!product) return { title: "Piece Not Found" };
 
+  const seo = productSeo(product, locale);
+  const path = (l: string) => productPath(l, product);
+  const image = absUrl(product.coverImage);
   return {
-    title: `${product.name} (${product.reference})`,
-    description: `${product.subtitle}. ${product.description}`.slice(0, 160),
+    title: seo.title,
+    description: seo.description,
     alternates: {
-      canonical: `/${locale}/watch/${product.slug}`,
-      languages: {
-        en: `/en/watch/${product.slug}`,
-        ar: `/ar/watch/${product.slug}`,
-        tr: `/tr/watch/${product.slug}`,
-      },
+      canonical: path(locale),
+      languages: { en: path("en"), ar: path("ar"), tr: path("tr"), "x-default": path("en") },
     },
     openGraph: {
-      title: `${product.name} | kbchrono`,
-      description: product.subtitle,
-      images: [{ url: product.coverImage.startsWith("/") ? `https://www.kbchrono.com${product.coverImage}` : product.coverImage, alt: product.name }],
+      title: `${seo.title} | kbchrono`,
+      description: seo.description,
+      url: absUrl(path(locale)),
+      type: "website",
+      images: [{ url: image, alt: seo.name }],
     },
+    twitter: { card: "summary_large_image", title: seo.title, description: seo.description, images: [image] },
   };
 }
 
@@ -52,20 +56,25 @@ export default async function ProductPage({
 
   const related = all
     .filter((p) => p.id !== product.id && p.world === product.world && p.brand === product.brand)
-    .slice(0, 8);
+    .slice(0, 8)
+    .map(lite);
   const model = modelOf(product).toLowerCase();
   const parts =
     product.world === "collections"
-      ? all.filter((p) => p.world === "personalization" && (p.rawName || "").toLowerCase().includes(model)).slice(0, 4)
+      ? all.filter((p) => p.world === "personalization" && (p.rawName || "").toLowerCase().includes(model)).slice(0, 4).map(lite)
       : [];
+  const seo = productSeo(product, locale);
+  const url = absUrl(productPath(locale, product));
+  const dept = deptByWorld(product.world);
 
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.name,
+    name: seo.name,
     sku: product.reference,
-    description: product.description,
-    image: [product.coverImage, ...product.galleryImages.slice(0, 3)],
+    description: seo.description,
+    image: [product.coverImage, ...product.galleryImages.slice(0, 4)].map(absUrl),
+    url,
     brand: { "@type": "Brand", name: product.brand || "kbchrono" },
     offers: product.priceUsd
       ? {
@@ -73,7 +82,9 @@ export default async function ProductPage({
           priceCurrency: "USD",
           price: product.priceUsd,
           availability: "https://schema.org/InStock",
-          url: `https://www.kbchrono.com/${locale}/watch/${product.slug}`,
+          itemCondition: "https://schema.org/NewCondition",
+          url,
+          seller: { "@type": "Organization", name: "KBCHRONO" },
         }
       : undefined,
   };
@@ -83,8 +94,8 @@ export default async function ProductPage({
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "kbchrono", item: `https://www.kbchrono.com/${locale}` },
-      { "@type": "ListItem", position: 2, name: product.worldLabel, item: `https://www.kbchrono.com/${locale}/${product.world}` },
-      { "@type": "ListItem", position: 3, name: product.name, item: `https://www.kbchrono.com/${locale}/watch/${product.slug}` },
+      { "@type": "ListItem", position: 2, name: dept?.title || product.worldLabel, item: `https://www.kbchrono.com/${locale}/${dept?.slug || product.world}` },
+      { "@type": "ListItem", position: 3, name: seo.name, item: url },
     ],
   };
 

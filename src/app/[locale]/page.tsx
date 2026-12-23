@@ -41,8 +41,40 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const fresh = all.filter((p) => p.world === "collections" && p.priceUsd).slice(0, 4);
   const bg = ["#E7E3DC", "#E9E2D6", "#E6E4E0", "#E3E0D8", "#E8E5DF"];
 
+  const orgJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://www.kbchrono.com/#org",
+        name: "KBCHRONO",
+        url: "https://www.kbchrono.com",
+        telephone: "+905306044763",
+        email: "info@kbchrono.com",
+        sameAs: ["https://www.instagram.com/chrono.kb", "https://www.tiktok.com/@chrono.kb", "https://www.youtube.com/@kunbrand.official"],
+      },
+      {
+        "@type": "Store",
+        name: "KBCHRONO Dubai",
+        parentOrganization: { "@id": "https://www.kbchrono.com/#org" },
+        address: { "@type": "PostalAddress", streetAddress: "Nobles Tower, Business Bay", addressLocality: "Dubai", addressCountry: "AE" },
+        telephone: "+905306044763",
+        url: "https://www.kbchrono.com",
+      },
+      {
+        "@type": "Store",
+        name: "KBCHRONO Istanbul",
+        parentOrganization: { "@id": "https://www.kbchrono.com/#org" },
+        address: { "@type": "PostalAddress", streetAddress: "Vezirköşkü Sokak, Bebek", addressLocality: "Istanbul", addressCountry: "TR" },
+        telephone: "+905306044763",
+        url: "https://www.kbchrono.com",
+      },
+    ],
+  };
+
   return (
     <div className="kb">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
       <KbHero slides={slides} />
       <section className="px-3 pt-12 md:px-14 md:pt-[70px]">
         <div className="flex items-end justify-between">

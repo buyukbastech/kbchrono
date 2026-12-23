@@ -1,4 +1,5 @@
 import type { Product } from "@/lib/commerce/types";
+import { lite } from "@/lib/commerce/lite";
 import {
   ACC_CATS,
   accCatOf,
@@ -113,7 +114,7 @@ export function DeptView({
           <p className="mt-2 text-[14px] text-[var(--kb-muted)]">Clothing arrives shortly. Ask us on WhatsApp for a piece.</p>
         </div>
       ) : (
-        <ShopGrid products={list} facets={facets} label={filter && !["shoes"].includes(filter) ? `${filter.toUpperCase()} · ${word}` : word} />
+        <ShopGrid products={list.map(lite)} facets={facets} label={filter && !["shoes"].includes(filter) ? `${filter.toUpperCase()} · ${word}` : word} />
       )}
       <WhatsAppBand />
     </div>
@@ -150,7 +151,7 @@ export function BrandView({ dept, brand, products, locale }: { dept: DeptSlug; b
       {models.length > 5 ? (
         <Chips label="More" items={models.slice(5, 11).map((m) => ({ href: `${base}/${m.key}`, label: m.label }))} />
       ) : null}
-      <ShopGrid products={products} facets={["model", "color", "material"]} label="PIECES" />
+      <ShopGrid products={products.map(lite)} facets={["model", "color", "material"]} label="PIECES" />
       <WhatsAppBand />
     </div>
   );
@@ -166,7 +167,7 @@ export function ModelView({ dept, brand, model, products, locale }: { dept: Dept
         <h1 className="kb-serif mt-1 text-[40px] md:text-[64px]">{model}</h1>
         <p className="mt-1 text-[13px] text-[var(--kb-muted)] md:text-[15px]">{products.length} pieces</p>
       </div>
-      <ShopGrid products={products} facets={["color", "material"]} label="PIECES" />
+      <ShopGrid products={products.map(lite)} facets={["color", "material"]} label="PIECES" />
       <WhatsAppBand title={`Not the ${model} you want?`} text={`We source any ${model} for you.`} />
     </div>
   );
