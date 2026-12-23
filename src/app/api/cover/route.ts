@@ -54,6 +54,24 @@ export async function GET(req: Request) {
       }
     }
   }
+  // recolor: turn a coloured strap into white rubber (same watch, other strap colour); only hues h0..h1 in the given rows
+  for (const rc of fx.recolor || []) {
+    for (const [ra, rb] of rc.rows) {
+      for (let y = Math.round(ra * H); y < Math.round(rb * H); y++)
+        for (let x = 0; x < IW; x++) {
+          const i = (y * IW + x) * C, r = data[i], g = data[i + 1], b2 = data[i + 2];
+          const mx = Math.max(r, g, b2), mn = Math.min(r, g, b2);
+          if (mx === 0 || (mx - mn) / mx < 0.05) continue;
+          const d = mx - mn;
+          let hue = mx === r ? ((g - b2) / d) * 60 : mx === g ? ((b2 - r) / d) * 60 + 120 : ((r - g) / d) * 60 + 240;
+          if (hue < 0) hue += 360;
+          const inRange = rc.h0 <= rc.h1 ? hue >= rc.h0 && hue <= rc.h1 : hue >= rc.h0 || hue <= rc.h1;
+          if (!inRange) continue;
+          const v = Math.round(Math.max(196, Math.min(250, 252 - Math.max(0, (rc.top ?? 245) - mx) * (rc.k ?? 0.5))));
+          data[i] = data[i + 1] = data[i + 2] = v;
+        }
+    }
+  }
   // clone: cover a mark with the texture dy rows above it, rects as fractions [x0,y0,x1,y1,dy]
   for (const [a, bb, c, d, dy] of fx.clone || []) {
     const off = Math.round(dy * H);
