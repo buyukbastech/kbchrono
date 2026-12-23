@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { localizeProduct } from "@/lib/commerce/localize";
 import { useLocale } from "next-intl";
-import { Heart, MessageCircle } from "lucide-react";
+import { Bell, Heart, MessageCircle, Play } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
@@ -11,6 +11,9 @@ import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { brandOf, deptByWorld, isSilver, modelOf, slugify } from "@/lib/kb/taxonomy";
 import { Crumbs } from "./Blocks";
 import { ProductCard, displayName } from "./ProductCard";
+import { ProductVideo, videoEmbed } from "./ProductVideo";
+import { RecentlyViewed, rememberViewed } from "./RecentlyViewed";
+import { track, countForPanel } from "@/lib/track";
 
 const WA = "905306044763";
 const TR_EN: Record<string, string> = {
@@ -25,8 +28,15 @@ export function ProductView({ product, related, parts }: { product: Product; rel
   const { currency, addToBag, wishlist, toggleWishlist, setBagOpen } = useStage();
   const studio = useMemo(() => [product.coverImage, ...product.galleryImages.slice(0, 4)].filter(Boolean), [product]);
   const real = useMemo(() => product.galleryImages.slice(4), [product]);
-  const [tab, setTab] = useState<"studio" | "real">("studio");
-  const shots = tab === "studio" ? studio : real;
+  // preview deployments only: ?video=<link> shows how a product video looks before one is added in the panel
+  const [demoVideo, setDemoVideo] = useState<string | undefined>();
+  useEffect(() => {
+    if (window.location.hostname.endsWith(".vercel.app")) setDemoVideo(new URLSearchParams(window.location.search).get("video") || undefined);
+  }, []);
+  const video = product.video || demoVideo;
+  const hasVideo = !!(video && videoEmbed(video));
+  const [tab, setTab] = useState<"studio" | "real" | "video">("studio");
+  const shots = tab === "studio" ? studio : tab === "real" ? real : [];
   const [idx, setIdx] = useState(0);
   const [size, setSize] = useState<string | null>(product.sizes?.in[0] || null);
   const [part, setPart] = useState<string | null>(null);
@@ -40,6 +50,17 @@ export function ProductView({ product, related, parts }: { product: Product; rel
   const loc = localizeProduct(product, locale);
   const [url, setUrl] = useState(`https://www.kbchrono.com/${locale}/watch/${product.legacySlug || product.slug}`);
   useEffect(() => setUrl(window.location.href.split("?")[0]), []);
+  useEffect(() => {
+    rememberViewed(product, displayName(product));
+    countForPanel(product.id, "view");
+    track("ViewContent", { content_ids: [product.id], content_name: product.rawName, content_type: "product", value: product.priceUsd || undefined, currency: "USD" });
+  }, [product]);
+  const add = () => {
+    addToBag(product, product.scene, size || undefined, 1);
+    setBagOpen(true);
+    track("AddToCart", { content_ids: [product.id], content_name: product.rawName, content_type: "product", value: product.priceUsd || undefined, currency: "USD" });
+  };
+  const notifyHref = `https://wa.me/${WA}?text=${encodeURIComponent(`Hello KBCHRONO, please let me know when new colours or new pieces of ${model || product.rawName} arrive.\n${url}`)}`;
   const waText = encodeURIComponent(
     `Hello KBCHRONO, I would like to order:\n${product.rawName}${size ? `\nSize: ${size}` : ""}${partItem ? `\n+ ${partItem.rawName}` : ""}\n${price}\n${url}`
   );
@@ -58,7 +79,7 @@ export function ProductView({ product, related, parts }: { product: Product; rel
   ];
 
   return (
-    <div className="kb pb-28 md:pb-16">
+    <div className="kb pb-28 md:pb-16" data-pid={product.id}>
       <Crumbs
         items={[
           ["Home", `/${locale}`],
@@ -71,7 +92,13 @@ export function ProductView({ product, related, parts }: { product: Product; rel
         {/* Photos */}
         <div className="md:sticky md:top-24 md:w-[56%] md:self-start">
           <div className="relative mt-3 h-[380px] md:mt-0 md:h-[640px] md:border md:border-[var(--kb-line)]" style={{ background: "radial-gradient(60% 60% at 50% 50%,#FFFFFF,#E9E6E0)" }}>
-            {shots[idx] ? (
+            {tab === "video" && video ? (
+              <div className="absolute inset-0 flex items-center justify-center bg-[#111]">
+                <div className={videoEmbed(video)?.tall ? "h-full aspect-[9/16] max-w-full" : "aspect-video w-full"}>
+                  <ProductVideo url={video} title={product.rawName} />
+                </div>
+              </div>
+            ) : shots[idx] ? (
               <SmartProductImage
                 src={shots[idx]}
                 alt={product.rawName}
@@ -92,8 +119,20 @@ export function ProductView({ product, related, parts }: { product: Product; rel
                 Real photos · {real.length}
               </button>
             ) : null}
+            {hasVideo ? (
+              <button type="button" onClick={() => setTab("video")} className={`inline-flex items-center gap-1 ${tab === "video" ? "border-b-[1.5px] border-[var(--kb-ink)] pb-1.5" : "text-[var(--kb-muted)]"}`}>
+                <Play size={10} fill="currentColor" /> Video
+              </button>
+            ) : null}
           </div>
           <div className="kb-noscroll mt-3 flex gap-2 overflow-x-auto px-3 md:px-0">
+            {hasVideo && tab !== "video" ? (
+              <button type="button" onClick={() => setTab("video")} aria-label="Play video" className="relative flex h-[72px] w-[72px] flex-none items-center justify-center border border-[var(--kb-line)] bg-white md:h-24 md:w-24">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={product.coverImage} alt="" className="kb-cut h-full w-full object-contain p-1.5 opacity-60" />
+                <span className="absolute flex h-8 w-8 items-center justify-center rounded-full bg-[var(--kb-ink)] text-white"><Play size={13} fill="currentColor" /></span>
+              </button>
+            ) : null}
             {shots.map((s, i) => (
               <button key={s + i} type="button" onClick={() => setIdx(i)} className={`h-[72px] w-[72px] flex-none border bg-white md:h-24 md:w-24 ${i === idx ? "border-[var(--kb-ink)]" : "border-[var(--kb-line)]"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -162,7 +201,7 @@ export function ProductView({ product, related, parts }: { product: Product; rel
             <a href={`https://wa.me/${WA}?text=${waText}`} className="kb-mono flex h-14 flex-1 items-center justify-center gap-2 bg-[var(--kb-green)] text-[11.5px] text-white">
               <MessageCircle size={16} /> WhatsApp
             </a>
-            <button type="button" onClick={() => { addToBag(product, product.scene, size || undefined, 1); setBagOpen(true); }} className="kb-mono h-14 flex-1 bg-[var(--kb-ink)] text-[11.5px] text-[#F3EFE7]">
+            <button type="button" onClick={add} className="kb-mono h-14 flex-1 bg-[var(--kb-ink)] text-[11.5px] text-[#F3EFE7]">
               Add to bag
             </button>
           </div>
@@ -214,6 +253,15 @@ export function ProductView({ product, related, parts }: { product: Product; rel
               ))}
           </div>
 
+          <a href={notifyHref} data-wa="notify" onClick={() => track("Lead", { content_ids: [product.id], content_name: product.rawName })} className="mt-6 flex items-center gap-3 border border-[var(--kb-line)] bg-white/45 p-4 text-left text-[13.5px] leading-snug">
+            <Bell size={18} strokeWidth={1.5} className="flex-none text-[var(--kb-gold)]" />
+            <span className="flex-1">
+              <span className="kb-mono block text-[10px] text-[var(--kb-gold)]">Notify me</span>
+              Tell me on WhatsApp when new colours of {model || "this piece"} arrive
+            </span>
+            <span className="kb-mono flex-none text-[10px]">→</span>
+          </a>
+
           <div className="mt-6 border border-[var(--kb-line)] bg-white/45 p-4 text-left text-[13.5px] leading-relaxed">
             <div className="kb-mono mb-1.5 text-[10px]">Delivery &amp; payment</div>
             Same-day hand delivery in Dubai, Abu Dhabi &amp; Istanbul
@@ -237,12 +285,14 @@ export function ProductView({ product, related, parts }: { product: Product; rel
         </div>
       ) : null}
 
+      <RecentlyViewed exclude={product.id} className="px-3 pt-10 md:px-14 md:pt-16" />
+
       {/* Phone: sticky buttons */}
       <div className="fixed bottom-0 left-0 right-0 z-40 flex gap-2 bg-[var(--kb-bg)] px-3 py-2.5 md:hidden">
         <a href={`https://wa.me/${WA}?text=${waText}`} className="kb-mono flex h-12 flex-1 items-center justify-center gap-2 bg-[var(--kb-green)] text-[10.5px] text-white">
           <MessageCircle size={15} /> WhatsApp
         </a>
-        <button type="button" onClick={() => { addToBag(product, product.scene, size || undefined, 1); setBagOpen(true); }} className="kb-mono h-12 flex-1 bg-[var(--kb-ink)] text-[10.5px] text-[#F3EFE7]">
+        <button type="button" onClick={add} className="kb-mono h-12 flex-1 bg-[var(--kb-ink)] text-[10.5px] text-[#F3EFE7]">
           Add to bag
         </button>
       </div>

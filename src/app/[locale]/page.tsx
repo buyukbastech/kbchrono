@@ -7,6 +7,7 @@ import { ProductCard } from "@/components/kb/ProductCard";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { WhatsAppBand } from "@/components/kb/Blocks";
 import { brandsIn, DEPTS, isTravel } from "@/lib/kb/taxonomy";
+import { RecentlyViewed } from "@/components/kb/RecentlyViewed";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +74,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           ))}
         </div>
       </section>
+      <RecentlyViewed className="px-3 pt-14 md:px-14 md:pt-20" />
       <WhatsAppBand />
       <div className="h-16" />
     </div>

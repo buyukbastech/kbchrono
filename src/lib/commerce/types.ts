@@ -81,6 +81,8 @@ export interface Product {
   variants: ProductVariant[];
   colorVariations?: ColorVariation[];
   viewsCount: number;
+  /** Product video from the panel: Instagram / TikTok / YouTube link or an uploaded video file. */
+  video?: string;
   /** Sizes from the panel: `in` = in stock, `out` = shown grey, asked on WhatsApp. */
   sizes?: { in: string[]; out: string[] };
   localized?: Partial<Record<LocaleCode, ProductLocaleOverride>>;

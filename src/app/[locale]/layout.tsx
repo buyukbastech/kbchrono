@@ -20,6 +20,7 @@ import { BagDrawer } from "@/components/shell/BagDrawer";
 import { SearchOverlay } from "@/components/shell/SearchOverlay";
 import { QuickViewModal } from "@/components/shell/QuickViewModal";
 import { YandexMetrika } from "@/components/analytics/YandexMetrika";
+import { AdTracking } from "@/components/analytics/AdTracking";
 import { KbFooter } from "@/components/kb/KbFooter";
 import { WhatsAppFloat } from "@/components/kb/WhatsAppFloat";
 
@@ -142,6 +143,7 @@ export default async function LocaleLayout({
             <QuickViewModal />
             <AuthModal />
             <YandexMetrika />
+            <AdTracking />
           </StageProvider>
           </AuthProvider>
         </NextIntlClientProvider>

@@ -451,6 +451,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       filterMeta,
       variants,
       viewsCount: Number(row.views_count || 0),
+      video: typeof meta.video === "string" && /^https?:\/\//.test(meta.video) ? meta.video : undefined,
       sizes: readSizes(meta.sizes),
       localized,
     };
