@@ -60,3 +60,8 @@ export function fixCover(id: string, url: string): string {
   return url;
 }
 
+
+/** Same cover as a real transparent cut-out (no white box behind the product, ever). */
+export function cutout(url: string): string {
+  return url.startsWith("/api/cover?") ? url.replace("/api/cover?", "/api/cover?a=1&z=2&") : url;
+}
