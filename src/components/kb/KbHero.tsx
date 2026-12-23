@@ -5,7 +5,7 @@ import { useLocale } from "next-intl";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
-import { cutout } from "@/lib/commerce/coverFix";
+import { cutout, tightCover } from "@/lib/commerce/coverFix";
 import { Price } from "./Price";
 import { displayName, productHref } from "./ProductCard";
 
@@ -64,17 +64,17 @@ export function KbHero({ slides }: { slides: HeroSlide[] }) {
         {/* far sides (desktop) */}
         {[-2, 2].map((d) => (
           <button key={d} type="button" onClick={() => go(d)} aria-label="More" className={`absolute top-[34%] hidden h-[38%] w-[150px] md:block ${d < 0 ? "left-[calc(50%-790px)]" : "left-[calc(50%+640px)]"}`}>
-            <Cut src={at(d).p.coverImage} className="h-full w-full object-contain opacity-30 grayscale" />
+            <Cut src={at(d).p.coverImage} wide={at(d).p.world === "accessories"} className="h-full w-full object-contain opacity-30 grayscale" />
           </button>
         ))}
         {/* near sides */}
         {[-1, 1].map((d) => (
           <button key={d} type="button" onClick={() => go(d)} aria-label={d < 0 ? "Previous" : "Next"} className={`absolute top-[30%] h-[42%] w-[150px] md:top-[26%] md:h-[48%] md:w-[300px] ${d < 0 ? "left-[-70px] md:left-[calc(50%-600px)]" : "right-[-70px] md:right-auto md:left-[calc(50%+300px)]"}`}>
-            <Cut src={at(d).p.coverImage} className="h-full w-full object-contain opacity-50 grayscale" />
+            <Cut src={at(d).p.coverImage} wide={at(d).p.world === "accessories"} className="h-full w-full object-contain opacity-50 grayscale" />
           </button>
         ))}
         <Link href={productHref(locale, cur.p)} className="absolute left-1/2 top-[6%] h-[82%] w-[66%] -translate-x-1/2 md:top-0 md:h-[92%] md:w-[440px]">
-          <Cut key={cur.p.id} src={cur.p.coverImage} alt={cur.p.rawName} eager className="h-full w-full object-contain drop-shadow-[0_26px_30px_rgba(0,0,0,.18)]" />
+          <Cut key={cur.p.id} src={cur.p.coverImage} wide={cur.p.world === "accessories"} alt={cur.p.rawName} eager className="h-full w-full object-contain drop-shadow-[0_26px_30px_rgba(0,0,0,.18)]" />
         </Link>
         <span className="kb-shadow bottom-[2%] left-[30%] w-[40%] md:left-[calc(50%-150px)] md:w-[300px]" />
       </div>
@@ -112,7 +112,11 @@ export function KbHero({ slides }: { slides: HeroSlide[] }) {
 }
 
 /** Transparent cut-out; a cover that has no cut-out (outside link) falls back to the old multiply blend. */
-function Cut({ src, alt = "", eager, className }: { src: string; alt?: string; eager?: boolean; className: string }) {
+function Cut({ src, alt = "", eager, className, wide }: { src: string; alt?: string; eager?: boolean; className: string; wide?: boolean }) {
+  // belts / sunglasses: photo cropped to the product, normal blend (their studio photos leave a light rim when cut out)
+  if (wide && src.startsWith("/api/cover?"))
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={tightCover(src)} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className={`kb-cut ${className.replace(/drop-shadow-\[[^\]]*\]/, "")}`} />;
   const c = cutout(src);
   if (c === src) return <SmartProductImage src={src} alt={alt} loading={eager ? "eager" : "lazy"} className={`kb-cut ${className}`} />;
   // eslint-disable-next-line @next/next/no-img-element
