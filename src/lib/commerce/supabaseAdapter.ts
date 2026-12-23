@@ -509,28 +509,49 @@ async function loadRawProducts(): Promise<RawRow[]> {
 }
 
 let inflightProducts: Promise<Product[]> | null = null;
-// Keep the catalogue for 60 s so moving between pages is instant; new panel uploads show within a minute.
-let cached: { at: number; data: Product[] } | null = null;
+// The catalogue stays in memory; every 10 s a tiny query checks whether anything changed in the panel
+// (number of live products + latest edit time). Only then is the full catalogue reloaded.
+let cached: { at: number; data: Product[]; sig: string } | null = null;
+let checkedAt = 0;
+
+async function catalogueSignature(): Promise<string | null> {
+  try {
+    const { data, count, error } = await supabase
+      .from("products")
+      .select("updated_at", { count: "exact" })
+      .eq("status", "yayinda")
+      .order("updated_at", { ascending: false })
+      .limit(1);
+    if (error) return null;
+    return `${count ?? 0}|${(data && data[0] && (data[0] as { updated_at?: string }).updated_at) || ""}`;
+  } catch {
+    return null;
+  }
+}
 
 export const supabaseCommerceProvider: CommerceProvider = {
   async getAllProducts(): Promise<Product[]> {
-    if (cached && Date.now() - cached.at < 60_000) return cached.data;
-    // older than a minute: answer at once with what we have, refresh in the background (panel changes show within a few minutes at most)
-    const stale = cached && Date.now() - cached.at < 5 * 60_000 ? cached.data : null;
-    if (inflightProducts) return stale || inflightProducts;
-    inflightProducts = loadRawProducts()
-      .then((raw) => mapRawRowsToProducts(raw))
-      .then((data) => {
-        if (data.length) cached = { at: Date.now(), data };
-        return data;
-      })
-      .finally(() => {
-        inflightProducts = null;
-      });
-    if (stale) {
-      inflightProducts.catch(() => {});
-      return stale;
-    }
+    if (cached && Date.now() - checkedAt < 10_000) return cached.data;
+    if (inflightProducts) return inflightProducts;
+    inflightProducts = (async () => {
+      const sig = await catalogueSignature();
+      if (cached && sig && sig === cached.sig) {
+        checkedAt = Date.now();
+        return cached.data;
+      }
+      if (cached && !sig && Date.now() - cached.at < 10 * 60_000) {
+        checkedAt = Date.now(); // database unreachable: keep serving what we have
+        return cached.data;
+      }
+      const data = mapRawRowsToProducts(await loadRawProducts());
+      if (data.length) {
+        cached = { at: Date.now(), data, sig: sig || "" };
+        checkedAt = Date.now();
+      }
+      return data.length ? data : cached?.data || data;
+    })().finally(() => {
+      inflightProducts = null;
+    });
     return inflightProducts;
   },
 
