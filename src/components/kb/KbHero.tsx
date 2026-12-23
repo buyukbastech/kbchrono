@@ -116,7 +116,7 @@ function Cut({ src, alt = "", eager, className, wide }: { src: string; alt?: str
   // belts / sunglasses: photo cropped to the product, normal blend (their studio photos leave a light rim when cut out)
   if (wide && src.startsWith("/api/cover?"))
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={tightCover(src)} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className={`kb-cut ${className.replace(/drop-shadow-\[[^\]]*\]/, "")}`} />;
+    return <img src={tightCover(src, false, true)} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className={className} />;
   const c = cutout(src);
   if (c === src) return <SmartProductImage src={src} alt={alt} loading={eager ? "eager" : "lazy"} className={`kb-cut ${className}`} />;
   // eslint-disable-next-line @next/next/no-img-element

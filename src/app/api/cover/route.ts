@@ -240,6 +240,18 @@ export async function GET(req: Request) {
   }
 
   let flat = sharp(out, { raw: { width: W, height: h, channels: 3 } });
+  // m=1: "white to transparent" — looks exactly like the multiply blend on any background, but works everywhere
+  if (q.get("m") === "1") {
+    const N = W * h, rgba = Buffer.alloc(N * 4);
+    for (let i = 0; i < N; i++) {
+      const r = out[i * 3], g = out[i * 3 + 1], b2 = out[i * 3 + 2], o = i * 4;
+      const a = 1 - Math.min(r, g, b2) / 255;
+      if (a <= 0.004) { rgba[o + 3] = 0; continue; }
+      rgba[o] = Math.round(255 - (255 - r) / a); rgba[o + 1] = Math.round(255 - (255 - g) / a); rgba[o + 2] = Math.round(255 - (255 - b2) / a);
+      rgba[o + 3] = Math.round(a * 255);
+    }
+    flat = sharp(rgba, { raw: { width: W, height: h, channels: 4 } });
+  }
   // tight=1 (no cut-out): crop to the product so wide thin pieces (belts, sunglasses) fill their tile; shown with the multiply blend
   if (q.get("tight") === "1") {
     let x0 = W, y0 = h, x1 = -1, y1 = -1;
@@ -250,7 +262,7 @@ export async function GET(req: Request) {
       flat = sharp(await flat.png().toBuffer()).extract({ left, top, width: Math.min(W, x1 + m + 1) - left, height: Math.min(h, y1 + m + 1) - top });
     }
   }
-  const webp = await flat.webp({ quality: 90 }).toBuffer();
+  const webp = await flat.webp({ quality: 90, alphaQuality: 100 }).toBuffer();
   return new Response(new Uint8Array(webp), {
     headers: { "Content-Type": "image/webp", "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable", "Access-Control-Allow-Origin": "https://panel.kbchrono.com" },
   });
