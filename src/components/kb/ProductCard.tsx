@@ -12,9 +12,11 @@ export function productHref(locale: string, p: Product) {
   return `/${locale}/watch/${p.legacySlug || p.slug}`;
 }
 
+const plain = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/** Name without the brand in front (the brand is shown above it); "Hermes" and "Hermès" count as the same. */
 export function displayName(p: Product) {
   const n = p.rawName || p.name;
-  return p.brand && n.toLowerCase().startsWith(p.brand.toLowerCase()) ? n.slice(p.brand.length).trim() : n;
+  return p.brand && plain(n).startsWith(plain(p.brand)) ? n.slice(p.brand.length).trim() : n;
 }
 
 export function ProductCard({ p, tag }: { p: Product; tag?: string }) {
