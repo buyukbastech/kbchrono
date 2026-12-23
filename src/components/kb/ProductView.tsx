@@ -238,7 +238,7 @@ export function ProductView({ product, related, parts }: { product: Product; rel
       {related.length ? (
         <div className="px-3 pt-10 md:px-14 md:pt-16">
           <div className="kb-mono text-[10px] text-[var(--kb-gold)] md:text-[11px]">{t(locale, "You may also like")}</div>
-          <div className="kb-serif mt-1 text-[22px] md:text-[34px]">More from {product.brand}</div>
+          <div className="kb-serif mt-1 text-[22px] md:text-[34px]">{t(locale, "More from")} {arBrand(product.brand, locale)}</div>
           <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-3.5">
             {related.slice(0, 4).map((p) => (
               <ProductCard key={p.id} p={p} />

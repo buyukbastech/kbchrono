@@ -1,4 +1,5 @@
 import type { Product } from "@/lib/commerce/types";
+import { arText } from "./ar";
 
 const BASE = "https://www.kbchrono.com";
 const PLACEHOLDER = /masterpiece|başyapıt|atelier|atölye|مشغل/i;
@@ -24,8 +25,8 @@ export function productSeo(p: Product, locale: string) {
       desc: `${name}${colour ? ` · ${colour}` : ""}. Brand-new, ready in Dubai. Same-day delivery in Dubai, Abu Dhabi & Istanbul, pay on delivery. Free worldwide express shipping.`,
     },
     ar: {
-      title: `${name} – دبي`,
-      desc: `${name}. جديد بالكامل وجاهز في دبي. توصيل في نفس اليوم في دبي وأبوظبي وإسطنبول، والدفع عند الاستلام. شحن سريع مجاني لجميع أنحاء العالم.`,
+      title: `${arText(name, "ar")} – دبي`,
+      desc: `${arText(name, "ar")}. جديد بالكامل وجاهز في دبي. توصيل في نفس اليوم في دبي وأبوظبي وإسطنبول، والدفع عند الاستلام. شحن سريع مجاني لجميع أنحاء العالم.`,
     },
     tr: {
       title: `${name} – Dubai & İstanbul`,
