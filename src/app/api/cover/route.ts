@@ -239,7 +239,18 @@ export async function GET(req: Request) {
     });
   }
 
-  const webp = await sharp(out, { raw: { width: W, height: h, channels: 3 } }).webp({ quality: 90 }).toBuffer();
+  let flat = sharp(out, { raw: { width: W, height: h, channels: 3 } });
+  // tight=1 (no cut-out): crop to the product so wide thin pieces (belts, sunglasses) fill their tile; shown with the multiply blend
+  if (q.get("tight") === "1") {
+    let x0 = W, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < W; x++) { const k = (y * W + x) * 3; if (Math.min(out[k], out[k + 1], out[k + 2]) < 228) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+    if (x1 > x0 && y1 > y0) {
+      const m = Math.round(Math.max(x1 - x0, y1 - y0) * 0.04);
+      const left = Math.max(0, x0 - m), top = Math.max(0, y0 - m);
+      flat = sharp(await flat.png().toBuffer()).extract({ left, top, width: Math.min(W, x1 + m + 1) - left, height: Math.min(h, y1 + m + 1) - top });
+    }
+  }
+  const webp = await flat.webp({ quality: 90 }).toBuffer();
   return new Response(new Uint8Array(webp), {
     headers: { "Content-Type": "image/webp", "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable", "Access-Control-Allow-Origin": "https://panel.kbchrono.com" },
   });

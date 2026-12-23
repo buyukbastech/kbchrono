@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Product } from "@/lib/commerce/types";
 import { ACC_CATS, accCatOf } from "@/lib/kb/taxonomy";
-import { cutout } from "@/lib/commerce/coverFix";
+import { tightCover } from "@/lib/commerce/coverFix";
 
 /** Category tiles. A tile shows its first product's photo once something is uploaded; otherwise "SOON". */
 export function AccessoryTiles({ products, base }: { products: Product[]; base: string }) {
@@ -23,7 +23,7 @@ export function AccessoryTiles({ products, base }: { products: Product[]; base: 
             >
               {items[0] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={cutout(items[0].coverImage, true)} alt="" className="absolute left-1/2 top-[14%] h-[42%] w-[82%] -translate-x-1/2 object-contain drop-shadow-[0_14px_16px_rgba(0,0,0,.14)] md:top-[12%] md:h-[50%] md:w-[70%]" />
+                <img src={tightCover(items[0].coverImage)} alt="" className="kb-cut absolute left-1/2 top-[14%] h-[42%] w-[82%] -translate-x-1/2 object-contain md:top-[12%] md:h-[50%] md:w-[70%]" />
               ) : null}
               <div className="absolute bottom-4 left-4 md:bottom-8 md:left-9">
                 <div className="kb-serif text-[24px] md:text-[44px]">{c.title}</div>
@@ -44,7 +44,7 @@ export function AccessoryTiles({ products, base }: { products: Product[]; base: 
             >
               {items[0] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={cutout(items[0].coverImage, true)} alt="" className="h-16 w-[80%] object-contain md:h-24" />
+                <img src={tightCover(items[0].coverImage, true)} alt="" className="kb-cut h-16 w-[80%] object-contain md:h-24" />
               ) : (
                 <span className="kb-serif text-[28px] text-[var(--kb-gold)]">✦</span>
               )}

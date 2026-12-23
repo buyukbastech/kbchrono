@@ -5,7 +5,7 @@ import { Heart } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { useStage } from "@/components/providers/StageProvider";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
-import { cardSize, cutout } from "@/lib/commerce/coverFix";
+import { cardSize, tightCover } from "@/lib/commerce/coverFix";
 import { Price } from "./Price";
 
 export function productHref(locale: string, p: Product) {
@@ -39,11 +39,11 @@ export function ProductCard({ p, tag }: { p: Product; tag?: string }) {
             // belts and sunglasses are wide and thin: cut tight to the product so they fill the card like the watches do
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={cutout(cardSize(p.coverImage), true)}
+              src={tightCover(p.coverImage, true)}
               alt={p.rawName}
               loading="lazy"
               decoding="async"
-              className="absolute left-[8%] top-[22%] z-[2] h-[52%] w-[84%] object-contain"
+              className="kb-cut absolute left-[8%] top-[22%] z-[2] h-[52%] w-[84%] object-contain"
             />
           ) : (
             <SmartProductImage

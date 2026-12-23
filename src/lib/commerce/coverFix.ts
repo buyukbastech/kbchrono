@@ -79,3 +79,8 @@ export function sized(url: string, w: number): string {
   }
   return url;
 }
+
+/** Cover cropped to the product (white kept, used with the multiply blend) — for wide thin pieces like belts. */
+export function tightCover(url: string, card = false): string {
+  return url.startsWith("/api/cover?") ? url.replace("/api/cover?", `/api/cover?tight=1&t2=1&${card ? "s=640&" : ""}`) : url;
+}
