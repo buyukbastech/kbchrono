@@ -62,7 +62,7 @@ export function ProductView({ product, related, parts }: { product: Product; rel
     setBagOpen(true);
     track("AddToCart", { content_ids: [product.id], content_name: product.rawName, content_type: "product", value: product.priceUsd || undefined, currency: "USD" });
   };
-  const notifyHref = `https://wa.me/${WA}?text=${encodeURIComponent(`Hello KBCHRONO, please let me know when new colours or new pieces of ${model || product.rawName} arrive.\n${url}`)}`;
+  const notifyHref = `https://wa.me/${WA}?text=${encodeURIComponent(`Hello KBCHRONO, please let me know when new colours or new pieces of ${model ? `${brand} ${model}` : product.rawName} arrive.\n${url}`)}`;
   const waText = encodeURIComponent(
     `Hello KBCHRONO, I would like to order:\n${product.rawName}${size ? `\nSize: ${size}` : ""}${partItem ? `\n+ ${partItem.rawName}` : ""}\n${price}\n${url}`
   );
@@ -259,7 +259,7 @@ export function ProductView({ product, related, parts }: { product: Product; rel
             <Bell size={18} strokeWidth={1.5} className="flex-none text-[var(--kb-gold)]" />
             <span className="flex-1">
               <span className="kb-mono block text-[10px] text-[var(--kb-gold)]">Notify me</span>
-              Tell me on WhatsApp when new colours of {model || "this piece"} arrive
+              Tell me on WhatsApp when new colours of {model ? `${brand} ${model}` : "this piece"} arrive
             </span>
             <span className="kb-mono flex-none text-[10px]">→</span>
           </a> : null}

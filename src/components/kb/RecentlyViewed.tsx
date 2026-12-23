@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import type { Product } from "@/lib/commerce/types";
 import { usePreview } from "@/lib/preview";
+import { SmartProductImage } from "@/components/ui/SmartProductImage";
 
 type Seen = { id: string; slug: string; name: string; img: string };
 const KEY = "kb-recent";
@@ -35,9 +36,8 @@ export function RecentlyViewed({ exclude, className = "", always = false }: { ex
       <div className="kb-noscroll mt-4 flex gap-2.5 overflow-x-auto pb-1">
         {items.map((x) => (
           <Link key={x.id} href={`/${locale}/watch/${x.slug}`} className="w-[132px] flex-none md:w-[170px]">
-            <div className="flex h-[132px] items-center justify-center border border-[var(--kb-line)] bg-white/60 md:h-[170px]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={x.img} alt="" className="kb-cut h-[86%] w-[86%] object-contain" />
+            <div className="relative h-[160px] border border-[var(--kb-line)] bg-[var(--kb-card)] md:h-[210px]">
+              <SmartProductImage src={x.img} alt={x.name} className="kb-cut absolute left-[14%] top-[10%] h-[80%] w-[72%] object-contain" />
             </div>
             <div className="mt-1.5 line-clamp-2 text-[11.5px] leading-snug md:text-[12.5px]">{x.name}</div>
           </Link>
