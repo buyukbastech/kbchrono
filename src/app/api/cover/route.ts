@@ -28,8 +28,10 @@ export async function GET(req: Request) {
   if (!res.ok) return new Response("not found", { status: 404 });
   const src = Buffer.from(await res.arrayBuffer());
 
+  // s=<px>: smaller copy for product cards (a card is ~200 px wide on a phone)
+  const box = Math.min(1400, Math.max(300, Number(q.get("s")) || 1400));
   const img = sharp(src)
-    .resize({ width: 1400, height: 1400, fit: "inside", withoutEnlargement: true })
+    .resize({ width: box, height: box, fit: "inside", withoutEnlargement: true })
     .flatten({ background: "#ffffff" })
     .removeAlpha();
   if (fx.pad) {

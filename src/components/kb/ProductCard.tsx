@@ -5,6 +5,7 @@ import { Heart } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { useStage } from "@/components/providers/StageProvider";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
+import { cardSize } from "@/lib/commerce/coverFix";
 import { Price } from "./Price";
 
 export function productHref(locale: string, p: Product) {
@@ -35,7 +36,7 @@ export function ProductCard({ p, tag }: { p: Product; tag?: string }) {
           ) : null}
           <span className="kb-shadow bottom-4" />
           <SmartProductImage
-            src={p.coverImage}
+            src={cardSize(p.coverImage)}
             alt={p.rawName}
             className="kb-cut absolute left-[14%] top-[19%] z-[2] h-[62%] w-[72%] object-contain object-bottom"
           />

@@ -65,3 +65,8 @@ export function fixCover(id: string, url: string): string {
 export function cutout(url: string): string {
   return url.startsWith("/api/cover?") ? url.replace("/api/cover?", "/api/cover?a=1&z=2&") : url;
 }
+
+/** Card-size copy of a cover (same look, about a third of the bytes). */
+export function cardSize(url: string): string {
+  return url.startsWith("/api/cover?") ? url.replace("/api/cover?", "/api/cover?s=640&") : url;
+}
