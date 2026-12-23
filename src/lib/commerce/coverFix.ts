@@ -1,4 +1,4 @@
-export interface Fix { file: string; src?: string; t: number; b: number; l?: number; r?: number; f: number; w: 1 | 0; wipe?: number[][]; pad?: number }
+export interface Fix { file: string; src?: string; t: number; b: number; l?: number; r?: number; f: number; w: 1 | 0; wipe?: number[][]; pad?: number; mirror?: { c: number; d0: number; x0: number; x1: number; dir: "down" | "up" }[]; clone?: number[][] }
 
 /**
  * Covers with a damaged edge (half-erased strap end, watermark) or a grey photo box.
@@ -7,9 +7,9 @@ export interface Fix { file: string; src?: string; t: number; b: number; l?: num
  * Only applied while the panel still has that exact file as the cover.
  */
 export const COVER_FIX: Record<string, Fix> = {
-  "ae872173": { file: "gv3m75g7ueh-1796721067242.jpg", t: 0.1, b: 0.86, f: 0.07, w: 1 },
-  "f5691148": { file: "r95z1bzmti-1796721167681.jpg", t: 0.11, b: 0.86, f: 0.07, w: 1 },
-  "ed7f9f3c": { file: "g3qugvje4ai-1796721144223.jpg", t: 0.12, b: 0.83, f: 0.07, w: 1 },
+  "ae872173": { file: "gv3m75g7ueh-1796721067242.jpg", t: 0, b: 1, f: 0, w: 1, mirror: [{ c: 0.5125, d0: 0.85, x0: 0.25, x1: 0.68, dir: "down" }] },
+  "f5691148": { file: "r95z1bzmti-1796721167681.jpg", t: 0, b: 1, f: 0, w: 1, mirror: [{ c: 0.5, d0: 0.815, x0: 0.27, x1: 0.72, dir: "down" }] },
+  "ed7f9f3c": { file: "g3qugvje4ai-1796721144223.jpg", t: 0, b: 1, f: 0, w: 1, mirror: [{ c: 0.5, d0: 0.805, x0: 0.25, x1: 0.66, dir: "down" }] },
   "86b3fb54": { file: "p32q66ma3r8-1797097687209.webp", src: "https://sands-uae.com/cdn/shop/files/goyard-vendome-pm-bag-blue-front-view.jpg?v=1736928385&width=1500", t: 0, b: 1, f: 0, w: 1 },
   "2326932e": { file: "bllukunf-1797667233004.webp", src: "https://luxeitfwd.com.au/cdn/shop/files/c14718ch_chanel_classic_flap_mini_square_front_strap.jpg?v=1756999085", t: 0, b: 1, f: 0, w: 1 },
   "cddc56e6": { file: "crmqbpgl-1797667311252.webp", src: "https://www.fashionphile.com/cdn/shop/files/5e6415823b1ae2f53842202e8bacf534.jpg?v=1777742758", t: 0, b: 1, f: 0, w: 1, pad: 0.12 },
@@ -25,12 +25,12 @@ export const COVER_FIX: Record<string, Fix> = {
   "69685d1c": { file: "pn57ydvw07c-1792148757608.webp", src: "https://sothebys-md.brightspotcdn.com/dims4/default/44bd20a/2147483647/strip/true/crop/3543x3543+0+0/resize/800x800!/quality/90/?url=http%3A%2F%2Fsothebys-brightspot.s3.amazonaws.com%2Fmedia-desk%2F87%2Fba%2F16e040c14b30a415ba643a45c5db%2F094n10962-c9cfh-t2-01.jpg", t: 0, b: 1, f: 0, w: 1 },
   "86a516b2": { file: "9wnl00kmw1-1785288635813.webp", t: 0, b: 1, f: 0, w: 1, wipe: [[0.19, 0.15, 0.226, 0.31], [0.245, 0.155, 0.31, 0.198], [0.255, 0.215, 0.325, 0.30]] },
   "7a66437a": { file: "c6oiwjmmd4t-1785933846252.webp", src: "https://media.rolex.com/image/upload/q_auto/f_png/t_v7-cover-majesty-landscape/c_limit,w_1920/v1/a677b2c664f6/catalogue/2026/upright-c/m228238-0071", t: 0.18, b: 0.86, l: 0.18, r: 0.82, f: 0.06, w: 1 },
-  "516ce756": { file: "e137auhyq1p-1797432190660.webp", t: 0.02, b: 0.87, f: 0.07, w: 1 },
-  "2f6e5d10": { file: "tjvc51q0jan-1797435137808.webp", t: 0.03, b: 0.86, f: 0.07, w: 1 },
+  "516ce756": { file: "e137auhyq1p-1797432190660.webp", src: "https://wristaficionado.com/cdn/shop/files/richard-mille-rm-055-bubba-watson-white-ceramic-richard-mille-1155978511.jpg?v=1744730980&width=1400", t: 0, b: 1, f: 0, w: 1 },
+  "2f6e5d10": { file: "tjvc51q0jan-1797435137808.webp", t: 0, b: 1, f: 0, w: 1, mirror: [{ c: 0.4575, d0: 0.11, x0: 0.25, x1: 0.70, dir: "up" }] },
   "53168245": { file: "25eunek5mr2-1797433796736.webp", src: "https://cdn.watchbase.com/watch/audemars-piguet/royal-oak/26331st-oo-1220st-01-e9.png", t: 0.001, b: 0.999, f: 0.07, w: 1 },
   "fa078e3c": { file: "bljf19g40av-1797433474921.webp", src: "https://cdn.watchbase.com/watch/patek-philippe/nautilus/5711-1a-010-fa.png", t: 0, b: 1, f: 0, w: 1 },
   "8c62d26e": { file: "m1k6wjx445c-1797433808230.webp", t: 0.08, b: 0.76, f: 0.08, w: 1 },
-  "a674d5cf": { file: "suimg845uks-1797100471750.jpg", t: 0.02, b: 0.86, f: 0.07, w: 1 },
+  "a674d5cf": { file: "suimg845uks-1797100471750.jpg", t: 0, b: 1, f: 0, w: 1, clone: [[0.36, 0.875, 0.64, 0.93, 0.07]] },
   "56b47c73": { file: "ll56tr8xsnt-1797435274059.webp", t: 0.13, b: 0.87, f: 0.07, w: 1 },
   "3e07ace4": { file: "gwct75p1fqn-1797100592948.jpg", t: 0, b: 1, f: 0, w: 1 },
   "69251190": { file: "3cc1nufl0rq-1797433452573.webp", t: 0, b: 1, f: 0, w: 1 },
@@ -51,7 +51,7 @@ const PANEL = "https://oghxgtjnibzfxnzhddye.supabase.co/storage/v1/object/public
 export function fixCover(id: string, url: string): string {
   const k = id.slice(0, 8);
   const fx = COVER_FIX[k];
-  if (fx && url.endsWith("/" + fx.file)) return `/api/cover?k=${k}&v=9&u=${fx.file}`;
+  if (fx && url.endsWith("/" + fx.file)) return `/api/cover?k=${k}&v=10&u=${fx.file}`;
   // every other panel cover goes through the background lift (keeps the file extension last)
   if (url.startsWith(PANEL)) {
     const file = url.slice(PANEL.length);

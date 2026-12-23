@@ -42,6 +42,27 @@ export async function GET(req: Request) {
   }
   const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
   const IW = info.width, H = info.height, C = info.channels;
+  // mirror: rebuild a damaged strap end from the clean strap on the other side of the case
+  // (case is symmetric top/bottom around row c); rows from d0 to the edge, columns x0..x1
+  for (const m of fx.mirror || []) {
+    const cy = m.c * H, ya = m.dir === "down" ? Math.round(m.d0 * H) : 0, yb = m.dir === "down" ? H : Math.round(m.d0 * H);
+    for (let y = ya; y < yb; y++) {
+      const sy = Math.min(H - 1, Math.max(0, Math.round(2 * cy - y)));
+      for (let x = Math.round(m.x0 * IW); x < Math.round(m.x1 * IW); x++) {
+        const di = (y * IW + x) * C, si = (sy * IW + x) * C;
+        data[di] = data[si]; data[di + 1] = data[si + 1]; data[di + 2] = data[si + 2];
+      }
+    }
+  }
+  // clone: cover a mark with the texture dy rows above it, rects as fractions [x0,y0,x1,y1,dy]
+  for (const [a, bb, c, d, dy] of fx.clone || []) {
+    const off = Math.round(dy * H);
+    for (let y = Math.round(bb * H); y < Math.round(d * H); y++)
+      for (let x = Math.round(a * IW); x < Math.round(c * IW); x++) {
+        const di = (y * IW + x) * C, si = ((y - off) * IW + x) * C;
+        data[di] = data[si]; data[di + 1] = data[si + 1]; data[di + 2] = data[si + 2];
+      }
+  }
   // wipe: paint small leftover marks (stuffing ghosts etc.) in the backdrop white; rects as fractions [x0,y0,x1,y1]
   for (const [a, bb, c, d] of fx.wipe || []) {
     for (let y = Math.round(bb * H); y < Math.round(d * H); y++)
