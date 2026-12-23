@@ -166,7 +166,10 @@ export async function GET(req: Request) {
     const md = (c: number) => { const v = fr.map((i) => out[i * 3 + c]).sort((a, b) => a - b); return v[v.length >> 1]; };
     const bgc = [md(0), md(1), md(2)];
     const dist = (i: number) => Math.max(Math.abs(out[i * 3] - bgc[0]), Math.abs(out[i * 3 + 1] - bgc[1]), Math.abs(out[i * 3 + 2] - bgc[2]));
-    const isBg = (i: number) => { const r = out[i * 3], g = out[i * 3 + 1], b2 = out[i * 3 + 2], mn = Math.min(r, g, b2); return dist(i) <= 14 || (mn >= 238 && Math.max(r, g, b2) - mn <= 10); };
+    const bgMin = Math.min(...bgc);
+    // backdrop = its own colour, or the lighter studio glow around the product (neutral and at least as light as the backdrop)
+    const glow = (i: number) => { const r = out[i * 3], g = out[i * 3 + 1], b2 = out[i * 3 + 2], mn = Math.min(r, g, b2); return mn >= bgMin - 4 && Math.max(r, g, b2) - mn <= 12; };
+    const isBg = (i: number) => { const r = out[i * 3], g = out[i * 3 + 1], b2 = out[i * 3 + 2], mn = Math.min(r, g, b2); return dist(i) <= 14 || glow(i) || (mn >= 238 && Math.max(r, g, b2) - mn <= 10); };
     const st: number[] = [];
     for (let x = 0; x < W; x++) st.push(x, (h - 1) * W + x);
     for (let y = 0; y < h; y++) st.push(y * W, y * W + W - 1);
@@ -215,7 +218,7 @@ export async function GET(req: Request) {
       if (bgm[i]) { rgba[o + 3] = 0; continue; }
       let a = 1;
       // soft edge: how far the pixel is from the backdrop colour; colour un-mixed from that backdrop (no light halo)
-      if (near[i]) a = Math.max(0.04, Math.min(1, (dist(i) - 8) / 48));
+      if (near[i]) a = glow(i) ? 0.04 : Math.max(0.04, Math.min(1, (dist(i) - 8) / 48));
       const un = (c: number, k: number) => Math.max(0, Math.min(255, Math.round(bgc[k] + (c - bgc[k]) / a)));
       rgba[o] = a < 1 ? un(r, 0) : r; rgba[o + 1] = a < 1 ? un(g, 1) : g; rgba[o + 2] = a < 1 ? un(b2, 2) : b2; rgba[o + 3] = Math.round(a * fs * 255);
     }
