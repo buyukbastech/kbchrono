@@ -505,8 +505,8 @@ let cached: { at: number; data: Product[] } | null = null;
 export const supabaseCommerceProvider: CommerceProvider = {
   async getAllProducts(): Promise<Product[]> {
     if (cached && Date.now() - cached.at < 60_000) return cached.data;
-    // older than a minute: answer at once with what we have, refresh in the background (panel changes show within ~1 min)
-    const stale = cached && Date.now() - cached.at < 30 * 60_000 ? cached.data : null;
+    // older than a minute: answer at once with what we have, refresh in the background (panel changes show within a few minutes at most)
+    const stale = cached && Date.now() - cached.at < 5 * 60_000 ? cached.data : null;
     if (inflightProducts) return stale || inflightProducts;
     inflightProducts = loadRawProducts()
       .then((raw) => mapRawRowsToProducts(raw))
