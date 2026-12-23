@@ -35,7 +35,7 @@ const SUPABASE_KEY =
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   global: {
     // freshness comes from our own 1-minute memory cache; no "no-store" here so pages can be pre-built and served instantly
-    fetch: (url, options) => fetch(url, { ...options, next: { revalidate: 0 } }),
+    fetch: (url, options) => fetch(url, options),
   },
 });
 
