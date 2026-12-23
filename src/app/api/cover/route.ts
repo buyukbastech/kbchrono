@@ -159,7 +159,14 @@ export async function GET(req: Request) {
   // a=1: real transparent background (product cut out), so no white box can ever show behind it
   if (q.get("a") === "1") {
     const N = W * h, rgba = Buffer.alloc(N * 4), bgm = new Uint8Array(N);
-    const isBg = (i: number) => { const r = out[i * 3], g = out[i * 3 + 1], b2 = out[i * 3 + 2], mn = Math.min(r, g, b2); return mn >= 238 && Math.max(r, g, b2) - mn <= 10; };
+    // the photo's own backdrop colour (light grey studio or white), read from the frame
+    const fr: number[] = [];
+    for (let x = 0; x < W; x += 3) fr.push(x, (h - 1) * W + x);
+    for (let y = 0; y < h; y += 3) fr.push(y * W, y * W + W - 1);
+    const md = (c: number) => { const v = fr.map((i) => out[i * 3 + c]).sort((a, b) => a - b); return v[v.length >> 1]; };
+    const bgc = [md(0), md(1), md(2)];
+    const dist = (i: number) => Math.max(Math.abs(out[i * 3] - bgc[0]), Math.abs(out[i * 3 + 1] - bgc[1]), Math.abs(out[i * 3 + 2] - bgc[2]));
+    const isBg = (i: number) => { const r = out[i * 3], g = out[i * 3 + 1], b2 = out[i * 3 + 2], mn = Math.min(r, g, b2); return dist(i) <= 14 || (mn >= 238 && Math.max(r, g, b2) - mn <= 10); };
     const st: number[] = [];
     for (let x = 0; x < W; x++) st.push(x, (h - 1) * W + x);
     for (let y = 0; y < h; y++) st.push(y * W, y * W + W - 1);
@@ -207,9 +214,10 @@ export async function GET(req: Request) {
       const r = src[i * 3], g = src[i * 3 + 1], b2 = src[i * 3 + 2], o = i * 4;
       if (bgm[i]) { rgba[o + 3] = 0; continue; }
       let a = 1;
-      if (near[i]) a = Math.max(0.04, Math.min(1, (255 - Math.min(r, g, b2)) / 60));
-      const un = (c: number) => Math.max(0, Math.min(255, Math.round(255 - (255 - c) / a)));
-      rgba[o] = a < 1 ? un(r) : r; rgba[o + 1] = a < 1 ? un(g) : g; rgba[o + 2] = a < 1 ? un(b2) : b2; rgba[o + 3] = Math.round(a * fs * 255);
+      // soft edge: how far the pixel is from the backdrop colour; colour un-mixed from that backdrop (no light halo)
+      if (near[i]) a = Math.max(0.04, Math.min(1, (dist(i) - 8) / 48));
+      const un = (c: number, k: number) => Math.max(0, Math.min(255, Math.round(bgc[k] + (c - bgc[k]) / a)));
+      rgba[o] = a < 1 ? un(r, 0) : r; rgba[o + 1] = a < 1 ? un(g, 1) : g; rgba[o + 2] = a < 1 ? un(b2, 2) : b2; rgba[o + 3] = Math.round(a * fs * 255);
     }
     let pic = sharp(rgba, { raw: { width: W, height: h, channels: 4 } });
     // tight=1: crop to the product itself (small margin), so a wide belt fills its tile instead of floating in empty space
