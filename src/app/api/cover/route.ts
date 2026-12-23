@@ -138,12 +138,15 @@ export async function GET(req: Request) {
     }
   }
 
+  const fadeS = new Float32Array(h).fill(1);
+  const unfaded = Buffer.from(out);
   if (f > 0) {
     const fh = Math.max(1, Math.round(f * h));
     for (let y = 0; y < h; y++) {
       const d = Math.min(t > 0 ? y : fh, b < 1 ? h - 1 - y : fh);
       if (d >= fh) continue;
       let s = d / fh; s = s * s * (3 - 2 * s);
+      fadeS[y] = s;
       for (let x = 0; x < W; x++) {
         const k = (y * W + x) * 3;
         for (let c = 0; c < 3; c++) out[k + c] = Math.round(255 - (255 - out[k + c]) * s);
@@ -168,6 +171,22 @@ export async function GET(req: Request) {
       if (y > 0) st.push(i - W);
       if (y < h - 1) st.push(i + W);
     }
+    // enclosed pure-white holes (inside a bracelet, under a bag handle): background too, if big enough
+    const hole = (i: number) => { const r = out[i * 3], g = out[i * 3 + 1], b2 = out[i * 3 + 2], mn = Math.min(r, g, b2); return mn >= 249 && Math.max(r, g, b2) - mn <= 4; };
+    const vis = new Uint8Array(N);
+    for (let s0 = 0; s0 < N; s0++) {
+      if (bgm[s0] || vis[s0] || !hole(s0)) continue;
+      const comp: number[] = [], q2 = [s0];
+      vis[s0] = 1;
+      while (q2.length) {
+        const i = q2.pop()!;
+        comp.push(i);
+        const x = i % W, y = (i / W) | 0;
+        for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < h - 1 ? i + W : -1])
+          if (j >= 0 && !vis[j] && !bgm[j] && hole(j)) { vis[j] = 1; q2.push(j); }
+      }
+      if (comp.length >= N * 0.002) for (const i of comp) bgm[i] = 1;
+    }
     // ring of 2 px around the background: soft edge, colour un-mixed from the white backdrop
     const near = new Uint8Array(N);
     for (let y = 0; y < h; y++)
@@ -181,12 +200,14 @@ export async function GET(req: Request) {
           }
       }
     for (let i = 0; i < N; i++) {
-      const r = out[i * 3], g = out[i * 3 + 1], b2 = out[i * 3 + 2], o = i * 4;
+      const fs = fadeS[(i / W) | 0];
+      const src = fs < 1 ? unfaded : out;
+      const r = src[i * 3], g = src[i * 3 + 1], b2 = src[i * 3 + 2], o = i * 4;
       if (bgm[i]) { rgba[o + 3] = 0; continue; }
       let a = 1;
       if (near[i]) a = Math.max(0.04, Math.min(1, (255 - Math.min(r, g, b2)) / 60));
       const un = (c: number) => Math.max(0, Math.min(255, Math.round(255 - (255 - c) / a)));
-      rgba[o] = a < 1 ? un(r) : r; rgba[o + 1] = a < 1 ? un(g) : g; rgba[o + 2] = a < 1 ? un(b2) : b2; rgba[o + 3] = Math.round(a * 255);
+      rgba[o] = a < 1 ? un(r) : r; rgba[o + 1] = a < 1 ? un(g) : g; rgba[o + 2] = a < 1 ? un(b2) : b2; rgba[o + 3] = Math.round(a * fs * 255);
     }
     const png = await sharp(rgba, { raw: { width: W, height: h, channels: 4 } }).webp({ quality: 90, alphaQuality: 100 }).toBuffer();
     return new Response(new Uint8Array(png), {
