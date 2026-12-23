@@ -6,12 +6,6 @@ const REMOVED = [
   "6bb43829", // Vacheron Overseas Chronograph rose gold black dial
   "56b47c73", // Patek Nautilus 5711/1A grey dial diamond bezel
   "4c0eb232", // Hermès Kelly Pochette 22 Craie
-  "516ce756", // RM 055 Bubba Watson White Legend
-  "2f6e5d10", // RM 055 Bubba Watson Carbon NTPT white strap
-  "a674d5cf", // RM 61-01 Yohan Blake white ceramic
-  "ed7f9f3c", // RM 061 Yohan Blake 074/150
-  "ae872173", // Custom-made RM 67-02 Johannes Thingnes Norway
-  "f5691148", // Custom-made RM 67-02 Sebastian Ogier
 ];
 import fs from "fs";
 import path from "path";

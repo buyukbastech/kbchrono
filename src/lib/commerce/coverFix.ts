@@ -26,7 +26,7 @@ export const COVER_FIX: Record<string, Fix> = {
   "86a516b2": { file: "9wnl00kmw1-1785288635813.webp", t: 0, b: 1, f: 0, w: 1, wipe: [[0.19, 0.15, 0.226, 0.31], [0.245, 0.155, 0.31, 0.198], [0.255, 0.215, 0.325, 0.30]] },
   "7a66437a": { file: "c6oiwjmmd4t-1785933846252.webp", src: "https://media.rolex.com/image/upload/q_auto/f_png/t_v7-cover-majesty-landscape/c_limit,w_1920/v1/a677b2c664f6/catalogue/2026/upright-c/m228238-0071", t: 0.18, b: 0.86, l: 0.18, r: 0.82, f: 0.06, w: 1 },
   "516ce756": { file: "e137auhyq1p-1797432190660.webp", src: "https://wristaficionado.com/cdn/shop/files/richard-mille-rm-055-bubba-watson-white-ceramic-richard-mille-1155978511.jpg?v=1744730980&width=1400", t: 0, b: 1, f: 0, w: 1 },
-  "2f6e5d10": { file: "tjvc51q0jan-1797435137808.webp", t: 0, b: 1, f: 0, w: 1, mirror: [{ c: 0.4575, d0: 0.11, x0: 0.25, x1: 0.70, dir: "up" }] },
+  "2f6e5d10": { file: "tjvc51q0jan-1797435137808.webp", t: 0, b: 0.93, f: 0, w: 1, mirror: [{ c: 0.4575, d0: 0.11, x0: 0.25, x1: 0.70, dir: "up" }] },
   "53168245": { file: "25eunek5mr2-1797433796736.webp", src: "https://cdn.watchbase.com/watch/audemars-piguet/royal-oak/26331st-oo-1220st-01-e9.png", t: 0.001, b: 0.999, f: 0.07, w: 1 },
   "fa078e3c": { file: "bljf19g40av-1797433474921.webp", src: "https://cdn.watchbase.com/watch/patek-philippe/nautilus/5711-1a-010-fa.png", t: 0, b: 1, f: 0, w: 1 },
   "8c62d26e": { file: "m1k6wjx445c-1797433808230.webp", t: 0.08, b: 0.76, f: 0.08, w: 1 },
