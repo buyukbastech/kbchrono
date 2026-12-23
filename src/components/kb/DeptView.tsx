@@ -178,3 +178,28 @@ export function AllModelsView({ dept, brand, products, locale }: { dept: DeptSlu
 }
 
 export { ACC_CATS };
+
+/** Accessories → one type (Belts, Sunglasses…): its own page with its own brands and models, like the bag and watch pages. */
+export function AccCategoryView({ cat, products, locale }: { cat: string; products: Product[]; locale: string }) {
+  const c = ACC_CATS.find((x) => x.slug === cat)!;
+  const base = `/${locale}/accessories/${cat}`;
+  const brands = brandsIn(products).slice(0, 10);
+  const models = modelsIn(products).slice(0, 10);
+  return (
+    <div className="kb pb-16">
+      <Crumbs items={[["Home", `/${locale}`], ["Accessories", `/${locale}/accessories`], [c.title]]} />
+      <Title top={`${products.length} PIECES`} big={c.title} sub="Same-day delivery in Dubai, Abu Dhabi & Istanbul" />
+      {brands.length > 1 ? (
+        <Bubbles items={brands.map((b) => ({ href: `${base}/${slugify(b.label)}`, img: b.cover.coverImage, label: b.label }))} />
+      ) : null}
+      {models.length > 1 ? (
+        <Chips
+          label="Models"
+          items={[{ href: base, label: "All models", on: true }, ...models.map((m) => ({ href: `/${locale}/accessories/${slugify(brandOf(m.cover))}/${m.key}`, label: m.label }))]}
+        />
+      ) : null}
+      <ShopGrid products={products.map(lite)} facets={["brand", "model", "color"]} label="PIECES" />
+      <WhatsAppBand />
+    </div>
+  );
+}

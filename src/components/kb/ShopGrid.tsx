@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { accCatOf, ACC_CATS, brandOf, filterFor, genderOf, modelOf, type DeptSlug } from "@/lib/kb/taxonomy";
@@ -39,7 +40,24 @@ function valueOf(p: Product, k: FacetKey): string {
 
 type Sort = "mixed" | "newest" | "low" | "high";
 
-export function ShopGrid({
+type GridProps = Parameters<typeof ShopGridInner>[0];
+
+/** The Men / Women / Gold / Silver… choice follows the address bar (also when it changes on the same page).
+ *  While the page is pre-built the full list shows, so cards are always in the page from the first moment. */
+export function ShopGrid(props: Omit<GridProps, "forParam">) {
+  return (
+    <Suspense fallback={<ShopGridInner {...props} forParam="" />}>
+      <WithFor {...props} />
+    </Suspense>
+  );
+}
+function WithFor(props: Omit<GridProps, "forParam">) {
+  const f = useSearchParams()?.get("for") || "";
+  return <ShopGridInner key={f} {...props} forParam={f} />;
+}
+
+function ShopGridInner({
+  forParam,
   products: allProducts,
   facets = ["brand", "model"],
   label: baseLabel = "PIECES",
@@ -47,6 +65,7 @@ export function ShopGrid({
   initial = {},
   dept,
 }: {
+  forParam: string;
   dept?: DeptSlug;
   products: Product[];
   facets?: FacetKey[];
@@ -55,13 +74,7 @@ export function ShopGrid({
   initial?: Partial<Record<FacetKey, string[]>>;
 }) {
   // department pages: the Men / Women / Gold / Silver… choice is read here, so the page itself can be pre-built
-  const [forParam, setForParam] = useState("");
-  useEffect(() => {
-    const read = () => setForParam(new URLSearchParams(window.location.search).get("for") || "");
-    read();
-    window.addEventListener("popstate", read);
-    return () => window.removeEventListener("popstate", read);
-  }, []);
+
   const products = useMemo(() => (dept ? filterFor(dept, forParam, allProducts) : allProducts), [dept, forParam, allProducts]);
   const label = dept && forParam && forParam !== "shoes" ? `${forParam.toUpperCase()} · ${baseLabel}` : baseLabel;
 

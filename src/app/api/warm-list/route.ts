@@ -1,6 +1,6 @@
 import { commerce } from "@/lib/commerce";
 import { sized } from "@/lib/commerce/coverFix";
-import { brandOf, deptByWorld, modelOf, slugify } from "@/lib/kb/taxonomy";
+import { accCatOf, brandOf, deptByWorld, modelOf, slugify } from "@/lib/kb/taxonomy";
 
 export const runtime = "nodejs";
 
@@ -20,6 +20,10 @@ export async function GET() {
       if (d) {
         pages.add(`/${l}/${d.slug}/${slugify(brandOf(p))}`);
         if (modelOf(p)) pages.add(`/${l}/${d.slug}/${slugify(brandOf(p))}/${slugify(modelOf(p))}`);
+        if (p.world === "accessories") {
+          pages.add(`/${l}/accessories/${accCatOf(p)}`);
+          pages.add(`/${l}/accessories/${accCatOf(p)}/${slugify(brandOf(p))}`);
+        }
       }
     }
     imgs.add(p.coverImage);

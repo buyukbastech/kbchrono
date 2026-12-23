@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { commerce } from "@/lib/commerce";
-import { AllModelsView, BrandView, DeptView, ModelView } from "@/components/kb/DeptView";
-import { brandOf, deptBySlug, modelOf, slugify, type DeptSlug } from "./taxonomy";
+import { AccCategoryView, AllModelsView, BrandView, DeptView, ModelView } from "@/components/kb/DeptView";
+import { ACC_CATS, accCatOf, brandOf, deptBySlug, modelOf, slugify, type DeptSlug } from "./taxonomy";
 
 type P = { params: Promise<{ locale: string; path?: string[] }>; searchParams?: Promise<Record<string, string | undefined>> };
 
@@ -23,9 +23,18 @@ export function deptPage(dept: DeptSlug) {
 
 export function deptSubPage(dept: DeptSlug) {
   return async function Page({ params }: P) {
-    const { locale, path = [] } = await params;
+    const { locale } = await params;
+    let { path = [] } = await params;
     setRequestLocale(locale);
-    const all = await deptProducts(dept);
+    let all = await deptProducts(dept);
+    // Accessories → Belts / Sunglasses…: own page; Accessories → Sunglasses → Gucci: only that brand's sunglasses
+    if (dept === "accessories" && ACC_CATS.some((c) => c.slug === path[0])) {
+      const cat = path[0];
+      all = all.filter((p) => accCatOf(p) === cat);
+      if (!all.length) notFound();
+      if (path.length === 1) return <AccCategoryView cat={cat} products={all} locale={locale} />;
+      path = path.slice(1);
+    }
     const [brandSlug, modelSlug] = path;
     const brandItems = all.filter((p) => slugify(brandOf(p)) === brandSlug);
     if (!brandItems.length || path.length > 2) notFound();

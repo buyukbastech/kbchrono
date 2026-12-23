@@ -1,10 +1,19 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 
 /** Clothing & Shoes: Shoes / Clothing switch (reads ?for= on the phone, so the page can be pre-built). */
-export function ForTabs({ base, shoes }: { base: string; shoes: number }) {
-  const [f, setF] = useState("");
-  useEffect(() => setF(new URLSearchParams(window.location.search).get("for") || ""), []);
+export function ForTabs(props: { base: string; shoes: number }) {
+  return (
+    <Suspense fallback={<Tabs {...props} f="" />}>
+      <Live {...props} />
+    </Suspense>
+  );
+}
+function Live(props: { base: string; shoes: number }) {
+  return <Tabs {...props} f={useSearchParams()?.get("for") || ""} />;
+}
+function Tabs({ base, shoes, f }: { base: string; shoes: number; f: string }) {
   return (
     <div className="flex justify-center px-3 pt-6 md:pt-9">
       <div className="kb-mono flex w-full border border-[var(--kb-ink)] text-[10.5px] md:w-auto">
