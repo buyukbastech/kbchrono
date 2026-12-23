@@ -1,0 +1,20 @@
+name: Warm site cache
+on:
+  deployment_status:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+concurrency:
+  group: warm
+  cancel-in-progress: true
+jobs:
+  warm:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: sleep 20 && node scripts/warm.mjs
