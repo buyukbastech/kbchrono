@@ -12,6 +12,7 @@ import { brandOf, deptByWorld, isSilver, modelOf, slugify } from "@/lib/kb/taxon
 import { Crumbs } from "./Blocks";
 import { ProductCard, displayName } from "./ProductCard";
 import { ProductVideo, videoEmbed } from "./ProductVideo";
+import { ProductGallery } from "./ProductGallery";
 import { RecentlyViewed, rememberViewed } from "./RecentlyViewed";
 import { track, countForPanel } from "@/lib/track";
 import { usePreview } from "@/lib/preview";
@@ -36,11 +37,7 @@ export function ProductView({ product, related, parts }: { product: Product; rel
     if (preview) setDemoVideo(new URLSearchParams(window.location.search).get("video") || undefined);
   }, [preview]);
   const video = preview ? product.video || demoVideo : undefined;
-  // preview only: ?layout=1|2|3 shows the new product page designs (title first, only our own detail photos)
-  const [layout, setLayout] = useState(0);
-  useEffect(() => {
-    if (preview) setLayout(Number(new URLSearchParams(window.location.search).get("layout")) || 0);
-  }, [preview]);
+  // one gallery: our own photos after the cover, without the cover again (it can come back under another address)
   const photos = useMemo(() => {
     const key = (u: string) => {
       try {
@@ -51,15 +48,13 @@ export function ProductView({ product, related, parts }: { product: Product; rel
       }
     };
     const seen = new Set([key(product.coverImage)]);
-    const list = product.galleryImages.filter((u) => {
+    return product.galleryImages.filter((u) => {
       const k = key(u);
       if (!u || seen.has(k)) return false;
       seen.add(k);
       return true;
     });
-    return list.length ? list : [product.coverImage];
   }, [product]);
-  const [slide, setSlide] = useState(0);
   const hasVideo = !!(video && videoEmbed(video));
   const [tab, setTab] = useState<"studio" | "real" | "video">("studio");
   const shots = tab === "studio" ? studio : tab === "real" ? real : [];
@@ -115,67 +110,10 @@ export function ProductView({ product, related, parts }: { product: Product; rel
         ]}
       />
       <div className="md:flex md:gap-14 md:px-14 md:pt-6">
-        {layout ? (
-          <div className="md:w-[56%]">
-            {/* Phone: name and price first */}
-            <div className="px-4 pb-5 pt-4 text-center md:hidden">
-              <div className="kb-mono text-[9.5px] tracking-[.22em] text-[var(--kb-gold)]">{product.brand}</div>
-              <h1 className="kb-serif mt-1.5 text-[24px] leading-tight">{displayName(product)}</h1>
-              <div className="mt-2 font-mono text-[19px]">{price}</div>
-              <div className="kb-mono mt-2.5 text-[8.5px] text-[var(--kb-muted)]">Same-day delivery · Pay on delivery</div>
-            </div>
-            {layout === 1 ? (
-              <div className="relative">
-                <div
-                  className="kb-noscroll flex snap-x snap-mandatory gap-1.5 overflow-x-auto px-4 md:gap-2 md:px-0"
-                  onScroll={(e) => {
-                    const first = e.currentTarget.firstElementChild as HTMLElement | null;
-                    setSlide(Math.round(e.currentTarget.scrollLeft / ((first?.offsetWidth || 1) + 6)));
-                  }}
-                >
-                  {photos.map((s, i) => (
-                    <div key={s + i} className="relative aspect-[4/5] w-[86%] flex-none snap-center bg-[#E9E6E0] md:w-full">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={s} alt={i ? "" : product.rawName} loading={i ? "lazy" : "eager"} className="absolute inset-0 h-full w-full object-cover" />
-                    </div>
-                  ))}
-                </div>
-                <span className="kb-mono absolute left-7 top-3 bg-black/55 px-2 py-1 text-[9px] text-white md:left-3">
-                  {Math.min(slide + 1, photos.length)} / {photos.length}
-                </span>
-                <button type="button" aria-label="Save" onClick={() => toggleWishlist(product.id)} className="absolute right-[16%] top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/80 md:right-3">
-                  <Heart size={17} strokeWidth={1.4} fill={saved ? "#0B0B0C" : "none"} />
-                </button>
-                <div className="mt-3 flex justify-center gap-1.5">
-                  {photos.map((s, i) => (
-                    <span key={s + i} className={`h-1.5 rounded-full transition-all ${i === slide ? "w-5 bg-[var(--kb-ink)]" : "w-1.5 bg-[#C9C3B8]"}`} />
-                  ))}
-                </div>
-              </div>
-            ) : layout === 2 ? (
-              <div className="flex flex-col gap-1 md:gap-2">
-                {photos.map((s, i) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={s + i} src={s} alt={i ? "" : product.rawName} loading={i ? "lazy" : "eager"} className="block h-auto w-full bg-[#E9E6E0]" />
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-1 md:gap-2">
-                {photos.map((s, i) => (
-                  <div key={s + i} className={`relative bg-[#E9E6E0] ${i === 0 ? "col-span-2 aspect-[4/5]" : "aspect-square"}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={s} alt={i ? "" : product.rawName} loading={i ? "lazy" : "eager"} className="absolute inset-0 h-full w-full object-cover" />
-                  </div>
-                ))}
-              </div>
-            )}
-            {hasVideo && video ? (
-              <div className="mt-2 flex justify-center bg-[#111]">
-                <div className={videoEmbed(video)?.tall ? "aspect-[9/16] w-full max-w-[420px]" : "aspect-video w-full"}>
-                  <ProductVideo url={video} title={product.rawName} />
-                </div>
-              </div>
-            ) : null}
+        {/* Photos */}
+        {preview ? (
+          <div className="mt-3 md:sticky md:top-24 md:mt-0 md:w-[56%] md:self-start">
+            <ProductGallery cover={product.coverImage} photos={photos} name={product.rawName} video={video} saved={saved} onSave={() => toggleWishlist(product.id)} />
           </div>
         ) : (
         <div className="md:sticky md:top-24 md:w-[56%] md:self-start">
@@ -233,10 +171,10 @@ export function ProductView({ product, related, parts }: { product: Product; rel
 
         {/* Info */}
         <div className="px-4 pt-6 text-center md:max-w-[560px] md:flex-1 md:px-0 md:pt-0 md:text-left">
-          <div className={`${layout ? "hidden md:block " : ""}kb-mono text-[9.5px] tracking-[.22em] text-[var(--kb-gold)] md:text-[11.5px]`}>{product.brand}</div>
-          <h1 className={`${layout ? "hidden md:block " : ""}kb-serif mt-2 text-[25px] leading-tight md:text-[42px]`}>{displayName(product)}</h1>
+          <div className="kb-mono text-[9.5px] tracking-[.22em] text-[var(--kb-gold)] md:text-[11.5px]">{product.brand}</div>
+          <h1 className="kb-serif mt-2 text-[25px] leading-tight md:text-[42px]">{displayName(product)}</h1>
           {loc.subtitle && !/masterpiece|başyapıt|atelier|atölye|مشغل/i.test(`${loc.subtitle} ${product.subtitle}`) ? <p className="mt-1.5 text-[13px] text-[var(--kb-muted)] md:text-[15px]">{loc.subtitle}</p> : null}
-          <div className={`${layout ? "hidden md:block " : ""}mt-3 font-mono text-[20px] md:text-[26px]`}>{price}</div>
+          <div className="mt-3 font-mono text-[20px] md:text-[26px]">{price}</div>
           {!product.priceUsd ? (
             <a href={`https://wa.me/${WA}?text=${waText}`} className="kb-mono mt-2 inline-block text-[10px] underline">
               Ask on WhatsApp
