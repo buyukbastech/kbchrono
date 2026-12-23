@@ -127,20 +127,23 @@ export function ProductView({ product, related, parts }: { product: Product; rel
             {layout === 1 ? (
               <div className="relative">
                 <div
-                  className="kb-noscroll flex snap-x snap-mandatory overflow-x-auto md:gap-0"
-                  onScroll={(e) => setSlide(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+                  className="kb-noscroll flex snap-x snap-mandatory gap-1.5 overflow-x-auto px-4 md:gap-2 md:px-0"
+                  onScroll={(e) => {
+                    const first = e.currentTarget.firstElementChild as HTMLElement | null;
+                    setSlide(Math.round(e.currentTarget.scrollLeft / ((first?.offsetWidth || 1) + 6)));
+                  }}
                 >
                   {photos.map((s, i) => (
-                    <div key={s + i} className="relative aspect-[4/5] w-full flex-none snap-center bg-[#E9E6E0]">
+                    <div key={s + i} className="relative aspect-[4/5] w-[86%] flex-none snap-center bg-[#E9E6E0] md:w-full">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={s} alt={i ? "" : product.rawName} loading={i ? "lazy" : "eager"} className="absolute inset-0 h-full w-full object-cover" />
                     </div>
                   ))}
                 </div>
-                <span className="kb-mono absolute bottom-3 right-3 bg-black/55 px-2 py-1 text-[9px] text-white">
+                <span className="kb-mono absolute left-7 top-3 bg-black/55 px-2 py-1 text-[9px] text-white md:left-3">
                   {Math.min(slide + 1, photos.length)} / {photos.length}
                 </span>
-                <button type="button" aria-label="Save" onClick={() => toggleWishlist(product.id)} className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/80">
+                <button type="button" aria-label="Save" onClick={() => toggleWishlist(product.id)} className="absolute right-[16%] top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/80 md:right-3">
                   <Heart size={17} strokeWidth={1.4} fill={saved ? "#0B0B0C" : "none"} />
                 </button>
                 <div className="mt-3 flex justify-center gap-1.5">
