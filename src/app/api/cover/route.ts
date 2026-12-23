@@ -53,6 +53,19 @@ export async function GET(req: Request) {
         data[di] = data[si]; data[di + 1] = data[si + 1]; data[di + 2] = data[si + 2];
       }
     }
+    // close a thin white gap between case and rebuilt strap: copy only where the photo shows background
+    if (m.gap) {
+      const ga = m.dir === "down" ? Math.round((m.d0 - m.gap) * H) : Math.round(m.d0 * H);
+      const gb = m.dir === "down" ? Math.round(m.d0 * H) : Math.round((m.d0 + m.gap) * H);
+      for (let y = ga; y < gb; y++) {
+        const sy = Math.min(H - 1, Math.max(0, Math.round(2 * cy - y)));
+        for (let x = Math.round(m.x0 * IW); x < Math.round(m.x1 * IW); x++) {
+          const di = (y * IW + x) * C, si = (sy * IW + x) * C;
+          if (Math.min(data[di], data[di + 1], data[di + 2]) < 225) continue;
+          data[di] = data[si]; data[di + 1] = data[si + 1]; data[di + 2] = data[si + 2];
+        }
+      }
+    }
   }
   // recolor: turn a coloured strap into white rubber (same watch, other strap colour); only hues h0..h1 in the given rows
   for (const rc of fx.recolor || []) {
