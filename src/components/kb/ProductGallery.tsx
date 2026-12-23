@@ -105,7 +105,8 @@ export function ProductGallery({
   );
 
   return (
-    <div className="md:flex md:gap-4">
+    // photos always run left-to-right (also on the Arabic site), so swiping and the counter work the same everywhere
+    <div dir="ltr" className="md:flex md:gap-4">
       {/* Desktop: thumbnails on the left */}
       <div className="kb-noscroll hidden max-h-[640px] w-[76px] flex-none flex-col gap-2 overflow-y-auto md:flex">
         {shots.map((s, i) => (

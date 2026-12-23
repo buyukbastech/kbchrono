@@ -92,10 +92,10 @@ export function ProductView({ product, related, parts }: { product: Product; rel
     <div className="kb pb-28 md:pb-16" data-pid={product.id}>
       <Crumbs
         items={[
-          ["Home", `/${locale}`],
-          [d?.title || product.worldLabel, `/${locale}/${d?.slug || ""}`],
-          [brand, `/${locale}/${d?.slug}/${slugify(brand)}`],
-          [model],
+          [t(locale, "Home"), `/${locale}`],
+          [(locale === "ar" ? d?.ar : d?.title) || product.worldLabel, `/${locale}/${d?.slug || ""}`],
+          [arBrand(brand, locale), `/${locale}/${d?.slug}/${slugify(brand)}`],
+          [arText(model, locale)],
         ]}
       />
       <div className="md:flex md:gap-14 md:px-14 md:pt-6">
