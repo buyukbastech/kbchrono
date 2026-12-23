@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { commerce } from "@/lib/commerce";
 import { AccCategoryView, AllModelsView, BrandView, DeptView, ModelView } from "@/components/kb/DeptView";
+import { arText } from "./ar";
 import { ACC_CATS, accCatOf, brandOf, deptBySlug, modelOf, slugify, type DeptSlug } from "./taxonomy";
 
 type P = { params: Promise<{ locale: string; path?: string[] }>; searchParams?: Promise<Record<string, string | undefined>> };
@@ -53,8 +54,14 @@ export function deptMeta(dept: DeptSlug) {
     const d = deptBySlug(dept)!;
     const extra = path.map((s) => s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())).join(" ");
     return {
-      title: extra ? `${extra} — ${d.title}` : `${d.title} — Dubai, Abu Dhabi & Istanbul`,
-      description: `${d.title} at KBCHRONO. Brand-new, in ready stock, same-day delivery in Dubai.`,
+      title:
+        locale === "ar"
+          ? extra ? `${arText(extra, "ar")} — ${d.ar}` : `${d.ar} — دبي وأبوظبي وإسطنبول`
+          : extra ? `${extra} — ${d.title}` : `${d.title} — Dubai, Abu Dhabi & Istanbul`,
+      description:
+        locale === "ar"
+          ? `${d.ar} من KBCHRONO. جديدة وجاهزة في المخزون، توصيل في نفس اليوم في دبي.`
+          : `${d.title} at KBCHRONO. Brand-new, in ready stock, same-day delivery in Dubai.`,
       alternates: { canonical: `/${locale}/${dept}${path.length ? "/" + path.join("/") : ""}` },
     };
   };

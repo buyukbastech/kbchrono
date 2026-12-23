@@ -56,9 +56,9 @@ export function KbFooter({ locale }: { locale: string }) {
         </div>
       </div>
       <p className="mt-6 text-center text-[12px] leading-relaxed text-[#8A857C]">
-        © 2017–{new Date().getFullYear()} KBCHRONO · Dubai, United Arab Emirates
+        © 2017–{new Date().getFullYear()} KBCHRONO · {locale === "ar" ? "دبي، الإمارات العربية المتحدة" : "Dubai, United Arab Emirates"}
         <br />
-        Brand names are trademarks of their owners. KBCHRONO is an independent retailer, not affiliated with the brands.
+        {locale === "ar" ? "أسماء الماركات علامات تجارية لأصحابها. KBCHRONO متجر مستقل غير تابع لهذه الماركات." : "Brand names are trademarks of their owners. KBCHRONO is an independent retailer, not affiliated with the brands."}
       </p>
     </footer>
   );

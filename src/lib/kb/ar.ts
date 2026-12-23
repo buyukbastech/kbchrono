@@ -59,7 +59,7 @@ const TERMS: Array<[string, string]> = [
   ["crocodile", "تمساح"], ["alligator", "أليغيتور"], ["niloticus", "نيلوتيكس"], ["porosus", "بوروسوس"], ["ostrich", "نعام"], ["lizard", "سحلية"],
   ["python", "ثعبان"], ["himalaya", "هيمالايا"], ["shiny", "لامع"], ["matte", "مطفي"], ["grained", "محبب"], ["smooth", "ناعم"], ["woven", "منسوج"],
   ["raffia", "رافيا"], ["wool", "صوف"], ["cashmere", "كشمير"], ["silk", "حرير"], ["cotton", "قطن"], ["acetate", "أسيتات"], ["metal", "معدن"],
-  ["rimless", "بدون إطار"], ["gradient", "متدرج"], ["lens", "عدسة"], ["hardware", "إكسسوارات"], ["reversible", "بوجهين"], ["dial", "مينا"],
+  ["aviator", "أفياتور"], ["square", "مربعة"], ["signature", "سيغنتشر"], ["oval", "بيضاوية"], ["round", "دائرية"], ["cat-eye", "عين القطة"], ["rectangular", "مستطيلة"], ["rimless", "بدون إطار"], ["gradient", "متدرج"], ["lens", "عدسة"], ["hardware", "إكسسوارات"], ["reversible", "بوجهين"], ["dial", "مينا"],
   ["bezel", "إطار"], ["jubilee", "جوبيلي"], ["oyster", "أويستر"], ["skeleton", "هيكلي"], ["tourbillon", "توربيون"], ["chronograph", "كرونوغراف"],
   ["automatic", "أوتوماتيك"], ["quartz", "كوارتز"], ["selfwinding", "تعبئة ذاتية"], ["limited edition", "إصدار محدود"], ["custom-made", "تصميم خاص"],
   ["edition", "إصدار"], ["paved", "مرصع"], ["set", "طقم"], ["motifs", "زخارف"], ["motif", "زخرفة"], ["flowers", "زهور"], ["model", "موديل"],

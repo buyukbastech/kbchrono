@@ -161,8 +161,8 @@ function ShopGridInner({
     >
       <option value="mixed">{t(locale, "Featured")}</option>
       <option value="newest">{t(locale, "Newest")}</option>
-      <option value="low">Price ↑</option>
-      <option value="high">Price ↓</option>
+      <option value="low">{t(locale, "Price ↑")}</option>
+      <option value="high">{t(locale, "Price ↓")}</option>
     </select>
   );
 
