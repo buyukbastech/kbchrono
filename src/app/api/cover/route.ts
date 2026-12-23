@@ -61,13 +61,16 @@ export async function GET(req: Request) {
         for (let x = 0; x < IW; x++) {
           const i = (y * IW + x) * C, r = data[i], g = data[i + 1], b2 = data[i + 2];
           const mx = Math.max(r, g, b2), mn = Math.min(r, g, b2);
-          if (mx === 0 || (mx - mn) / mx < 0.05) continue;
+          if (mx === 0) continue;
+          const sat = (mx - mn) / mx;
+          // the strap itself is strongly coloured; its soft edge pixels are light; dark low-saturation pixels (case) stay
+          if (!(sat > 0.35 || (sat > 0.05 && mx > 200))) continue;
           const d = mx - mn;
           let hue = mx === r ? ((g - b2) / d) * 60 : mx === g ? ((b2 - r) / d) * 60 + 120 : ((r - g) / d) * 60 + 240;
           if (hue < 0) hue += 360;
           const inRange = rc.h0 <= rc.h1 ? hue >= rc.h0 && hue <= rc.h1 : hue >= rc.h0 || hue <= rc.h1;
           if (!inRange) continue;
-          const v = Math.round(Math.max(196, Math.min(250, 252 - Math.max(0, (rc.top ?? 245) - mx) * (rc.k ?? 0.5))));
+          const v = Math.round(Math.max(190, Math.min(244, 241 - Math.max(0, (rc.top ?? 245) - mx) * (rc.k ?? 0.6) + (sat < 0.35 ? (255 - 241) * (1 - sat / 0.35) : 0))));
           data[i] = data[i + 1] = data[i + 2] = v;
         }
     }
