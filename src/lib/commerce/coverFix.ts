@@ -7,7 +7,7 @@ export interface Fix { file: string; src?: string; t: number; b: number; l?: num
  * Only applied while the panel still has that exact file as the cover.
  */
 export const COVER_FIX: Record<string, Fix> = {
-  "ae872173": { file: "gv3m75g7ueh-1796721067242.jpg", t: 0, b: 1, f: 0, w: 1, mirror: [{ c: 0.5125, d0: 0.85, x0: 0.25, x1: 0.68, dir: "down" }] },
+  "ae872173": { file: "gv3m75g7ueh-1796721067242.jpg", t: 0, b: 1, f: 0, w: 1, mirror: [{ c: 0.505, d0: 0.82, x0: 0.25, x1: 0.68, dir: "down" }] },
   "f5691148": { file: "r95z1bzmti-1796721167681.jpg", t: 0, b: 1, f: 0, w: 1, mirror: [{ c: 0.5, d0: 0.815, x0: 0.27, x1: 0.72, dir: "down" }] },
   "ed7f9f3c": { file: "g3qugvje4ai-1796721144223.jpg", t: 0, b: 1, f: 0, w: 1, mirror: [{ c: 0.5, d0: 0.805, x0: 0.25, x1: 0.66, dir: "down" }] },
   "86b3fb54": { file: "p32q66ma3r8-1797097687209.webp", src: "https://sands-uae.com/cdn/shop/files/goyard-vendome-pm-bag-blue-front-view.jpg?v=1736928385&width=1500", t: 0, b: 1, f: 0, w: 1 },
@@ -51,7 +51,7 @@ const PANEL = "https://oghxgtjnibzfxnzhddye.supabase.co/storage/v1/object/public
 export function fixCover(id: string, url: string): string {
   const k = id.slice(0, 8);
   const fx = COVER_FIX[k];
-  if (fx && url.endsWith("/" + fx.file)) return `/api/cover?k=${k}&v=10&u=${fx.file}`;
+  if (fx && url.endsWith("/" + fx.file)) return `/api/cover?k=${k}&v=11&u=${fx.file}`;
   // every other panel cover goes through the background lift (keeps the file extension last)
   if (url.startsWith(PANEL)) {
     const file = url.slice(PANEL.length);

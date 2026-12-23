@@ -80,11 +80,14 @@ export async function GET(req: Request) {
   const med = (c: number) => { const v = border.map((i) => out[i * 3 + c]).sort((a, b) => a - b); return v[v.length >> 1]; };
   const bg = [med(0), med(1), med(2)];
   // only lift a light, flat off-white backdrop; a pure-white one is left alone (protects white products)
-  const doLift = whiten && Math.min(...bg) >= 225 && Math.min(...bg) < 252;
+  const bmin = Math.min(...bg);
+  // flat off-white backdrop: lift exactly that colour; near-white catalogue backdrop: lift only very light pixels
+  const doLift = whiten && bmin >= 225;
   if (doLift) {
     const seen = new Uint8Array(W * h);
-    const ok = (i: number) =>
-      Math.abs(out[i * 3] - bg[0]) <= 6 && Math.abs(out[i * 3 + 1] - bg[1]) <= 6 && Math.abs(out[i * 3 + 2] - bg[2]) <= 6;
+    const ok = bmin < 252
+      ? (i: number) => Math.abs(out[i * 3] - bg[0]) <= 6 && Math.abs(out[i * 3 + 1] - bg[1]) <= 6 && Math.abs(out[i * 3 + 2] - bg[2]) <= 6
+      : (i: number) => { const r = out[i * 3], g = out[i * 3 + 1], b2 = out[i * 3 + 2]; return Math.min(r, g, b2) >= 246 && Math.max(r, g, b2) - Math.min(r, g, b2) <= 6; };
     const stack: number[] = [];
     for (let x = 0; x < W; x++) { stack.push(x, (h - 1) * W + x); }
     for (let y = 0; y < h; y++) { stack.push(y * W, y * W + W - 1); }
