@@ -29,6 +29,8 @@ export function ProductGallery({
   const count = shots.length + (hasVideo ? 1 : 0);
   const [idx, setIdx] = useState(0);
   const [full, setFull] = useState(false);
+  // the small copy from the list page shows at once; the sharp one replaces it as soon as it has loaded (never both: they would darken)
+  const [coverReady, setCoverReady] = useState(false);
   const track = useRef<HTMLDivElement>(null);
   const thumbs = useRef<HTMLDivElement>(null);
   const fullTrack = useRef<HTMLDivElement>(null);
@@ -79,8 +81,17 @@ export function ProductGallery({
       // eslint-disable-next-line @next/next/no-img-element
       // the card-size copy is already on the phone from the list page: shows at once, the sharp one paints over it
       <>
-        <img src={cardSize(s)} alt="" aria-hidden draggable={false} className="kb-cut absolute left-[9%] top-[7%] h-[86%] w-[82%] object-contain" />
-        <img src={s} alt={name} loading="eager" fetchPriority="high" draggable={false} className="kb-cut absolute left-[9%] top-[7%] h-[86%] w-[82%] object-contain" />
+        {!coverReady ? <img src={cardSize(s)} alt="" aria-hidden draggable={false} className="kb-cut absolute left-[9%] top-[7%] h-[86%] w-[82%] object-contain" /> : null}
+        <img
+          src={s}
+          alt={name}
+          loading="eager"
+          fetchPriority="high"
+          draggable={false}
+          ref={(el) => { if (el?.complete && el.naturalWidth && !coverReady) setCoverReady(true); }}
+          onLoad={() => setCoverReady(true)}
+          className={`kb-cut absolute left-[9%] top-[7%] h-[86%] w-[82%] object-contain ${coverReady ? "" : "opacity-0"}`}
+        />
       </>
     ) : (
       // eslint-disable-next-line @next/next/no-img-element
