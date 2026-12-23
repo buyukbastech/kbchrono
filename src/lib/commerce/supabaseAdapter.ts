@@ -116,6 +116,14 @@ const KNOWN_WATCH_BRANDS = [
   "Fornasetti",
   "Ginori",
   "Apple",
+  "Ferragamo",
+  "Salvatore Ferragamo",
+  "Jacques Marie Mage",
+  "Gentle Monster",
+  "Ray-Ban",
+  "Persol",
+  "Oliver Peoples",
+  "Montblanc",
 ];
 
 function inferBrandFromName(rawName: string): string {

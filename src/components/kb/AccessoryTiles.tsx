@@ -7,7 +7,8 @@ import { cutout } from "@/lib/commerce/coverFix";
 export function AccessoryTiles({ products, base }: { products: Product[]; base: string }) {
   const by = (slug: string) => products.filter((p) => accCatOf(p) === slug);
   const big = ACC_CATS.slice(0, 2);
-  const small = ACC_CATS.slice(2);
+  // only categories that have pieces: empty "Soon" boxes made the page look unfinished
+  const small = ACC_CATS.slice(2).filter((c) => by(c.slug).length);
   return (
     <div className="px-3 md:px-14">
       <div className="flex gap-2.5 md:gap-3.5">
@@ -32,7 +33,7 @@ export function AccessoryTiles({ products, base }: { products: Product[]; base: 
           );
         })}
       </div>
-      <div className="mt-2.5 grid grid-cols-3 gap-1.5 md:mt-3.5 md:grid-cols-6 md:gap-3">
+      {small.length ? <div className="mt-2.5 grid grid-cols-3 gap-1.5 md:mt-3.5 md:grid-cols-6 md:gap-3">
         {small.map((c) => {
           const items = by(c.slug);
           return (
@@ -59,7 +60,7 @@ export function AccessoryTiles({ products, base }: { products: Product[]; base: 
           <div className="kb-serif text-[14px] md:text-[19px]">All Accessories</div>
           <div className="kb-mono text-[8.5px] text-[#C9CFC9] md:text-[10px]">{products.length} pieces</div>
         </Link>
-      </div>
+      </div> : null}
     </div>
   );
 }
