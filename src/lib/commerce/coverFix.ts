@@ -9,7 +9,7 @@ export interface Fix { file: string; src?: string; t: number; b: number; l?: num
 export const COVER_FIX: Record<string, Fix> = {
   "ae872173": { file: "gv3m75g7ueh-1796721067242.jpg", src: "https://www.kbchrono.com/kb/covers/rm-67-02-johannes.jpg", t: 0, b: 1, f: 0, w: 1 },
   "f5691148": { file: "r95z1bzmti-1796721167681.jpg", t: 0, b: 1, f: 0, w: 1, mirror: [{ c: 0.5, d0: 0.815, x0: 0.27, x1: 0.72, dir: "down", gap: 0.04 }] },
-  "ed7f9f3c": { file: "g3qugvje4ai-1796721144223.jpg", src: "https://www.kbchrono.com/kb/covers/rm-061-yohan-blake.jpg", t: 0, b: 1, f: 0, w: 1 },
+  "ed7f9f3c": { file: "g3qugvje4ai-1796721144223.jpg", src: "https://www.kbchrono.com/kb/covers/rm-061-yohan-blake.jpg", t: 0, b: 1, f: 0, w: 1, wipe: [[0, 0, 1, 0.1], [0, 0.9, 1, 1]] },
   "86b3fb54": { file: "p32q66ma3r8-1797097687209.webp", src: "https://sands-uae.com/cdn/shop/files/goyard-vendome-pm-bag-blue-front-view.jpg?v=1736928385&width=1500", t: 0, b: 1, f: 0, w: 1 },
   "2326932e": { file: "bllukunf-1797667233004.webp", src: "https://luxeitfwd.com.au/cdn/shop/files/c14718ch_chanel_classic_flap_mini_square_front_strap.jpg?v=1756999085", t: 0, b: 1, f: 0, w: 1 },
   "cddc56e6": { file: "crmqbpgl-1797667311252.webp", src: "https://www.fashionphile.com/cdn/shop/files/5e6415823b1ae2f53842202e8bacf534.jpg?v=1777742758", t: 0, b: 1, f: 0, w: 1, pad: 0.12 },
@@ -51,7 +51,7 @@ const PANEL = "https://oghxgtjnibzfxnzhddye.supabase.co/storage/v1/object/public
 export function fixCover(id: string, url: string): string {
   const k = id.slice(0, 8);
   const fx = COVER_FIX[k];
-  if (fx && url.endsWith("/" + fx.file)) return `/api/cover?k=${k}&v=17&u=${fx.file}`;
+  if (fx && url.endsWith("/" + fx.file)) return `/api/cover?k=${k}&v=18&u=${fx.file}`;
   // every other panel cover goes through the background lift (keeps the file extension last)
   if (url.startsWith(PANEL)) {
     const file = url.slice(PANEL.length);
