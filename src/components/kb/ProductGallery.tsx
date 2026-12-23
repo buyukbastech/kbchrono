@@ -104,7 +104,8 @@ export function ProductGallery({
         ) : null}
       </div>
 
-      <div className="relative min-w-0 flex-1">
+      <div className="min-w-0 flex-1">
+        <div className="relative">
         {/* Main photo: swipe on phone, arrows on desktop, tap for full screen */}
         <div
           ref={track}
@@ -148,6 +149,7 @@ export function ProductGallery({
             <ChevronRight size={20} strokeWidth={1.4} />
           </button>
         ) : null}
+        </div>
 
         {/* Phone: thumbnails under the photo */}
         <div ref={thumbs} className="kb-noscroll mt-2.5 flex gap-1.5 overflow-x-auto px-3 md:hidden">
