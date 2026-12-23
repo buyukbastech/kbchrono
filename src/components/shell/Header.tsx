@@ -78,7 +78,7 @@ export function Header() {
         <button type="button" aria-label="Menu" onClick={() => setOpen(true)} className="mr-3 lg:hidden">
           <Menu size={22} strokeWidth={1.3} />
         </button>
-        <Link href={`/${locale}`} className="font-mono text-[12px] font-semibold tracking-[.32em] md:text-[14px]">
+        <Link href={`/${locale}`} dir="ltr" className="font-mono text-[12px] font-semibold tracking-[.32em] md:text-[14px] rtl:ml-4">
           KBCHRONO
         </Link>
         <nav className="mx-6 hidden flex-1 justify-center gap-5 whitespace-nowrap font-mono text-[10.5px] uppercase tracking-[.18em] text-[#4A463F] lg:flex xl:gap-8 xl:text-[11.5px] xl:tracking-[.2em]">

@@ -78,7 +78,7 @@ export function DeptView({
       {dept === "accessories" ? (
         <AccessoryTiles products={products} base={base} />
       ) : (
-        <Halves items={halves} />
+        <Halves items={halves} locale={locale} />
       )}
       {dept === "clothing-shoes" ? (
         <ForTabs base={base} shoes={products.filter((p) => !isClothing(p)).length} />

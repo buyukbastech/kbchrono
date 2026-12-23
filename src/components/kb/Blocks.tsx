@@ -30,9 +30,12 @@ export function Crumbs({ items }: { items: Array<[string, string?]> }) {
 
 export function Halves({
   items,
+  locale,
 }: {
   items: Array<{ href: string; img: string; k: string; t: string; ar: string; bg: string; on?: boolean }>;
+  locale?: string;
 }) {
+  const shop = locale === "ar" ? "تسوّق ←" : "Shop →";
   return (
     <div className="flex gap-2.5 px-3 md:gap-3.5 md:px-14">
       {items.map((h) => (
@@ -52,10 +55,10 @@ export function Halves({
             <div>
               <div className="kb-mono text-[9px] tracking-[.2em] text-[var(--kb-gold)] md:text-[11px]">{h.k}</div>
               <div className={`kb-serif mt-1.5 leading-[1.08] md:whitespace-nowrap md:text-[34px] xl:text-[48px] ${h.t.length > 12 ? "text-[21px]" : "text-[30px]"}`}>{h.t}</div>
-              <div className="kb-mono mt-2 hidden text-[11px] md:block">Shop →</div>
+              <div className="kb-mono mt-2 hidden text-[11px] md:block">{shop}</div>
             </div>
-            <div className="whitespace-nowrap text-right font-[var(--font-amiri)] text-[15px] md:mt-2 md:text-left md:text-[22px] xl:mt-0 xl:text-right xl:text-[24px]">{h.ar}</div>
-            <div className="kb-mono mt-2 text-[9.5px] md:hidden">Shop →</div>
+            <div className="whitespace-nowrap text-right font-[var(--font-amiri)] text-[15px] md:mt-2 md:text-left md:text-[22px] xl:mt-0 xl:text-right xl:text-[24px]">{locale === "ar" ? null : h.ar}</div>
+            <div className="kb-mono mt-2 text-[9.5px] md:hidden">{shop}</div>
           </div>
         </Link>
       ))}

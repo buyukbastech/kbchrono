@@ -88,7 +88,7 @@ export const isAr = (locale?: string) => locale === "ar";
 
 export function arBrand(brand: string, locale?: string): string {
   if (!isAr(locale) || !brand) return brand;
-  return BRANDS[brand.toLowerCase().trim()] || brand;
+  return BRANDS[brand.toLowerCase().trim()] || UI[brand] || brand;
 }
 
 /** A product name, model or colour in Arabic (unknown words are kept as written). */
@@ -130,6 +130,7 @@ const UI: Record<string, string> = {
   "Your bag": "حقيبتك", "Your bag is empty.": "حقيبتك فارغة.", Subtotal: "المجموع الفرعي", Total: "المجموع", "Just arrived": "وصل حديثاً",
   Show: "عرض", Gold: "ذهب", Silver: "فضة", "Price ↑": "السعر ↑", "Price ↓": "السعر ↓",
   "Shop by category": "تسوّق حسب الفئة", "Shop →": "تسوّق ←", "In stock · Dubai": "متوفر · دبي", Shop: "تسوّق", Brands: "الماركات",
+  Travel: "السفر", TRAVEL: "السفر",
   Personalize: "خصّصها", "Make it yours": "اجعلها لك", Video: "فيديو", "Also in 18K gold": "متوفر أيضاً بذهب عيار 18",
 };
 export function t(locale: string | undefined, en: string): string {
