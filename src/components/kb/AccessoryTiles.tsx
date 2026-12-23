@@ -26,7 +26,12 @@ export function AccessoryTiles({ products, base }: { products: Product[]; base: 
                 <>
                   {/* tile colour = the photo's own studio backdrop (its corner, magnified), so photo and tile are one surface */}
                   <span aria-hidden className="absolute inset-0" style={{ background: `url(${rawCover(items[0].coverImage, 200)}) 0 0 / 6000% no-repeat` }} />
-                  <img src={rawCover(items[0].coverImage, 1080)} alt="" className="absolute left-1/2 top-[2%] h-[74%] w-full -translate-x-1/2 object-contain md:top-0 md:h-[80%]" />
+                  <img
+                    src={rawCover(items[0].coverImage, 1080)}
+                    alt=""
+                    className="absolute left-1/2 top-[2%] h-[74%] w-full -translate-x-1/2 object-contain md:top-0 md:h-[80%]"
+                    style={{ WebkitMaskImage: "radial-gradient(closest-side, #000 72%, transparent 100%)", maskImage: "radial-gradient(closest-side, #000 72%, transparent 100%)" }}
+                  />
                 </>
               ) : null}
               <div className="absolute bottom-4 left-4 md:bottom-8 md:left-9">
