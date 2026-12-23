@@ -26,13 +26,9 @@ const TR_EN: Record<string, string> = {
 export function ProductView({ product, related, parts }: { product: Product; related: Product[]; parts: Product[] }) {
   const locale = useLocale();
   const { currency, addToBag, wishlist, toggleWishlist, setBagOpen } = useStage();
-  // preview deployments only: ?video=<link> shows how a product video looks before one is added in the panel
   const preview = usePreview();
-  const [demoVideo, setDemoVideo] = useState<string | undefined>();
-  useEffect(() => {
-    if (preview) setDemoVideo(new URLSearchParams(window.location.search).get("video") || undefined);
-  }, [preview]);
-  const video = preview ? product.video || demoVideo : undefined;
+  // product video from the panel: shown only on products that have one
+  const video = product.video;
   // one gallery: our own photos after the cover, without the cover again (it can come back under another address)
   const photos = useMemo(() => {
     const key = (u: string) => {
