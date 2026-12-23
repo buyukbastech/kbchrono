@@ -153,6 +153,6 @@ export async function GET(req: Request) {
 
   const webp = await sharp(out, { raw: { width: W, height: h, channels: 3 } }).webp({ quality: 90 }).toBuffer();
   return new Response(new Uint8Array(webp), {
-    headers: { "Content-Type": "image/webp", "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable" },
+    headers: { "Content-Type": "image/webp", "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable", "Access-Control-Allow-Origin": "https://panel.kbchrono.com" },
   });
 }
