@@ -29,7 +29,7 @@ export function AccessoryTiles({ products, base }: { products: Product[]; base: 
                   <img
                     src={rawCover(items[0].coverImage, 1080)}
                     alt=""
-                    className="absolute left-1/2 top-[2%] h-[74%] w-full -translate-x-1/2 object-contain md:top-0 md:h-[80%]"
+                    className="absolute left-1/2 top-[2%] h-[74%] w-full -translate-x-1/2 scale-[1.3] object-contain md:top-0 md:h-[80%]"
                     style={{ WebkitMaskImage: "radial-gradient(closest-side, #000 72%, transparent 100%)", maskImage: "radial-gradient(closest-side, #000 72%, transparent 100%)" }}
                   />
                 </>
