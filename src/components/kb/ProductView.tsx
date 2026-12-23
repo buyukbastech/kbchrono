@@ -3,15 +3,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { localizeProduct } from "@/lib/commerce/localize";
 import { useLocale } from "next-intl";
-import { Bell, Heart, MessageCircle, Play } from "lucide-react";
+import { Bell, MessageCircle } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
-import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { brandOf, deptByWorld, isSilver, modelOf, slugify } from "@/lib/kb/taxonomy";
 import { Crumbs } from "./Blocks";
 import { ProductCard, displayName } from "./ProductCard";
-import { ProductVideo, videoEmbed } from "./ProductVideo";
 import { ProductGallery } from "./ProductGallery";
 import { RecentlyViewed, rememberViewed } from "./RecentlyViewed";
 import { track, countForPanel } from "@/lib/track";
@@ -28,8 +26,6 @@ const TR_EN: Record<string, string> = {
 export function ProductView({ product, related, parts }: { product: Product; related: Product[]; parts: Product[] }) {
   const locale = useLocale();
   const { currency, addToBag, wishlist, toggleWishlist, setBagOpen } = useStage();
-  const studio = useMemo(() => [product.coverImage, ...product.galleryImages.slice(0, 4)].filter(Boolean), [product]);
-  const real = useMemo(() => product.galleryImages.slice(4), [product]);
   // preview deployments only: ?video=<link> shows how a product video looks before one is added in the panel
   const preview = usePreview();
   const [demoVideo, setDemoVideo] = useState<string | undefined>();
@@ -55,10 +51,6 @@ export function ProductView({ product, related, parts }: { product: Product; rel
       return true;
     });
   }, [product]);
-  const hasVideo = !!(video && videoEmbed(video));
-  const [tab, setTab] = useState<"studio" | "real" | "video">("studio");
-  const shots = tab === "studio" ? studio : tab === "real" ? real : [];
-  const [idx, setIdx] = useState(0);
   const [size, setSize] = useState<string | null>(product.sizes?.in[0] || null);
   const [part, setPart] = useState<string | null>(null);
   const partItem = parts.find((p) => p.id === part) || null;
@@ -111,63 +103,9 @@ export function ProductView({ product, related, parts }: { product: Product; rel
       />
       <div className="md:flex md:gap-14 md:px-14 md:pt-6">
         {/* Photos */}
-        {preview ? (
           <div className="mt-3 md:sticky md:top-24 md:mt-0 md:w-[56%] md:self-start">
             <ProductGallery cover={product.coverImage} photos={photos} name={product.rawName} video={video} saved={saved} onSave={() => toggleWishlist(product.id)} />
           </div>
-        ) : (
-        <div className="md:sticky md:top-24 md:w-[56%] md:self-start">
-          <div className="relative mt-3 h-[380px] md:mt-0 md:h-[640px] md:border md:border-[var(--kb-line)]" style={{ background: "radial-gradient(60% 60% at 50% 50%,#FFFFFF,#E9E6E0)" }}>
-            {tab === "video" && video ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-[#111]">
-                <div className={videoEmbed(video)?.tall ? "h-full aspect-[9/16] max-w-full" : "aspect-video w-full"}>
-                  <ProductVideo url={video} title={product.rawName} />
-                </div>
-              </div>
-            ) : shots[idx] ? (
-              <SmartProductImage
-                src={shots[idx]}
-                alt={product.rawName}
-                loading="eager"
-                className="kb-cut absolute left-[10%] top-[8%] h-[82%] w-[80%] object-contain"
-              />
-            ) : null}
-            <button type="button" aria-label="Save" onClick={() => toggleWishlist(product.id)} className="absolute right-5 top-4">
-              <Heart size={18} strokeWidth={1.4} fill={saved ? "#0B0B0C" : "none"} />
-            </button>
-          </div>
-          <div className="kb-mono mt-3 flex justify-center gap-5 text-[9.5px] md:justify-start md:text-[11px]">
-            <button type="button" onClick={() => { setTab("studio"); setIdx(0); }} className={tab === "studio" ? "border-b-[1.5px] border-[var(--kb-ink)] pb-1.5" : "text-[var(--kb-muted)]"}>
-              Studio · {studio.length}
-            </button>
-            {real.length ? (
-              <button type="button" onClick={() => { setTab("real"); setIdx(0); }} className={tab === "real" ? "border-b-[1.5px] border-[var(--kb-ink)] pb-1.5" : "text-[var(--kb-muted)]"}>
-                Real photos · {real.length}
-              </button>
-            ) : null}
-            {hasVideo ? (
-              <button type="button" onClick={() => setTab("video")} className={`inline-flex items-center gap-1 ${tab === "video" ? "border-b-[1.5px] border-[var(--kb-ink)] pb-1.5" : "text-[var(--kb-muted)]"}`}>
-                <Play size={10} fill="currentColor" /> Video
-              </button>
-            ) : null}
-          </div>
-          <div className="kb-noscroll mt-3 flex gap-2 overflow-x-auto px-3 md:px-0">
-            {hasVideo && tab !== "video" ? (
-              <button type="button" onClick={() => setTab("video")} aria-label="Play video" className="relative flex h-[72px] w-[72px] flex-none items-center justify-center border border-[var(--kb-line)] bg-white md:h-24 md:w-24">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={product.coverImage} alt="" className="kb-cut h-full w-full object-contain p-1.5 opacity-60" />
-                <span className="absolute flex h-8 w-8 items-center justify-center rounded-full bg-[var(--kb-ink)] text-white"><Play size={13} fill="currentColor" /></span>
-              </button>
-            ) : null}
-            {shots.map((s, i) => (
-              <button key={s + i} type="button" onClick={() => setIdx(i)} className={`h-[72px] w-[72px] flex-none border bg-white md:h-24 md:w-24 ${i === idx ? "border-[var(--kb-ink)]" : "border-[var(--kb-line)]"}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s} alt="" className="kb-cut h-full w-full object-contain p-1.5" />
-              </button>
-            ))}
-          </div>
-        </div>
-        )}
 
         {/* Info */}
         <div className="px-4 pt-6 text-center md:max-w-[560px] md:flex-1 md:px-0 md:pt-0 md:text-left">
