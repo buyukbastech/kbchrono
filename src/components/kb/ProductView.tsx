@@ -14,6 +14,7 @@ import { ProductCard, displayName } from "./ProductCard";
 import { ProductVideo, videoEmbed } from "./ProductVideo";
 import { RecentlyViewed, rememberViewed } from "./RecentlyViewed";
 import { track, countForPanel } from "@/lib/track";
+import { usePreview } from "@/lib/preview";
 
 const WA = "905306044763";
 const TR_EN: Record<string, string> = {
@@ -29,11 +30,12 @@ export function ProductView({ product, related, parts }: { product: Product; rel
   const studio = useMemo(() => [product.coverImage, ...product.galleryImages.slice(0, 4)].filter(Boolean), [product]);
   const real = useMemo(() => product.galleryImages.slice(4), [product]);
   // preview deployments only: ?video=<link> shows how a product video looks before one is added in the panel
+  const preview = usePreview();
   const [demoVideo, setDemoVideo] = useState<string | undefined>();
   useEffect(() => {
-    if (window.location.hostname.endsWith(".vercel.app")) setDemoVideo(new URLSearchParams(window.location.search).get("video") || undefined);
-  }, []);
-  const video = product.video || demoVideo;
+    if (preview) setDemoVideo(new URLSearchParams(window.location.search).get("video") || undefined);
+  }, [preview]);
+  const video = preview ? product.video || demoVideo : undefined;
   const hasVideo = !!(video && videoEmbed(video));
   const [tab, setTab] = useState<"studio" | "real" | "video">("studio");
   const shots = tab === "studio" ? studio : tab === "real" ? real : [];
@@ -253,14 +255,14 @@ export function ProductView({ product, related, parts }: { product: Product; rel
               ))}
           </div>
 
-          <a href={notifyHref} data-wa="notify" onClick={() => track("Lead", { content_ids: [product.id], content_name: product.rawName })} className="mt-6 flex items-center gap-3 border border-[var(--kb-line)] bg-white/45 p-4 text-left text-[13.5px] leading-snug">
+          {preview ? <a href={notifyHref} data-wa="notify" onClick={() => track("Lead", { content_ids: [product.id], content_name: product.rawName })} className="mt-6 flex items-center gap-3 border border-[var(--kb-line)] bg-white/45 p-4 text-left text-[13.5px] leading-snug">
             <Bell size={18} strokeWidth={1.5} className="flex-none text-[var(--kb-gold)]" />
             <span className="flex-1">
               <span className="kb-mono block text-[10px] text-[var(--kb-gold)]">Notify me</span>
               Tell me on WhatsApp when new colours of {model || "this piece"} arrive
             </span>
             <span className="kb-mono flex-none text-[10px]">→</span>
-          </a>
+          </a> : null}
 
           <div className="mt-6 border border-[var(--kb-line)] bg-white/45 p-4 text-left text-[13.5px] leading-relaxed">
             <div className="kb-mono mb-1.5 text-[10px]">Delivery &amp; payment</div>
@@ -285,7 +287,7 @@ export function ProductView({ product, related, parts }: { product: Product; rel
         </div>
       ) : null}
 
-      <RecentlyViewed exclude={product.id} className="px-3 pt-10 md:px-14 md:pt-16" />
+      {preview ? <RecentlyViewed exclude={product.id} className="px-3 pt-10 md:px-14 md:pt-16" /> : null}
 
       {/* Phone: sticky buttons */}
       <div className="fixed bottom-0 left-0 right-0 z-40 flex gap-2 bg-[var(--kb-bg)] px-3 py-2.5 md:hidden">

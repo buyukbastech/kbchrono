@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import type { Product } from "@/lib/commerce/types";
+import { usePreview } from "@/lib/preview";
 
 type Seen = { id: string; slug: string; name: string; img: string };
 const KEY = "kb-recent";
@@ -21,11 +22,12 @@ export function rememberViewed(p: Product, name: string) {
 }
 
 /** "Recently viewed" strip: lets a returning visitor pick up where they left off. */
-export function RecentlyViewed({ exclude, className = "" }: { exclude?: string; className?: string }) {
+export function RecentlyViewed({ exclude, className = "", always = false }: { exclude?: string; className?: string; always?: boolean }) {
   const locale = useLocale();
+  const preview = usePreview();
   const [items, setItems] = useState<Seen[]>([]);
   useEffect(() => setItems(read().filter((x) => x.id !== exclude)), [exclude]);
-  if (items.length === 0) return null;
+  if (items.length === 0 || !(preview || always)) return null;
   return (
     <section className={className}>
       <div className="kb-mono text-[10px] text-[var(--kb-gold)] md:text-[11px]">Pick up where you left off</div>
