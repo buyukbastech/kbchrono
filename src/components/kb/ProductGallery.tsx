@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Expand, Heart, Play, X } from "lucide-react";
 import { ProductVideo, videoEmbed } from "./ProductVideo";
 
@@ -168,8 +169,8 @@ export function ProductGallery({
       </div>
 
       {/* Full screen viewer */}
-      {full ? (
-        <div className="fixed inset-0 z-[100] flex flex-col bg-[#0B0B0C]" role="dialog" aria-label={name}>
+      {full && typeof document !== "undefined" ? createPortal(
+        <div className="fixed inset-0 flex flex-col bg-[#0B0B0C]" style={{ zIndex: 2147483000 }} role="dialog" aria-label={name}>
           <div className="flex items-center justify-between px-4 py-3 text-white">
             <span className="kb-mono text-[10px] tracking-[.16em]">
               {idx + 1} / {count}
@@ -207,7 +208,8 @@ export function ProductGallery({
               </button>
             ))}
           </div>
-        </div>
+        </div>,
+        document.body
       ) : null}
     </div>
   );
