@@ -84,3 +84,10 @@ export function sized(url: string, w: number): string {
 export function tightCover(url: string, card = false, clear = false): string {
   return url.startsWith("/api/cover?") ? url.replace("/api/cover?", `/api/cover?tight=1&t2=1&${clear ? "m=1&" : ""}${card ? "s=640&" : ""}`) : url;
 }
+
+/** The cover photo exactly as uploaded (its own studio backdrop), at a given width — for tiles that show the whole photo. */
+export function rawCover(url: string, w: number): string {
+  const m = url.match(/^\/api\/cover\?.*?\bu=([a-z0-9._-]+\.(?:webp|jpe?g|png|avif))$/i);
+  if (m) return `/api/img?w=${w}&u=${m[1]}`;
+  return sized(url, w);
+}

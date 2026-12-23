@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Product } from "@/lib/commerce/types";
 import { ACC_CATS, accCatOf } from "@/lib/kb/taxonomy";
-import { tightCover } from "@/lib/commerce/coverFix";
+import { rawCover, tightCover } from "@/lib/commerce/coverFix";
 
 /** Category tiles. A tile shows its first product's photo once something is uploaded; otherwise "SOON". */
 export function AccessoryTiles({ products, base }: { products: Product[]; base: string }) {
@@ -23,7 +23,11 @@ export function AccessoryTiles({ products, base }: { products: Product[]; base: 
             >
               {items[0] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={tightCover(items[0].coverImage)} alt="" className="kb-cut absolute left-1/2 top-[14%] h-[42%] w-[82%] -translate-x-1/2 object-contain md:top-[12%] md:h-[50%] md:w-[70%]" />
+                <>
+                  {/* tile colour = the photo's own studio backdrop (its corner, magnified), so photo and tile are one surface */}
+                  <span aria-hidden className="absolute inset-0" style={{ background: `url(${rawCover(items[0].coverImage, 200)}) 0 0 / 6000% no-repeat` }} />
+                  <img src={rawCover(items[0].coverImage, 1080)} alt="" className="absolute left-1/2 top-[2%] h-[74%] w-full -translate-x-1/2 object-contain md:top-0 md:h-[80%]" />
+                </>
               ) : null}
               <div className="absolute bottom-4 left-4 md:bottom-8 md:left-9">
                 <div className="kb-serif text-[24px] md:text-[44px]">{c.title}</div>
