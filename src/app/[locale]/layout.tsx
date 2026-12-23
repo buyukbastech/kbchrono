@@ -10,8 +10,6 @@ import {
   IBM_Plex_Sans_Arabic,
 } from "next/font/google";
 import { routing } from "@/i18n/routing";
-import { commerce } from "@/lib/commerce";
-import { lite } from "@/lib/commerce/lite";
 import { StageProvider } from "@/components/providers/StageProvider";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import { AuthModal } from "@/components/shell/AuthModal";
@@ -120,13 +118,7 @@ export default async function LocaleLayout({
   }
   setRequestLocale(locale);
 
-  const [messages, allProducts] = await Promise.all([
-    getMessages(),
-    commerce.getAllProducts(),
-  ]);
-
-  // menu + search only need name, brand, price and cover (was every field of every product, ~5 MB per page)
-  const liteCatalog = allProducts.map(lite);
+  const messages = await getMessages();
 
   const dir = locale === "ar" ? "rtl" : "ltr";
   const fontVars = `${bodoni.variable} ${interTight.variable} ${ibmMono.variable} ${amiri.variable} ${ibmArabic.variable}`;
@@ -136,7 +128,7 @@ export default async function LocaleLayout({
       <body className="min-h-screen bg-[#ECEAE5] antialiased">
         <NextIntlClientProvider messages={messages}>
           <AuthProvider>
-          <StageProvider initialCatalog={liteCatalog}>
+          <StageProvider>
             <SmoothScroll />
             <Header />
             <main className="kb relative z-10">{children}</main>

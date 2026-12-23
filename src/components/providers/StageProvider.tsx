@@ -98,6 +98,23 @@ export function StageProvider({
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  // menu + search catalogue: fetched in the background once the page is up (keeps every page small)
+  const [catalog, setCatalog] = useState<Product[]>(initialCatalog);
+  useEffect(() => {
+    if (catalog.length) return;
+    let off = false;
+    const load = () =>
+      fetch("/api/catalog")
+        .then((r) => (r.ok ? r.json() : []))
+        .then((j: Product[]) => !off && Array.isArray(j) && setCatalog(j))
+        .catch(() => {});
+    const t = window.setTimeout(load, 1200);
+    return () => {
+      off = true;
+      window.clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [cursorMode, setCursorMode] = useState<CursorMode>("default");
   const [loupeSrc, setLoupeSrc] = useState<string | null>(null);
   const [soundOn, setSoundOn] = useState(false);
@@ -285,7 +302,7 @@ export function StageProvider({
       toggleSound,
       announcement,
       announce,
-      catalogPreview: initialCatalog,
+      catalogPreview: catalog,
     }),
     [
       scene,
@@ -315,7 +332,7 @@ export function StageProvider({
       toggleSound,
       announcement,
       announce,
-      initialCatalog,
+      catalog,
     ]
   );
 
