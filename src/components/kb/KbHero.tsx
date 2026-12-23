@@ -43,7 +43,7 @@ export function KbHero({ slides }: { slides: HeroSlide[] }) {
         <div className="kb-marquee flex">
           {Array.from({ length: 8 }).map((_, k) => (
             <span key={k} className="flex items-center">
-              Same-day delivery · Dubai · Abu Dhabi · Istanbul · Cash on delivery
+              {locale === "ar" ? "توصيل نفس اليوم · دبي · أبوظبي · إسطنبول · الدفع عند الاستلام" : "Same-day delivery · Dubai · Abu Dhabi · Istanbul · Cash on delivery"}
               <span className="mx-6 inline-block h-1.5 w-1.5 rounded-full bg-[#C9A96E]" />
             </span>
           ))}

@@ -187,7 +187,7 @@ export function ProductGallery({
 
       {/* Full screen viewer */}
       {full && typeof document !== "undefined" ? createPortal(
-        <div className="fixed inset-0 flex flex-col bg-[#0B0B0C]" style={{ zIndex: 2147483000 }} role="dialog" aria-label={name}>
+        <div dir="ltr" className="fixed inset-0 flex flex-col bg-[#0B0B0C]" style={{ zIndex: 2147483000 }} role="dialog" aria-label={name}>
           <div className="flex items-center justify-between px-4 py-3 text-white">
             <span className="kb-mono text-[10px] tracking-[.16em]">
               {idx + 1} / {count}

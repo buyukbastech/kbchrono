@@ -96,7 +96,7 @@ export function DeptView({
         />
       ) : null}
       <ShopGrid dept={dept} products={list.map(lite)} facets={facets} label={t(locale, word)} />
-      <WhatsAppBand />
+      <WhatsAppBand locale={locale} />
     </div>
   );
 }
@@ -132,7 +132,7 @@ export function BrandView({ dept, brand, products, locale }: { dept: DeptSlug; b
         <Chips label="More" items={models.slice(5, 11).map((m) => ({ href: `${base}/${m.key}`, label: arText(m.label, locale) }))} />
       ) : null}
       <ShopGrid products={products.map(lite)} facets={["model", "color", "material"]} label={t(locale, "PIECES")} />
-      <WhatsAppBand />
+      <WhatsAppBand locale={locale} />
     </div>
   );
 }
@@ -148,7 +148,7 @@ export function ModelView({ dept, brand, model, products, locale }: { dept: Dept
         <p className="mt-1 text-[13px] text-[var(--kb-muted)] md:text-[15px]">{products.length} {t(locale, "pieces")}</p>
       </div>
       <ShopGrid products={products.map(lite)} facets={["color", "material"]} label={t(locale, "PIECES")} />
-      <WhatsAppBand title={`Not the ${model} you want?`} text={`We source any ${model} for you.`} />
+      <WhatsAppBand locale={locale} title={locale === "ar" ? undefined : `Not the ${model} you want?`} text={locale === "ar" ? undefined : `We source any ${model} for you.`} />
     </div>
   );
 }
@@ -200,7 +200,7 @@ export function AccCategoryView({ cat, products, locale }: { cat: string; produc
         />
       ) : null}
       <ShopGrid products={products.map(lite)} facets={["brand", "model", "color"]} label={t(locale, "PIECES")} />
-      <WhatsAppBand />
+      <WhatsAppBand locale={locale} />
     </div>
   );
 }

@@ -101,7 +101,7 @@ export function Header() {
           <div className="kb-marquee flex">
             {Array.from({ length: 8 }).map((_, i) => (
               <span key={i} className="flex items-center">
-                Same-day delivery &amp; cash on delivery · Dubai · Abu Dhabi · Istanbul
+                {locale === "ar" ? "توصيل نفس اليوم والدفع عند الاستلام · دبي · أبوظبي · إسطنبول" : "Same-day delivery & cash on delivery · Dubai · Abu Dhabi · Istanbul"}
                 <span className="mx-10 inline-block h-1.5 w-1.5 rounded-full bg-[#C9A96E]" />
               </span>
             ))}

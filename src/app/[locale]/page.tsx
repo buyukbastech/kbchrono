@@ -108,7 +108,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </section>
       <RecentlyViewed className="px-3 pt-14 md:px-14 md:pt-20" />
-      <WhatsAppBand />
+      <WhatsAppBand locale={locale} />
       <div className="h-16" />
     </div>
   );

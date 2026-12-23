@@ -128,18 +128,21 @@ export function ModelTiles({ groups, base, allHref, locale }: { groups: Group[];
         >
           <div className="kb-serif text-[11px] italic text-[#C9A96E] md:text-[14px]">{t(locale, "Discover")}</div>
           <div className="kb-serif mt-1 text-[17px] leading-tight md:text-[24px]">{t(locale, "All models")}</div>
-          {rest > 0 ? <div className="kb-mono mt-2.5 text-[9px] text-[#C9CFC9] md:text-[10.5px]">+{rest} more →</div> : null}
+          {rest > 0 ? <div className="kb-mono mt-2.5 text-[9px] text-[#C9CFC9] md:text-[10.5px]">+{rest} {locale === "ar" ? "المزيد ←" : "more →"}</div> : null}
         </Link>
       </div>
     </div>
   );
 }
 
-export function WhatsAppBand({ title = "Can’t find your piece?", text = "Send us the model, size and colour. We find it and deliver it to you." }) {
+export function WhatsAppBand({ title, text, locale }: { title?: string; text?: string; locale?: string }) {
+  const ar = locale === "ar";
+  title = title || (ar ? "لم تجد قطعتك؟" : "Can’t find your piece?");
+  text = text || (ar ? "أرسل لنا الموديل والمقاس واللون. نجدها ونوصلها إليك." : "Send us the model, size and colour. We find it and deliver it to you.");
   return (
     <div className="mx-3 mt-6 rounded-[4px] bg-[#13213A] px-5 py-6 text-[#F3EFE7] md:mx-14 md:mt-12 md:flex md:items-center md:px-14 md:py-11">
       <div className="md:flex-1">
-        <div className="kb-mono text-[9px] tracking-[.2em] text-[#C9A96E] md:text-[11px]">Private sourcing</div>
+        <div className="kb-mono text-[9px] tracking-[.2em] text-[#C9A96E] md:text-[11px]">{ar ? "توفير خاص" : "Private sourcing"}</div>
         <div className="kb-serif mt-2 text-[24px] md:text-[38px]">{title}</div>
         <p className="mt-2 text-[13px] text-[#C9CCD4] md:text-[15px]">{text}</p>
       </div>
@@ -147,7 +150,7 @@ export function WhatsAppBand({ title = "Can’t find your piece?", text = "Send 
         href="https://wa.me/905306044763"
         className="kb-mono mt-4 flex h-[46px] items-center justify-center rounded-full bg-[var(--kb-green)] px-9 text-[10.5px] md:mt-0"
       >
-        Send on WhatsApp
+        {ar ? "أرسل عبر واتساب" : "Send on WhatsApp"}
       </a>
     </div>
   );
