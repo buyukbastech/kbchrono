@@ -24,7 +24,7 @@ export function KbFooter({ locale }: { locale: string }) {
           <div className="kb-serif text-[28px] md:text-[36px]">{tx("New arrivals, first.")}</div>
           <p className="mt-2 text-[14px] text-[#A9A49A]">{tx("Join our WhatsApp channel. One message when something special arrives.")}</p>
         </div>
-        <a href="https://wa.me/905306044763" className="kb-mono mt-5 inline-flex rounded-full bg-[#1F6B4A] px-8 py-4 text-[11px] md:mt-0">
+        <a href="https://whatsapp.com/channel/0029ValDN5z9Gv7PUpHcAD0v" className="kb-mono mt-5 inline-flex rounded-full bg-[#1F6B4A] px-8 py-4 text-[11px] md:mt-0">
           {tx("Join the channel")}
         </a>
       </div>
