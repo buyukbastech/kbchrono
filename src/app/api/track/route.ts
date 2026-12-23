@@ -19,8 +19,8 @@ export async function POST(req: Request) {
     return new Response(null, { status: 400 });
   }
   if (!/^[0-9a-f-]{36}$/.test(id) || !["view", "wa"].includes(kind)) return new Response(null, { status: 400 });
-  const { data } = await supabase.from("products").select("views_count,translations,status").eq("id", id).eq("status", "yayinda").maybeSingle();
-  if (!data) return new Response(null, { status: 204 });
+  const { data, error: selErr } = await supabase.from("products").select("views_count,translations,status").eq("id", id).eq("status", "yayinda").maybeSingle();
+  if (!data) return Response.json({ ok: false, error: selErr?.message || "not found" });
   if (kind === "view") {
     const { error, count } = await supabase.from("products").update({ views_count: (data.views_count || 0) + 1 }, { count: "exact" }).eq("id", id);
     return Response.json({ ok: !error, count, error: error?.message });
