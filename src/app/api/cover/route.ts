@@ -151,6 +151,49 @@ export async function GET(req: Request) {
     }
   }
 
+  // a=1: real transparent background (product cut out), so no white box can ever show behind it
+  if (q.get("a") === "1") {
+    const N = W * h, rgba = Buffer.alloc(N * 4), bgm = new Uint8Array(N);
+    const isBg = (i: number) => { const r = out[i * 3], g = out[i * 3 + 1], b2 = out[i * 3 + 2], mn = Math.min(r, g, b2); return mn >= 238 && Math.max(r, g, b2) - mn <= 10; };
+    const st: number[] = [];
+    for (let x = 0; x < W; x++) st.push(x, (h - 1) * W + x);
+    for (let y = 0; y < h; y++) st.push(y * W, y * W + W - 1);
+    while (st.length) {
+      const i = st.pop()!;
+      if (bgm[i] || !isBg(i)) continue;
+      bgm[i] = 1;
+      const x = i % W, y = (i / W) | 0;
+      if (x > 0) st.push(i - 1);
+      if (x < W - 1) st.push(i + 1);
+      if (y > 0) st.push(i - W);
+      if (y < h - 1) st.push(i + W);
+    }
+    // ring of 2 px around the background: soft edge, colour un-mixed from the white backdrop
+    const near = new Uint8Array(N);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        if (bgm[i]) continue;
+        for (let dy = -2; dy <= 2 && !near[i]; dy++)
+          for (let dx = -2; dx <= 2; dx++) {
+            const xx = x + dx, yy = y + dy;
+            if (xx >= 0 && yy >= 0 && xx < W && yy < h && bgm[yy * W + xx]) { near[i] = 1; break; }
+          }
+      }
+    for (let i = 0; i < N; i++) {
+      const r = out[i * 3], g = out[i * 3 + 1], b2 = out[i * 3 + 2], o = i * 4;
+      if (bgm[i]) { rgba[o + 3] = 0; continue; }
+      let a = 1;
+      if (near[i]) a = Math.max(0.04, Math.min(1, (255 - Math.min(r, g, b2)) / 60));
+      const un = (c: number) => Math.max(0, Math.min(255, Math.round(255 - (255 - c) / a)));
+      rgba[o] = a < 1 ? un(r) : r; rgba[o + 1] = a < 1 ? un(g) : g; rgba[o + 2] = a < 1 ? un(b2) : b2; rgba[o + 3] = Math.round(a * 255);
+    }
+    const png = await sharp(rgba, { raw: { width: W, height: h, channels: 4 } }).webp({ quality: 90, alphaQuality: 100 }).toBuffer();
+    return new Response(new Uint8Array(png), {
+      headers: { "Content-Type": "image/webp", "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable", "Access-Control-Allow-Origin": "https://panel.kbchrono.com" },
+    });
+  }
+
   const webp = await sharp(out, { raw: { width: W, height: h, channels: 3 } }).webp({ quality: 90 }).toBuffer();
   return new Response(new Uint8Array(webp), {
     headers: { "Content-Type": "image/webp", "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable", "Access-Control-Allow-Origin": "https://panel.kbchrono.com" },
