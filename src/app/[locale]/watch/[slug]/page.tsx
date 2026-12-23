@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { commerce } from "@/lib/commerce";
 import { ProductView } from "@/components/kb/ProductView";
@@ -53,6 +53,9 @@ export default async function ProductPage({
   ]);
 
   if (!product) notFound();
+  // an old or internal address: forward to the product's own readable address
+  const own = product.legacySlug || product.slug;
+  if (decodeURIComponent(slug).toLowerCase() !== own.toLowerCase()) permanentRedirect(`/${locale}/watch/${own}`);
 
   const related = all
     .filter((p) => p.id !== product.id && p.world === product.world && p.brand === product.brand)

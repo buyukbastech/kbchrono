@@ -17,7 +17,6 @@ import { Bubbles, Chips, Crumbs, Halves, ModelTiles, Title, WhatsAppBand } from 
 import { ShopGrid, type FacetKey } from "./ShopGrid";
 import { AccessoryTiles } from "./AccessoryTiles";
 import { ForTabs } from "./ForTabs";
-import { Suspense } from "react";
 
 const clear = (p: Product) => /\.(png|webp)(\?|$)/i.test(p.coverImage);
 const pick = (list: Product[], f: (p: Product) => boolean) =>
@@ -81,9 +80,7 @@ export function DeptView({
         <Halves items={halves} />
       )}
       {dept === "clothing-shoes" ? (
-        <Suspense fallback={null}>
-          <ForTabs base={base} shoes={products.filter((p) => !isClothing(p)).length} />
-        </Suspense>
+        <ForTabs base={base} shoes={products.filter((p) => !isClothing(p)).length} />
       ) : null}
       {brands.length > 1 ? (
         <Bubbles items={brands.map((b) => ({ href: `${base}/${slugify(b.label)}`, img: b.cover.coverImage, label: b.label }))} />
@@ -97,9 +94,7 @@ export function DeptView({
           ]}
         />
       ) : null}
-      <Suspense fallback={null}>
-        <ShopGrid dept={dept} products={list.map(lite)} facets={facets} label={word} />
-      </Suspense>
+      <ShopGrid dept={dept} products={list.map(lite)} facets={facets} label={word} />
       <WhatsAppBand />
     </div>
   );

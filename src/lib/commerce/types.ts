@@ -63,6 +63,8 @@ export interface Product {
   id: string;
   slug: string;
   legacySlug: string | null;
+  /** Earlier addresses of this listing (links already shared keep working and forward to the new one). */
+  oldSlugs?: string[];
   reference: string;
   brand: string;
   rawName: string;

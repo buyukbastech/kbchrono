@@ -1,9 +1,10 @@
 "use client";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 /** Clothing & Shoes: Shoes / Clothing switch (reads ?for= on the phone, so the page can be pre-built). */
 export function ForTabs({ base, shoes }: { base: string; shoes: number }) {
-  const f = useSearchParams()?.get("for") || "";
+  const [f, setF] = useState("");
+  useEffect(() => setF(new URLSearchParams(window.location.search).get("for") || ""), []);
   return (
     <div className="flex justify-center px-3 pt-6 md:pt-9">
       <div className="kb-mono flex w-full border border-[var(--kb-ink)] text-[10.5px] md:w-auto">

@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { accCatOf, ACC_CATS, brandOf, filterFor, genderOf, modelOf, type DeptSlug } from "@/lib/kb/taxonomy";
@@ -56,7 +55,13 @@ export function ShopGrid({
   initial?: Partial<Record<FacetKey, string[]>>;
 }) {
   // department pages: the Men / Women / Gold / Silver… choice is read here, so the page itself can be pre-built
-  const forParam = useSearchParams()?.get("for") || "";
+  const [forParam, setForParam] = useState("");
+  useEffect(() => {
+    const read = () => setForParam(new URLSearchParams(window.location.search).get("for") || "");
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, []);
   const products = useMemo(() => (dept ? filterFor(dept, forParam, allProducts) : allProducts), [dept, forParam, allProducts]);
   const label = dept && forParam && forParam !== "shoes" ? `${forParam.toUpperCase()} · ${baseLabel}` : baseLabel;
 

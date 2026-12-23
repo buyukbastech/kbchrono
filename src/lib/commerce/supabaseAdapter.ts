@@ -443,6 +443,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       id: String(row.id),
       slug,
       legacySlug,
+      oldSlugs: Array.isArray(meta.old_slugs) ? (meta.old_slugs as unknown[]).map(String) : undefined,
       reference,
       brand,
       rawName,
@@ -546,7 +547,8 @@ export const supabaseCommerceProvider: CommerceProvider = {
         (p) =>
           p.slug.toLowerCase() === target ||
           (p.legacySlug && p.legacySlug.toLowerCase() === target) ||
-          p.id.toLowerCase() === target
+          p.id.toLowerCase() === target ||
+          (p.oldSlugs || []).some((o) => o.toLowerCase() === target)
       ) || null
     );
   },
