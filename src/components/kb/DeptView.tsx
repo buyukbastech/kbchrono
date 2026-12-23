@@ -16,6 +16,8 @@ import {
 import { Bubbles, Chips, Crumbs, Halves, ModelTiles, Title, WhatsAppBand } from "./Blocks";
 import { ShopGrid, type FacetKey } from "./ShopGrid";
 import { AccessoryTiles } from "./AccessoryTiles";
+import { ForTabs } from "./ForTabs";
+import { Suspense } from "react";
 
 const clear = (p: Product) => /\.(png|webp)(\?|$)/i.test(p.coverImage);
 const pick = (list: Product[], f: (p: Product) => boolean) =>
@@ -37,7 +39,7 @@ export function DeptView({
   dept,
   products,
   locale,
-  filter,
+  filter: _filter,
 }: {
   dept: DeptSlug;
   products: Product[];
@@ -46,13 +48,7 @@ export function DeptView({
 }) {
   const d = deptBySlug(dept)!;
   const base = `/${locale}/${dept}`;
-  let list = products;
-  if (filter === "men" || filter === "women") list = products.filter((p) => genderOf(p) === filter);
-  if (filter === "gold") list = products.filter((p) => !isSilver(p));
-  if (filter === "silver") list = products.filter(isSilver);
-  if (filter === "clothing") list = products.filter(isClothing);
-  if (filter === "shoes") list = products.filter((p) => !isClothing(p));
-  if (dept === "accessories" && filter) list = products.filter((p) => accCatOf(p) === filter);
+  const list = products;
 
   const brands = brandsIn(products).slice(0, 8);
   const models = modelsIn(list).slice(0, 8);
@@ -70,7 +66,7 @@ export function DeptView({
       { href: `${base}?for=men#shop`, img: fixedImg(products, dept, "men") || pick(products, (p) => genderOf(p) === "men"), k: "For him", t: "Men", ar: "للرجال", bg: "#DCE3EC" },
       { href: `${base}?for=women#shop`, img: fixedImg(products, dept, "women") || pick(products, (p) => genderOf(p) === "women"), k: "For her", t: "Women", ar: "للنساء", bg: "#F2DDE2" },
     ];
-    halves = (her ? H : [H[1], H[0]]).map((h) => ({ ...h, on: filter === h.t.toLowerCase() }));
+    halves = her ? H : [H[1], H[0]];
   }
 
   const facets: FacetKey[] =
@@ -85,16 +81,9 @@ export function DeptView({
         <Halves items={halves} />
       )}
       {dept === "clothing-shoes" ? (
-        <div className="flex justify-center px-3 pt-6 md:pt-9">
-          <div className="kb-mono flex w-full border border-[var(--kb-ink)] text-[10.5px] md:w-auto">
-            <a href={`${base}?for=shoes#shop`} className={`flex-1 px-6 py-3.5 text-center md:px-14 ${filter !== "clothing" ? "bg-[var(--kb-ink)] text-[#F3EFE7]" : ""}`}>
-              Shoes · {products.filter((p) => !isClothing(p)).length}
-            </a>
-            <a href={`${base}?for=clothing#shop`} className={`flex-1 px-6 py-3.5 text-center md:px-14 ${filter === "clothing" ? "bg-[var(--kb-ink)] text-[#F3EFE7]" : ""}`}>
-              Clothing
-            </a>
-          </div>
-        </div>
+        <Suspense fallback={null}>
+          <ForTabs base={base} shoes={products.filter((p) => !isClothing(p)).length} />
+        </Suspense>
       ) : null}
       {brands.length > 1 ? (
         <Bubbles items={brands.map((b) => ({ href: `${base}/${slugify(b.label)}`, img: b.cover.coverImage, label: b.label }))} />
@@ -108,14 +97,9 @@ export function DeptView({
           ]}
         />
       ) : null}
-      {dept === "clothing-shoes" && filter === "clothing" && list.length === 0 ? (
-        <div className="px-6 py-20 text-center">
-          <div className="kb-serif text-[34px]">Coming soon</div>
-          <p className="mt-2 text-[14px] text-[var(--kb-muted)]">Clothing arrives shortly. Ask us on WhatsApp for a piece.</p>
-        </div>
-      ) : (
-        <ShopGrid products={list.map(lite)} facets={facets} label={filter && !["shoes"].includes(filter) ? `${filter.toUpperCase()} · ${word}` : word} />
-      )}
+      <Suspense fallback={null}>
+        <ShopGrid dept={dept} products={list.map(lite)} facets={facets} label={word} />
+      </Suspense>
       <WhatsAppBand />
     </div>
   );

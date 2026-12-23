@@ -211,7 +211,18 @@ export async function GET(req: Request) {
       const un = (c: number) => Math.max(0, Math.min(255, Math.round(255 - (255 - c) / a)));
       rgba[o] = a < 1 ? un(r) : r; rgba[o + 1] = a < 1 ? un(g) : g; rgba[o + 2] = a < 1 ? un(b2) : b2; rgba[o + 3] = Math.round(a * fs * 255);
     }
-    const png = await sharp(rgba, { raw: { width: W, height: h, channels: 4 } }).webp({ quality: 90, alphaQuality: 100 }).toBuffer();
+    let pic = sharp(rgba, { raw: { width: W, height: h, channels: 4 } });
+    // tight=1: crop to the product itself (small margin), so a wide belt fills its tile instead of floating in empty space
+    if (q.get("tight") === "1") {
+      let x0 = W, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < W; x++) if (rgba[(y * W + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 > x0 && y1 > y0) {
+        const m = Math.round(Math.max(x1 - x0, y1 - y0) * 0.03);
+        const left = Math.max(0, x0 - m), top = Math.max(0, y0 - m);
+        pic = sharp(await pic.png().toBuffer()).extract({ left, top, width: Math.min(W, x1 + m + 1) - left, height: Math.min(h, y1 + m + 1) - top });
+      }
+    }
+    const png = await pic.webp({ quality: 90, alphaQuality: 100 }).toBuffer();
     return new Response(new Uint8Array(png), {
       headers: { "Content-Type": "image/webp", "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable", "Access-Control-Allow-Origin": "https://panel.kbchrono.com" },
     });

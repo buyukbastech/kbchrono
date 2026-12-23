@@ -62,11 +62,20 @@ export function fixCover(id: string, url: string): string {
 
 
 /** Same cover as a real transparent cut-out (no white box behind the product, ever). */
-export function cutout(url: string): string {
-  return url.startsWith("/api/cover?") ? url.replace("/api/cover?", "/api/cover?a=1&z=2&") : url;
+export function cutout(url: string, tight = false): string {
+  return url.startsWith("/api/cover?") ? url.replace("/api/cover?", `/api/cover?a=1&z=2&${tight ? "tight=1&" : ""}`) : url;
 }
 
 /** Card-size copy of a cover (same look, about a third of the bytes). */
 export function cardSize(url: string): string {
   return url.startsWith("/api/cover?") ? url.replace("/api/cover?", "/api/cover?s=640&") : url;
+}
+
+/** A detail photo from the panel at a given width (small, fast); other links are left as they are. */
+export function sized(url: string, w: number): string {
+  if (url.startsWith(PANEL)) {
+    const file = url.slice(PANEL.length);
+    if (/^[a-z0-9._-]+\.(webp|jpe?g|png|avif)$/i.test(file)) return `/api/img?w=${w}&u=${file}`;
+  }
+  return url;
 }

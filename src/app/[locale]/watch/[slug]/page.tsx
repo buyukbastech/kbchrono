@@ -7,7 +7,7 @@ import { deptByWorld, modelOf } from "@/lib/kb/taxonomy";
 import { lite } from "@/lib/commerce/lite";
 import { absUrl, productPath, productSeo } from "@/lib/kb/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -112,4 +112,9 @@ export default async function ProductPage({
       <ProductView product={product} related={related} parts={parts} />
     </>
   );
+}
+
+// built on first visit, then served instantly from the cache (refreshed every minute)
+export function generateStaticParams() {
+  return [];
 }

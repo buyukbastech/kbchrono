@@ -193,3 +193,15 @@ export const isNew = (p: Product, idx: number) => idx < 8;
 export const isPart = (p: Product) =>
   /\b(straps?|volume rings?|bezels?|charms?|rodeo)\b/i.test(p.rawName) &&
   !/\b(watch|dial|ronde|tank|santos|baignoire|ballon|panth[eè]re|de cartier|royal oak|nautilus|aquanaut|calendar|automatic|diamonds?|\d{2} ?mm)\b/i.test(p.rawName);
+
+/** The ?for= choice on a department page (men / women / gold / silver / clothing / shoes / an accessory type). */
+export function filterFor(dept: DeptSlug, filter: string | null | undefined, products: Product[]): Product[] {
+  if (!filter) return products;
+  if (filter === "men" || filter === "women") return products.filter((p) => genderOf(p) === filter);
+  if (filter === "gold") return products.filter((p) => !isSilver(p));
+  if (filter === "silver") return products.filter(isSilver);
+  if (filter === "clothing") return products.filter(isClothing);
+  if (filter === "shoes") return products.filter((p) => !isClothing(p));
+  if (dept === "accessories") return products.filter((p) => accCatOf(p) === filter);
+  return products;
+}

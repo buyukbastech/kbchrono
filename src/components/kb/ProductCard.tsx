@@ -5,7 +5,7 @@ import { Heart } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { useStage } from "@/components/providers/StageProvider";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
-import { cardSize } from "@/lib/commerce/coverFix";
+import { cardSize, cutout } from "@/lib/commerce/coverFix";
 import { Price } from "./Price";
 
 export function productHref(locale: string, p: Product) {
@@ -35,11 +35,23 @@ export function ProductCard({ p, tag }: { p: Product; tag?: string }) {
             </span>
           ) : null}
           <span className="kb-shadow bottom-4" />
-          <SmartProductImage
-            src={cardSize(p.coverImage)}
-            alt={p.rawName}
-            className="kb-cut absolute left-[14%] top-[19%] z-[2] h-[62%] w-[72%] object-contain object-bottom"
-          />
+          {p.world === "accessories" && p.coverImage.startsWith("/api/cover?") ? (
+            // belts and sunglasses are wide and thin: cut tight to the product so they fill the card like the watches do
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={cutout(cardSize(p.coverImage), true)}
+              alt={p.rawName}
+              loading="lazy"
+              decoding="async"
+              className="absolute left-[8%] top-[22%] z-[2] h-[52%] w-[84%] object-contain"
+            />
+          ) : (
+            <SmartProductImage
+              src={cardSize(p.coverImage)}
+              alt={p.rawName}
+              className="kb-cut absolute left-[14%] top-[19%] z-[2] h-[62%] w-[72%] object-contain object-bottom"
+            />
+          )}
         </div>
         <div className="border-t border-[var(--kb-line)] px-3 pb-4 pt-3 md:px-4">
           <div className="kb-mono text-[9px] text-[var(--kb-gold)] md:text-[10px]">{p.brand}</div>

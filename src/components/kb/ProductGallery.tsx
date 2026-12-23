@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Expand, Heart, Play, X } from "lucide-react";
 import { ProductVideo, videoEmbed } from "./ProductVideo";
+import { cardSize, sized } from "@/lib/commerce/coverFix";
 
 /**
  * Product photos: one gallery (cover first, then our own detail photos, no duplicates).
@@ -76,10 +77,14 @@ export function ProductGallery({
     i === 0 ? (
       // studio cover: cut out on the soft background, like the catalogue
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={s} alt={name} loading="eager" draggable={false} className="kb-cut absolute left-[9%] top-[7%] h-[86%] w-[82%] object-contain" />
+      // the card-size copy is already on the phone from the list page: shows at once, the sharp one paints over it
+      <>
+        <img src={cardSize(s)} alt="" aria-hidden draggable={false} className="kb-cut absolute left-[9%] top-[7%] h-[86%] w-[82%] object-contain" />
+        <img src={s} alt={name} loading="eager" fetchPriority="high" draggable={false} className="kb-cut absolute left-[9%] top-[7%] h-[86%] w-[82%] object-contain" />
+      </>
     ) : (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={s} alt={`${name} – photo ${i + 1}`} loading={i < 2 ? "eager" : "lazy"} draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+      <img src={sized(s, 1080)} alt={`${name} – photo ${i + 1}`} loading={i < 3 ? "eager" : "lazy"} decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
     );
 
   const counter = (
@@ -95,7 +100,7 @@ export function ProductGallery({
         {shots.map((s, i) => (
           <button key={s + i} type="button" onClick={() => go(i)} aria-label={`Photo ${i + 1}`} className={`relative h-[92px] w-[76px] flex-none overflow-hidden border ${i === idx ? "border-[var(--kb-ink)]" : "border-[var(--kb-line)] opacity-70 hover:opacity-100"}`} style={i === 0 ? { background: "radial-gradient(60% 60% at 50% 50%,#FFFFFF,#E9E6E0)" } : undefined}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={s} alt="" className={`h-full w-full ${i === 0 ? "kb-cut object-contain p-1.5" : "object-cover"}`} />
+            <img src={i === 0 ? cardSize(s) : sized(s, 200)} alt="" loading="lazy" className={`h-full w-full ${i === 0 ? "kb-cut object-contain p-1.5" : "object-cover"}`} />
           </button>
         ))}
         {hasVideo ? (
@@ -157,7 +162,7 @@ export function ProductGallery({
           {shots.map((s, i) => (
             <button key={s + i} type="button" onClick={() => go(i)} aria-label={`Photo ${i + 1}`} className={`relative h-[62px] w-[52px] flex-none overflow-hidden border ${i === idx ? "border-[var(--kb-ink)]" : "border-[var(--kb-line)] opacity-75"}`} style={i === 0 ? { background: "radial-gradient(60% 60% at 50% 50%,#FFFFFF,#E9E6E0)" } : undefined}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={s} alt="" className={`h-full w-full ${i === 0 ? "kb-cut object-contain p-1" : "object-cover"}`} />
+              <img src={i === 0 ? cardSize(s) : sized(s, 200)} alt="" loading="lazy" className={`h-full w-full ${i === 0 ? "kb-cut object-contain p-1" : "object-cover"}`} />
             </button>
           ))}
           {hasVideo ? (
@@ -183,7 +188,7 @@ export function ProductGallery({
             {shots.map((s, i) => (
               <div key={s + i} className="relative h-full w-full flex-none snap-center" style={i === 0 ? { background: "radial-gradient(60% 60% at 50% 50%,#FFFFFF,#E9E6E0)" } : undefined}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s} alt="" draggable={false} className={`absolute inset-0 m-auto max-h-full max-w-full object-contain ${i === 0 ? "kb-cut p-[8%]" : ""}`} style={{ touchAction: "pan-x pinch-zoom" }} />
+                <img src={i === 0 ? s : sized(s, 1800)} alt="" draggable={false} className={`absolute inset-0 m-auto max-h-full max-w-full object-contain ${i === 0 ? "kb-cut p-[8%]" : ""}`} style={{ touchAction: "pan-x pinch-zoom" }} />
               </div>
             ))}
             {hasVideo && video ? (
@@ -204,7 +209,7 @@ export function ProductGallery({
             {shots.map((s, i) => (
               <button key={s + i} type="button" onClick={() => go(i, fullTrack.current)} aria-label={`Photo ${i + 1}`} className={`h-14 w-12 flex-none overflow-hidden border ${i === idx ? "border-white" : "border-transparent opacity-50"}`} style={i === 0 ? { background: "#EEE" } : undefined}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s} alt="" className={`h-full w-full ${i === 0 ? "kb-cut object-contain p-1" : "object-cover"}`} />
+                <img src={i === 0 ? cardSize(s) : sized(s, 200)} alt="" loading="lazy" className={`h-full w-full ${i === 0 ? "kb-cut object-contain p-1" : "object-cover"}`} />
               </button>
             ))}
           </div>

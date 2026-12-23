@@ -12,12 +12,12 @@ async function deptProducts(dept: DeptSlug) {
 }
 
 export function deptPage(dept: DeptSlug) {
-  return async function Page({ params, searchParams }: P) {
+  return async function Page({ params }: P) {
     const { locale } = await params;
     setRequestLocale(locale);
-    const sp = (await searchParams) || {};
     const products = await deptProducts(dept);
-    return <DeptView dept={dept} products={products} locale={locale} filter={sp.for} />;
+    // ?for= (men / women / gold / silver…) is applied on the phone, so this page is pre-built and opens instantly
+    return <DeptView dept={dept} products={products} locale={locale} />;
   };
 }
 

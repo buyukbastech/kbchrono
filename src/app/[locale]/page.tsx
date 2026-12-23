@@ -9,7 +9,7 @@ import { WhatsAppBand } from "@/components/kb/Blocks";
 import { brandsIn, DEPTS, isTravel } from "@/lib/kb/taxonomy";
 import { RecentlyViewed } from "@/components/kb/RecentlyViewed";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const good = (p: Product) => /\.(png|webp)/i.test(p.coverImage);
 

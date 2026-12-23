@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
-import { accCatOf, ACC_CATS, brandOf, genderOf, modelOf } from "@/lib/kb/taxonomy";
+import { accCatOf, ACC_CATS, brandOf, filterFor, genderOf, modelOf, type DeptSlug } from "@/lib/kb/taxonomy";
 import { ProductCard } from "./ProductCard";
 
 export type FacetKey = "brand" | "model" | "gender" | "category" | "material" | "color";
@@ -40,18 +41,25 @@ function valueOf(p: Product, k: FacetKey): string {
 type Sort = "mixed" | "newest" | "low" | "high";
 
 export function ShopGrid({
-  products,
+  products: allProducts,
   facets = ["brand", "model"],
-  label = "PIECES",
+  label: baseLabel = "PIECES",
   pageSize = 24,
   initial = {},
+  dept,
 }: {
+  dept?: DeptSlug;
   products: Product[];
   facets?: FacetKey[];
   label?: string;
   pageSize?: number;
   initial?: Partial<Record<FacetKey, string[]>>;
 }) {
+  // department pages: the Men / Women / Gold / Silver… choice is read here, so the page itself can be pre-built
+  const forParam = useSearchParams()?.get("for") || "";
+  const products = useMemo(() => (dept ? filterFor(dept, forParam, allProducts) : allProducts), [dept, forParam, allProducts]);
+  const label = dept && forParam && forParam !== "shoes" ? `${forParam.toUpperCase()} · ${baseLabel}` : baseLabel;
+
   const [sel, setSel] = useState<Partial<Record<FacetKey, string[]>>>(initial);
   const [sort, setSort] = useState<Sort>("mixed");
   // Every visit shows the pieces in a fresh mixed order (new and older together)
@@ -161,6 +169,12 @@ export function ShopGrid({
           </span>
           {sortSel}
         </div>
+        {dept && !products.length ? (
+          <div className="px-6 py-20 text-center">
+            <div className="kb-serif text-[34px]">Coming soon</div>
+            <p className="mt-2 text-[14px] text-[var(--kb-muted)]">New pieces arrive shortly. Ask us on WhatsApp for a piece.</p>
+          </div>
+        ) : null}
         <div className="mt-4 grid grid-cols-2 gap-3 px-3 md:mt-0 md:grid-cols-4 md:gap-3.5 md:px-0">
           {list.slice(0, limit).map((p, i) => (
             <ProductCard key={p.id} p={p} />

@@ -4,7 +4,7 @@ import { commerce } from "@/lib/commerce";
 import { Title, WhatsAppBand } from "@/components/kb/Blocks";
 import { ShopGrid } from "@/components/kb/ShopGrid";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 export const metadata = { title: "Just arrived" };
 
 /** Newest pieces first (the panel's upload order). */
