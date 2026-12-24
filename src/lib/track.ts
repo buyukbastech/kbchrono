@@ -6,9 +6,9 @@
 type Fn = (...a: unknown[]) => void;
 const w = () => (typeof window === "undefined" ? undefined : (window as unknown as { fbq?: Fn; gtag?: Fn }));
 
-const GA_NAME: Record<string, string> = { ViewContent: "view_item", AddToCart: "add_to_cart", Contact: "contact", Lead: "generate_lead", InitiateCheckout: "begin_checkout" };
+const GA_NAME: Record<string, string> = { ViewContent: "view_item", AddToCart: "add_to_cart", Contact: "contact", Lead: "generate_lead", InitiateCheckout: "begin_checkout", Search: "search" };
 
-export function track(event: "ViewContent" | "AddToCart" | "Contact" | "Lead" | "InitiateCheckout", data: Record<string, unknown> = {}) {
+export function track(event: "ViewContent" | "AddToCart" | "Contact" | "Lead" | "InitiateCheckout" | "Search", data: Record<string, unknown> = {}) {
   const win = w();
   if (!win) return;
   try { win.fbq?.("track", event, data); } catch {}

@@ -4,8 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { track, countForPanel } from "@/lib/track";
 
-// Fill these in (or set the env vars) to switch the ad tracking on; empty = not loaded.
-const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "";
+// Meta Pixel "KB Chrono Web Pixel" (kbchrono.ae business portfolio). GA stays off until an ID is set.
+const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "1987345615578841";
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "";
 
 /** Meta Pixel + Google Analytics 4, page views on every route change, and WhatsApp taps anywhere on the site. */

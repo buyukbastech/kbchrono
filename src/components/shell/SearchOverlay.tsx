@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useLocale } from "next-intl";
 import { Clock, Search, X } from "lucide-react";
+import { track } from "@/lib/track";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
 import { displayName, productHref } from "@/components/kb/ProductCard";
@@ -42,6 +43,7 @@ export function SearchOverlay() {
   const remember = () => {
     const v = q.trim();
     if (!v) return;
+    if (v !== recent[0]) track("Search", { search_string: v });
     const next = [v, ...recent.filter((r) => r !== v)].slice(0, 5);
     setRecent(next);
     try {
