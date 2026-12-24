@@ -173,9 +173,9 @@ export function modelsIn(products: Product[]) {
 
 /** Gender from panel metadata; if the panel has none, a careful guess from the name. */
 const HER: Partial<Record<WorldSlug, RegExp>> = {
-  collections: /\b(lady|ladies|women|limelight|baignoire|panth[eè]re|pink|purple|rose dial|28 ?mm|31 ?mm|33 ?mm|34 ?mm|aquanaut luce|twenty~?4|happy)\b/i,
+  collections: /\b(lady|ladies|women|limelight|baignoire|panth[eè]re|pink|purple|rose dial|2[0-9] ?mm|3[0-4] ?mm|aquanaut luce|twenty~?4|happy|rm ?07|rm ?037|rm ?71|rendez-vous|heure h|la d|chanel|bonbon|constellation 29)\b/i,
   "rare-bags": /\b(birkin|kelly|constance|picotin|lindy|evelyne|garden party|bolide|classic|flap|vanity|22 bag|31 bag|boy|muse|hobo|anjou|saint louis|drawstring|raffia|shopping|charm|mini)\b/i,
-  "old-money": /\b(oran|oasis|santorini|giulia|kelly|women|lady|heel|pump|ballerina|rose|pink)\b/i,
+  "old-money": /\b(oran|oasis|santorini|giulia|kelly|women|lady|heel|heeled|pump|pumps|ballerina|slingback|mary jane|kitten|miss|rose|pink|chanel)\b/i,
 };
 const HIM: Partial<Record<WorldSlug, RegExp>> = {
   // men's bags and travel pieces; every other bag is a women's bag
