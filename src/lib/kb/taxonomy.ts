@@ -151,13 +151,16 @@ export function groupBy(products: Product[], keyOf: (p: Product) => string): Gro
   return [...map.values()].sort((a, b) => b.count - a.count);
 }
 
+// Dior and Chanel jewellery on the site are 925 silver pieces (owner's rule), whatever the name says.
+const SILVER_BRANDS = /^(dior|chanel)\b/i;
 export const isSilver = (p: Product) =>
-  p.world === "jewellery" && /\b(925|silver|moissanite|mossanite|zirconia)\b/i.test(p.rawName || p.name);
+  p.world === "jewellery" &&
+  (/\b(925|silver|moissanite|mossanite|zirconia)\b/i.test(p.rawName || p.name) || SILVER_BRANDS.test(p.brand || "") || SILVER_BRANDS.test(p.rawName || p.name));
 const CLOTHING_RE = /\b(shirt|t-shirt|polo|jacket|coat|sweater|knit|cardigan|trousers|pants|jeans|shorts|hoodie|dress|skirt|blazer|vest|gilet)\b/i;
 export const isClothing = (p: Product) => p.world === "old-money" && CLOTHING_RE.test(p.rawName || p.name);
 
 export const brandOf = (p: Product) =>
-  isTravel(p) ? "Travel" : isSilver(p) ? "925 Silver" : p.brand || "Other";
+  isTravel(p) ? "Travel" : isSilver(p) && !SILVER_BRANDS.test(p.brand || "") ? "925 Silver" : p.brand || "Other";
 
 const GENERIC = ["other", "rare bags", "bags", "jewellery", "jewelry", "old money", "timepieces", "clothing & shoes", "accessories", "personalization"];
 export function brandsIn(products: Product[]) {
