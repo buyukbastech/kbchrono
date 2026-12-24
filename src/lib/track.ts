@@ -9,10 +9,17 @@ const w = () => (typeof window === "undefined" ? undefined : (window as unknown 
 const GA_NAME: Record<string, string> = { ViewContent: "view_item", AddToCart: "add_to_cart", Contact: "contact", Lead: "generate_lead", InitiateCheckout: "begin_checkout", Search: "search" };
 
 export function track(event: "ViewContent" | "AddToCart" | "Contact" | "Lead" | "InitiateCheckout" | "Search", data: Record<string, unknown> = {}) {
-  const win = w();
-  if (!win) return;
-  try { win.fbq?.("track", event, data); } catch {}
-  try { win.gtag?.("event", GA_NAME[event] || event, data); } catch {}
+  const send = () => {
+    const win = w();
+    if (!win) return true;
+    if (!win.fbq) return false; // the pixel script may still be loading on a fresh page load
+    try { win.fbq("track", event, data); } catch {}
+    try { win.gtag?.("event", GA_NAME[event] || event, data); } catch {}
+    return true;
+  };
+  if (send()) return;
+  let tries = 0;
+  const timer = setInterval(() => { if (send() || ++tries > 32) clearInterval(timer); }, 250);
 }
 
 /** Counts a product page view (once per visit) or a WhatsApp tap for the panel's statistics. */
