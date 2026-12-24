@@ -178,16 +178,19 @@ const HER: Partial<Record<WorldSlug, RegExp>> = {
   "old-money": /\b(oran|oasis|santorini|giulia|kelly|women|lady|heel|pump|ballerina|rose|pink)\b/i,
 };
 const HIM: Partial<Record<WorldSlug, RegExp>> = {
-  "rare-bags": /\b(hac|haut [aà] courroies|messenger|backpack|briefcase|d[eé]p[eê]ches|plumet|extra pouch|l19|lp19|extra backpack|cap-vert|belvedere)\b/i,
+  // men's bags and travel pieces; every other bag is a women's bag
+  "rare-bags": /\b(hac|haut [aà] courroies|messenger|backpack|briefcase|d[eé]p[eê]ches|plumet|extra pouch|l19|lp19|extra pocket|extra backpack|cap-vert|belvedere|keepall|christopher|avenue|district|discovery|horizon|trunk|trolley|suitcase|rolling|duffle|duffel|weekender|travel|boston|boeing|croisi[eè]re|r\.?m\.?s\.?|rimowa|steamer|s-lock|pochette voyage|amb[eé]rieu|sac plat|cabin)\b/i,
 };
 export function genderOf(p: Product): "men" | "women" | "" {
   const g = `${p.filterMeta?.gender || ""} ${p.specs?.gender || ""}`.toLowerCase();
   if (/wom|kad|lady|her/.test(g)) return "women";
   if (/\bmen\b|erkek|him/.test(g)) return "men";
   const n = p.rawName || p.name || "";
+  if (p.world === "rare-bags" && /\bchanel\b.*\bbackpack\b/i.test(n)) return "women";
   if (HIM[p.world]?.test(n)) return "men";
   if (HER[p.world]?.test(n)) return "women";
-  return p.world === "collections" || p.world === "old-money" || p.world === "rare-bags" ? "men" : "";
+  if (p.world === "rare-bags") return "women";
+  return p.world === "collections" || p.world === "old-money" ? "men" : "";
 }
 
 export const isNew = (p: Product, idx: number) => idx < 8;
