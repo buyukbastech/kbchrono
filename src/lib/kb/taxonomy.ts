@@ -179,7 +179,7 @@ const HER: Partial<Record<WorldSlug, RegExp>> = {
 };
 const HIM: Partial<Record<WorldSlug, RegExp>> = {
   // men's bags and travel pieces; every other bag is a women's bag
-  "rare-bags": /\b(hac|haut [aà] courroies|messenger|backpack|briefcase|d[eé]p[eê]ches|plumet|extra pouch|l19|lp19|extra pocket|extra backpack|cap-vert|belvedere|keepall|christopher|avenue|district|discovery|horizon|trunk|trolley|suitcase|rolling|duffle|duffel|weekender|travel|boston|boeing|croisi[eè]re|r\.?m\.?s\.?|rimowa|steamer|s-lock|pochette voyage|amb[eé]rieu|sac plat|cabin)\b/i,
+  "rare-bags": /\b(hac|haut [aà] courroies|messenger|backpack|briefcase|d[eé]p[eê]ches|plumet|extra backpack|cap-vert|belvedere|keepall|christopher|avenue|district|discovery|horizon|trunk|trolley|suitcase|rolling|duffle|duffel|weekender|travel|boston|boeing|croisi[eè]re|r\.?m\.?s\.?|rimowa|steamer|s-lock|pochette voyage|amb[eé]rieu|sac plat|cabin)\b/i,
 };
 export function genderOf(p: Product): "men" | "women" | "" {
   const g = `${p.filterMeta?.gender || ""} ${p.specs?.gender || ""}`.toLowerCase();
@@ -187,6 +187,9 @@ export function genderOf(p: Product): "men" | "women" | "" {
   if (/\bmen\b|erkek|him/.test(g)) return "men";
   const n = p.rawName || p.name || "";
   if (p.world === "rare-bags" && /\bchanel\b.*\bbackpack\b/i.test(n)) return "women";
+  // women's bags whose names contain words used for men's pieces
+  if (p.world === "rare-bags" && /\bloro piana\b/i.test(n) && !/\b(messenger|backpack|briefcase|travel|duffle|weekender)\b/i.test(n)) return "women";
+  if (p.world === "rare-bags" && /\b(side trunk|petit sac plat|petite malle|nano)\b/i.test(n)) return "women";
   if (HIM[p.world]?.test(n)) return "men";
   if (HER[p.world]?.test(n)) return "women";
   if (p.world === "rare-bags") return "women";
