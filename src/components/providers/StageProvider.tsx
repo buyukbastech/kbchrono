@@ -10,7 +10,7 @@ import React, {
   useState,
 } from "react";
 import { getTimeBasedScene, type SceneId } from "@/lib/scenes";
-import { CURRENCIES, type CurrencyCode, currencyForCountry } from "@/lib/currency";
+import { CURRENCIES, type CurrencyCode, currencyForCountry, applyLiveRates } from "@/lib/currency";
 import type { Product } from "@/lib/commerce/types";
 
 export type CursorMode = "default" | "loupe" | "drag" | "view";
@@ -56,6 +56,7 @@ interface StageContextValue {
   announcement: string;
   announce: (msg: string) => void;
   catalogPreview: Product[];
+  ratesVersion: number;
 }
 
 const StageContext = createContext<StageContextValue | null>(null);
@@ -91,6 +92,18 @@ export function StageProvider({
 }) {
   const [scene, setSceneState] = useState<SceneId>("MIDNIGHT");
   const [currency, setCurrencyState] = useState<CurrencyCode>("USD");
+  const [ratesVersion, setRatesVersion] = useState(0);
+  // Today's exchange rates (TRY, EUR, GBP, CHF, KWD float; Gulf currencies are pegged)
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/rates")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (alive && j && applyLiveRates(j.rates)) setRatesVersion((v) => v + 1);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
   const [bag, setBag] = useState<BagItem[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
   const [giftWrap, setGiftWrap] = useState(false);
@@ -303,8 +316,10 @@ export function StageProvider({
       announcement,
       announce,
       catalogPreview: catalog,
+      ratesVersion,
     }),
     [
+      ratesVersion,
       scene,
       setScene,
       toggleDayNight,

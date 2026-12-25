@@ -39,11 +39,29 @@ export const USD_EXCHANGE_RATES: Record<CurrencyCode, number> = {
   KWD: 0.307,
   BHD: 0.376,
   OMR: 0.385,
-  EUR: 0.86,
-  GBP: 0.75,
-  CHF: 0.8,
-  TRY: 43,
+  EUR: 0.934,
+  GBP: 0.784,
+  CHF: 0.871,
+  TRY: 51.4,
 };
+
+/** Currencies that float (the Gulf ones are pegged to the dollar and never change). */
+export const FLOATING: CurrencyCode[] = ["EUR", "GBP", "CHF", "TRY", "KWD"];
+
+/** Applies today's market rates (from /api/rates). Ignores anything absurd so a bad feed can't break prices. */
+export function applyLiveRates(rates: Partial<Record<string, number>> | null | undefined): boolean {
+  if (!rates) return false;
+  let changed = false;
+  for (const c of FLOATING) {
+    const v = Number(rates[c]);
+    const base = USD_EXCHANGE_RATES[c];
+    if (Number.isFinite(v) && v > 0 && v > base * 0.6 && v < base * 1.6 && v !== base) {
+      USD_EXCHANGE_RATES[c] = v;
+      changed = true;
+    }
+  }
+  return changed;
+}
 
 /** Rounding step per currency so prices look like a boutique price list. */
 const ROUND_STEP: Record<CurrencyCode, number> = {
