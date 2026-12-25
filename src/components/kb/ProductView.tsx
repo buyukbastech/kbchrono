@@ -11,6 +11,7 @@ import { brandOf, deptByWorld, isSilver, modelOf, slugify } from "@/lib/kb/taxon
 import { Crumbs } from "./Blocks";
 import { ProductCard, displayName } from "./ProductCard";
 import { ProductGallery } from "./ProductGallery";
+import { TrueSwatch } from "./TrueSwatch";
 import { RecentlyViewed, rememberViewed } from "./RecentlyViewed";
 import { track, countForPanel } from "@/lib/track";
 import { usePreview } from "@/lib/preview";
@@ -119,12 +120,13 @@ export function ProductView({ product, related, parts }: { product: Product; rel
           {product.colorVariations && product.colorVariations.length > 1 ? (
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 md:justify-start">
               {product.colorVariations.map((v) => (
-                <Link
+                <TrueSwatch
                   key={v.id}
                   href={`/${locale}/watch/${v.slug}`}
                   title={v.colorLabel}
-                  className={`h-[22px] w-[22px] rounded-full ${v.id === product.id ? "outline outline-2 outline-offset-2 outline-[var(--kb-ink)]" : ""}`}
-                  style={{ background: v.colorHex, border: "1px solid #CFCAC0" }}
+                  image={v.image}
+                  fallback={v.colorHex}
+                  active={v.id === product.id}
                 />
               ))}
             </div>

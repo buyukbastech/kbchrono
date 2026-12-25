@@ -141,6 +141,75 @@ function inferBrandFromName(rawName: string): string {
 }
 
 const COLOR_HEX_MAP: Array<[string, string, string]> = [
+  ["so black", "So Black", "#111112"],
+  ["rose sakura", "Rose Sakura", "#F1C9CC"],
+  ["rose azalee", "Rose Azalée", "#E06C93"],
+  ["rose confetti", "Rose Confetti", "#F2A7B8"],
+  ["rose pourpre", "Rose Pourpre", "#C5457A"],
+  ["rose lipstick", "Rose Lipstick", "#D2386C"],
+  ["rose mexico", "Rose Mexico", "#D8336F"],
+  ["rose extreme", "Rose Extrême", "#D6407E"],
+  ["rose jaipur", "Rose Jaipur", "#E05A8C"],
+  ["rose tyrien", "Rose Tyrien", "#D9578A"],
+  ["rose ete", "Rose Été", "#F0B4C0"],
+  ["rose dragee", "Rose Dragée", "#F1C1CE"],
+  ["rose", "Rose", "#E3A1B4"],
+  ["fuchsia", "Fuchsia", "#C8326F"],
+  ["framboise", "Framboise", "#B8255A"],
+  ["mauve sylvestre", "Mauve Sylvestre", "#8C6A9A"],
+  ["mauve", "Mauve", "#9C7DA6"],
+  ["anemone", "Anémone", "#7A2E6E"],
+  ["prune", "Prune", "#4A2234"],
+  ["rouge h", "Rouge H", "#6E1F24"],
+  ["rouge casaque", "Rouge Casaque", "#C2202C"],
+  ["rouge grenat", "Rouge Grenat", "#6A1A2A"],
+  ["rouge sellier", "Rouge Sellier", "#7D1F25"],
+  ["rouge", "Rouge", "#A62629"],
+  ["etoupe", "Etoupe", "#8A7D6F"],
+  ["etain", "Etain", "#7B7670"],
+  ["graphite", "Graphite", "#4A4B4D"],
+  ["gris meyer", "Gris Meyer", "#9A9C9B"],
+  ["gris asphalte", "Gris Asphalte", "#5F6163"],
+  ["gris perle", "Gris Perle", "#C9C8C2"],
+  ["gris", "Gris", "#8C8C8A"],
+  ["craie", "Craie", "#E6E0D2"],
+  ["nata", "Nata", "#EEE6D2"],
+  ["beton", "Béton", "#C8C3B6"],
+  ["trench", "Trench", "#C8B79B"],
+  ["biscuit", "Biscuit", "#C9A57A"],
+  ["chai", "Chai", "#B89B7A"],
+  ["gold", "Gold", "#B07A45"],
+  ["fauve", "Fauve", "#A4622E"],
+  ["cognac", "Cognac", "#9E5B32"],
+  ["havane", "Havane", "#5E3B26"],
+  ["chocolat", "Chocolat", "#4B2E22"],
+  ["ebene", "Ebène", "#3E2D27"],
+  ["caramel", "Caramel", "#A86A35"],
+  ["cuivre", "Cuivre", "#A5582F"],
+  ["orange", "Orange", "#E2652A"],
+  ["feu", "Feu", "#E2552A"],
+  ["jaune", "Jaune", "#E9C241"],
+  ["lime", "Lime", "#D7D24A"],
+  ["vert criquet", "Vert Criquet", "#5F9E3A"],
+  ["vert amande", "Vert Amande", "#9DAE97"],
+  ["vert cypres", "Vert Cyprès", "#2F3B2E"],
+  ["vert cyprès", "Vert Cyprès", "#2F3B2E"],
+  ["vert bosphore", "Vert Bosphore", "#2C6E6A"],
+  ["vert gris", "Vert Gris", "#7E877F"],
+  ["vert", "Vert", "#2E6B4A"],
+  ["malachite", "Malachite", "#1F5E46"],
+  ["bleu nuit", "Bleu Nuit", "#1C2638"],
+  ["bleu indigo", "Bleu Indigo", "#26304C"],
+  ["bleu de prusse", "Bleu de Prusse", "#22354A"],
+  ["bleu jean", "Bleu Jean", "#5F8DB0"],
+  ["bleu zanzibar", "Bleu Zanzibar", "#2D6FB6"],
+  ["bleu saphir", "Bleu Saphir", "#20407A"],
+  ["bleu paon", "Bleu Paon", "#1F6E86"],
+  ["bleu agate", "Bleu Agate", "#2F5E8F"],
+  ["bleu lin", "Bleu Lin", "#8FA9C2"],
+  ["blue jean", "Bleu Jean", "#5F8DB0"],
+  ["toile", "Toile", "#D9D0BE"],
+  ["denim", "Denim", "#3D5578"],
   ["black", "Black", "#161618"],
   ["noir", "Black", "#161618"],
   ["white", "White", "#F4F3EF"],
@@ -178,7 +247,12 @@ const COLOR_HEX_MAP: Array<[string, string, string]> = [
 ];
 
 function extractColorFromProduct(p: Product): { label: string; hex: string } {
-  const hay = `${p.filterMeta.color || ""} ${p.specs.color || ""} ${p.rawName}`.toLowerCase();
+  const hay = `${p.filterMeta.color || ""} ${p.specs.color || ""} ${p.rawName}`
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    // hardware words describe the metal, not the leather colour
+    .replace(/\b(rose gold|yellow gold|gold|palladium|silver|ruthenium|so black|brushed gold|champagne|permabrass)\s+(hardware|hw)\b/g, " ")
+    .replace(/\b[gpr]hw\b/g, " ");
   for (const [needle, label, hex] of COLOR_HEX_MAP) {
     if (hay.includes(needle)) {
       return {
