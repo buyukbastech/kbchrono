@@ -1,7 +1,7 @@
 import type { Product } from "@/lib/commerce/types";
 
 /** Next Limited Edition drop. Change the date for each new drop; the countdown hides itself once it has passed. */
-export const NEXT_DROP = { at: "2027-01-09T20:00:00+04:00", title: "Drop N° 02" };
+export const NEXT_DROP = { at: "2027-01-09T20:00:00+04:00", title: "Drop N° 01" };
 
 export const WA = "905306044763";
 export const isLimited = (p: Product) => !!p.limited;
