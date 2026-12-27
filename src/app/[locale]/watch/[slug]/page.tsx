@@ -79,7 +79,7 @@ export default async function ProductPage({
     image: [product.coverImage, ...product.galleryImages.slice(0, 4)].map(absUrl),
     url,
     brand: { "@type": "Brand", name: product.brand || "kbchrono" },
-    offers: product.priceUsd
+    offers: product.priceUsd && !product.limited?.hidePrice
       ? {
           "@type": "Offer",
           priceCurrency: "USD",
@@ -88,6 +88,19 @@ export default async function ProductPage({
           itemCondition: "https://schema.org/NewCondition",
           url,
           seller: { "@type": "Organization", name: "KBCHRONO" },
+          shippingDetails: [
+            ["AE", 0, 0],
+            ["TR", 0, 0],
+          ].map(([country, h, t]) => ({
+            "@type": "OfferShippingDetails",
+            shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "USD" },
+            shippingDestination: { "@type": "DefinedRegion", addressCountry: country },
+            deliveryTime: {
+              "@type": "ShippingDeliveryTime",
+              handlingTime: { "@type": "QuantitativeValue", minValue: h, maxValue: 0, unitCode: "DAY" },
+              transitTime: { "@type": "QuantitativeValue", minValue: t, maxValue: 1, unitCode: "DAY" },
+            },
+          })),
         }
       : undefined,
   };
