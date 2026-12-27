@@ -25,7 +25,7 @@ const pick = (list: Product[], f: (p: Product) => boolean) =>
 
 /** Fixed half covers chosen by the owner — they never change. Product id prefixes. */
 const FIXED: Record<string, Record<string, string>> = {
-  "rare-bags": { men: "47616c06", women: "1ff6c98c" }, // Kelly Dépêches 25 black Togo · Birkin 25 Gold Togo palladium
+  "rare-bags": { men: "840f0a2d", women: "1ff6c98c" }, // Kelly Dépêches 25 Graphite Togo · Birkin 25 Gold Togo palladium
   collections: { men: "48b01756", women: "aa64f265" }, // RM 67-02 Alexis Pinturault · Patek 7118/1200A blue dial
   jewellery: { gold: "03e1e318", silver: "3afef4e6" }, // Cartier Love 18K with diamonds · Cuban chain 925
 };
