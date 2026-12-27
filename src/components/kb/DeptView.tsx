@@ -29,7 +29,12 @@ const FIXED: Record<string, Record<string, string>> = {
   collections: { men: "48b01756", women: "aa64f265" }, // RM 67-02 Alexis Pinturault · Patek 7118/1200A blue dial
   jewellery: { gold: "03e1e318", silver: "3afef4e6" }, // Cartier Love 18K with diamonds · Cuban chain 925
 };
+/** Owner-chosen half images that are not a product cover (full image address). */
+const FIXED_IMG: Record<string, Record<string, string>> = {
+  "rare-bags": { women: "https://oghxgtjnibzfxnzhddye.supabase.co/storage/v1/object/public/product-images/products/cover-women-birkin30-rouge-1798409428.png" }, // Birkin 30 Rouge H Box, palladium
+};
 const fixedImg = (products: Product[], dept: string, half: string) => {
+  if (FIXED_IMG[dept]?.[half]) return FIXED_IMG[dept][half];
   const id = FIXED[dept]?.[half];
   return id ? products.find((p) => p.id.startsWith(id))?.coverImage || "" : "";
 };
