@@ -496,7 +496,8 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       color: String(meta.color || "").trim(),
     };
 
-    const limited = readLimited(meta, rawName);
+    // Products in the panel's "Limited Edition Bags" collection count as Limited even without metadata.limited.
+    const limited = readLimited(meta, rawName) ?? (/^limited edition/i.test(rawCat) ? {} : undefined);
     const slug = `${proprietary.reference.toLowerCase()}-${scene.toLowerCase()}`;
     const legacySlug = row.slug ? String(row.slug) : null;
 
