@@ -592,6 +592,10 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
   );
 }
 
+// Wallets & card holders are offline while the whole category is being redone (owner's request, Dec 2026).
+const HIDDEN_COLLECTIONS = new Set(["wallets & card holders", "wallets"]);
+const isHiddenRow = (r: RawRow) => HIDDEN_COLLECTIONS.has(String(r.collection || "").toLowerCase().trim());
+
 async function loadRawProducts(): Promise<RawRow[]> {
   try {
     const all: RawRow[] = [];
@@ -613,7 +617,7 @@ async function loadRawProducts(): Promise<RawRow[]> {
       if (data.length < pageSize) break;
       offset += pageSize;
     }
-    if (all.length > 0) return all.filter((r) => !REMOVED.some((id) => String(r.id || "").startsWith(id)));
+    if (all.length > 0) return all.filter((r) => !isHiddenRow(r) && !REMOVED.some((id) => String(r.id || "").startsWith(id)));
   } catch {
     // Fall through to audited local snapshot
   }
@@ -622,7 +626,7 @@ async function loadRawProducts(): Promise<RawRow[]> {
     const auditPath = path.join(process.cwd(), "content", "audit.json");
     if (fs.existsSync(auditPath)) {
       const parsed = JSON.parse(fs.readFileSync(auditPath, "utf8"));
-      if (Array.isArray(parsed.products)) return parsed.products as RawRow[];
+      if (Array.isArray(parsed.products)) return (parsed.products as RawRow[]).filter((r) => !isHiddenRow(r));
     }
   } catch {
     // Empty fallback
