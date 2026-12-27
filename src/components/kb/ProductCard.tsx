@@ -7,7 +7,8 @@ import { useStage } from "@/components/providers/StageProvider";
 import { SmartProductImage } from "@/components/ui/SmartProductImage";
 import { cardSize, tightCover } from "@/lib/commerce/coverFix";
 import { Price } from "./Price";
-import { arBrand, arText } from "@/lib/kb/ar";
+import { arBrand, arText, t } from "@/lib/kb/ar";
+import { limitedNo } from "@/lib/kb/limited";
 
 export function productHref(locale: string, p: Product) {
   return `/${locale}/watch/${p.legacySlug || p.slug}`;
@@ -29,7 +30,11 @@ export function ProductCard({ p, tag }: { p: Product; tag?: string }) {
     <article className="relative min-w-0 border border-[var(--kb-line)] bg-[var(--kb-card)]">
       <Link href={productHref(locale, p)} className="block">
         <div className="relative aspect-[4/5]">
-          {tag ? (
+          {p.limited ? (
+            <span className="kb-mono absolute left-2.5 top-2.5 z-[3] bg-[#C9A96E] px-1.5 py-1 text-[8px] text-[#0E0D0B] md:text-[9px]">
+              ✦ LIMITED{limitedNo(p) ? ` · ${limitedNo(p)}` : ""}
+            </span>
+          ) : tag ? (
             <span
               className={`kb-mono absolute left-2.5 top-2.5 z-[3] px-1.5 py-1 text-[8px] md:text-[9px] ${
                 /stock/i.test(tag) ? "bg-[var(--kb-green)] text-white" : "bg-[var(--kb-ink)] text-[#F3EFE7]"
@@ -60,7 +65,11 @@ export function ProductCard({ p, tag }: { p: Product; tag?: string }) {
         <div className="border-t border-[var(--kb-line)] px-3 pb-4 pt-3 md:px-4">
           <div className="kb-mono text-[9px] text-[var(--kb-gold)] md:text-[10px]">{arBrand(p.brand, locale)}</div>
           <div className="kb-serif mt-1.5 truncate text-[14px] md:text-[17px]">{displayName(p, locale)}</div>
-          <Price usd={p.priceUsd} className="mt-1.5 block font-mono text-[12px] md:text-[13px]" />
+          {p.limited?.hidePrice ? (
+            <span className="kb-mono mt-1.5 block text-[10px] text-[var(--kb-gold)] md:text-[11px]">{t(locale, "Price on request")}</span>
+          ) : (
+            <Price usd={p.priceUsd} className="mt-1.5 block font-mono text-[12px] md:text-[13px]" />
+          )}
         </div>
       </Link>
       <button

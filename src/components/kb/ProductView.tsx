@@ -7,6 +7,7 @@ import { Bell, MessageCircle } from "lucide-react";
 import type { Product } from "@/lib/commerce/types";
 import { useStage } from "@/components/providers/StageProvider";
 import { formatPrice } from "@/lib/currency";
+import { limitedNo, privateViewingHref } from "@/lib/kb/limited";
 import { brandOf, deptByWorld, isSilver, modelOf, slugify } from "@/lib/kb/taxonomy";
 import { Crumbs } from "./Blocks";
 import { ProductCard, displayName } from "./ProductCard";
@@ -55,7 +56,8 @@ export function ProductView({ product, related, parts }: { product: Product; rel
   const d = deptByWorld(product.world);
   const brand = brandOf(product);
   const model = modelOf(product);
-  const price = formatPrice(product.priceUsd, currency);
+  const hidden = !!product.limited?.hidePrice;
+  const price = hidden ? t(locale, "Price on request") : formatPrice(product.priceUsd, currency);
   const total = product.priceUsd && partItem?.priceUsd ? formatPrice(product.priceUsd + partItem.priceUsd, currency) : null;
   const saved = wishlist.includes(product.id);
   const loc = localizeProduct(product, locale);
@@ -110,14 +112,19 @@ export function ProductView({ product, related, parts }: { product: Product; rel
           <div className="kb-mono text-[9.5px] tracking-[.22em] text-[var(--kb-gold)] md:text-[11.5px]">{arBrand(product.brand, locale)}</div>
           <h1 className="kb-serif mt-2 text-[25px] leading-tight md:text-[42px]">{displayName(product, locale)}</h1>
           {loc.subtitle && !/masterpiece|başyapıt|atelier|atölye|مشغل/i.test(`${loc.subtitle} ${product.subtitle}`) ? <p className="mt-1.5 text-[13px] text-[var(--kb-muted)] md:text-[15px]">{loc.subtitle}</p> : null}
-          <div className="mt-3 font-mono text-[20px] md:text-[26px]">{price}</div>
-          {!product.priceUsd ? (
+          {product.limited ? (
+            <div className="kb-mono mt-2 text-[10px] tracking-[.24em] text-[var(--kb-gold)] md:text-[11px]">
+              ✦ {t(locale, "Limited Edition")}{limitedNo(product) ? ` · ${limitedNo(product)}` : ""}
+            </div>
+          ) : null}
+          <div className={hidden ? "kb-mono mt-3 text-[13px] tracking-[.2em] md:text-[15px]" : "mt-3 font-mono text-[20px] md:text-[26px]"}>{price}</div>
+          {!product.priceUsd && !product.limited ? (
             <a href={`https://wa.me/${WA}?text=${waText}`} className="kb-mono mt-2 inline-block text-[10px] underline">
               {t(locale, "Ask on WhatsApp")}
             </a>
           ) : null}
 
-          {product.colorVariations && product.colorVariations.length > 1 ? (
+          {product.colorVariations && product.colorVariations.length > 1 && !product.limited ? (
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5 md:justify-start">
               {product.colorVariations.map((v) => (
                 <TrueSwatch
@@ -161,6 +168,18 @@ export function ProductView({ product, related, parts }: { product: Product; rel
           ) : null}
 
           {/* Desktop buttons (phone has a sticky bar) */}
+          {product.limited ? (
+            <div className="mt-5 hidden gap-2.5 md:flex">
+              <a href={privateViewingHref(product, url)} className="kb-mono flex h-14 flex-1 items-center justify-center gap-2 bg-[#0E0D0B] text-[11.5px] text-[#C9A96E]">
+                ✦ {t(locale, "Private Viewing")}
+              </a>
+              {!hidden ? (
+                <button type="button" onClick={add} className="kb-mono h-14 flex-1 border border-[var(--kb-ink)] text-[11.5px]">
+                  {t(locale, "Add to bag")}
+                </button>
+              ) : null}
+            </div>
+          ) : (
           <div className="mt-5 hidden gap-2.5 md:flex">
             <a href={`https://wa.me/${WA}?text=${waText}`} className="kb-mono flex h-14 flex-1 items-center justify-center gap-2 bg-[var(--kb-green)] text-[11.5px] text-white">
               <MessageCircle size={16} /> {t(locale, "WhatsApp")}
@@ -169,6 +188,12 @@ export function ProductView({ product, related, parts }: { product: Product; rel
               {t(locale, "Add to bag")}
             </button>
           </div>
+          )}
+          {product.limited ? (
+            <p className="mt-3 text-[12.5px] leading-relaxed text-[var(--kb-muted)] md:text-[13.5px]">
+              {t(locale, "In our Business Bay boutique or on a live video call. We reply in minutes.")}
+            </p>
+          ) : null}
 
           {isSilver(product) ? (
             <div className="mt-5 border border-[#D9C9A6] bg-[#F6EFE0] p-4 text-left text-[13px] leading-relaxed">
@@ -252,6 +277,18 @@ export function ProductView({ product, related, parts }: { product: Product; rel
       {preview ? <RecentlyViewed exclude={product.id} className="px-3 pt-10 md:px-14 md:pt-16" /> : null}
 
       {/* Phone: sticky buttons */}
+      {product.limited ? (
+        <div className="fixed bottom-0 left-0 right-0 z-40 flex gap-2 bg-[var(--kb-bg)] px-3 py-2.5 md:hidden">
+          <a href={privateViewingHref(product, url)} className="kb-mono flex h-12 flex-1 items-center justify-center bg-[#0E0D0B] text-[10.5px] text-[#C9A96E]">
+            ✦ {t(locale, "Private Viewing")}
+          </a>
+          {!hidden ? (
+            <button type="button" onClick={add} className="kb-mono h-12 flex-1 border border-[var(--kb-ink)] text-[10.5px]">
+              {t(locale, "Add to bag")}
+            </button>
+          ) : null}
+        </div>
+      ) : (
       <div className="fixed bottom-0 left-0 right-0 z-40 flex gap-2 bg-[var(--kb-bg)] px-3 py-2.5 md:hidden">
         <a href={`https://wa.me/${WA}?text=${waText}`} className="kb-mono flex h-12 flex-1 items-center justify-center gap-2 bg-[var(--kb-green)] text-[10.5px] text-white">
           <MessageCircle size={15} /> {t(locale, "WhatsApp")}
@@ -260,6 +297,7 @@ export function ProductView({ product, related, parts }: { product: Product; rel
           {t(locale, "Add to bag")}
         </button>
       </div>
+      )}
     </div>
   );
 }

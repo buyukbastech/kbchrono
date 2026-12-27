@@ -88,6 +88,8 @@ export interface Product {
   /** Sizes from the panel: `in` = in stock, `out` = shown grey, asked on WhatsApp. */
   sizes?: { in: string[]; out: string[] };
   localized?: Partial<Record<LocaleCode, ProductLocaleOverride>>;
+  /** Limited Edition collection (panel metadata `limited`): edition number, price hidden ("Price on request"), sold. */
+  limited?: { no?: string; of?: string; hidePrice?: boolean; sold?: boolean };
 }
 
 export interface CommerceProvider {

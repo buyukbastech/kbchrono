@@ -347,6 +347,28 @@ interface RawRow {
 }
 
 /** Panel category left empty: guess it from the product name so nothing lands in the wrong place. */
+/** Limited Edition flag from the panel: metadata.limited = true or { no, of, hidePrice, sold }.
+ *  LIMITED_PREVIEW (local preview only, never set on the live site): name fragments marked limited, "!" in front = price hidden. */
+function readLimited(meta: Record<string, unknown>, rawName: string): Product["limited"] | undefined {
+  const v = meta.limited as unknown;
+  if (v === true || v === "true") return {};
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    const str = (x: unknown) => (x === undefined || x === null || x === "" ? undefined : String(x));
+    return { no: str(o.no), of: str(o.of), hidePrice: o.hidePrice === true || o.hidePrice === "true", sold: o.sold === true || o.sold === "true" };
+  }
+  const prev = process.env.NODE_ENV !== "production" ? process.env.LIMITED_PREVIEW : "";
+  if (prev) {
+    for (const [i, raw] of prev.split("|").entries()) {
+      const hide = raw.startsWith("!");
+      const sold = raw.startsWith("x");
+      const frag = raw.replace(/^[!x]/, "").toLowerCase();
+      if (frag && rawName.toLowerCase() === frag) return { no: String(i + 1).padStart(2, "0"), hidePrice: hide, sold };
+    }
+  }
+  return undefined;
+}
+
 function inferCategoryFromName(name: string): string {
   const n = name.toLowerCase();
   // Anything that is clearly a watch stays in Timepieces, even if the name says "bracelet"
@@ -474,6 +496,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       color: String(meta.color || "").trim(),
     };
 
+    const limited = readLimited(meta, rawName);
     const slug = `${proprietary.reference.toLowerCase()}-${scene.toLowerCase()}`;
     const legacySlug = row.slug ? String(row.slug) : null;
 
@@ -539,6 +562,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       filterMeta,
       variants,
       viewsCount: Number(row.views_count || 0),
+      ...(limited ? { limited } : {}),
       video: typeof meta.video === "string" && /^https?:\/\//.test(meta.video) ? meta.video : undefined,
       sizes: readSizes(meta.sizes),
       localized,

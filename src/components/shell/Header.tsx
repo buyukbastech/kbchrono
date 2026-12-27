@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { ChevronRight, Menu, Search, ShoppingBag, User as UserIcon, X } from "lucide-react";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useStage } from "@/components/providers/StageProvider";
@@ -34,6 +34,7 @@ export function Header() {
     setHover(null);
   }, [pathname]);
 
+  const limitedHref = `/${locale}/limited-edition`;
   const nav = DEPTS.map((d) => ({ ...d, title: locale === "ar" ? d.ar : d.title, href: `/${locale}/${d.slug}` }));
 
   const menuData = useMemo(() => {
@@ -83,14 +84,24 @@ export function Header() {
         </Link>
         <nav className="mx-6 hidden flex-1 justify-center gap-5 whitespace-nowrap font-mono text-[10.5px] uppercase tracking-[.18em] text-[#4A463F] lg:flex xl:gap-8 xl:text-[11.5px] xl:tracking-[.2em]">
           {nav.map((n) => (
-            <Link
-              key={n.slug}
-              href={n.href}
-              onMouseEnter={() => setHover(n.slug)}
-              className={pathname.startsWith(n.href) ? "border-b border-[var(--kb-ink)] pb-1 text-[var(--kb-ink)]" : ""}
-            >
-              {n.title}
-            </Link>
+            <Fragment key={n.slug}>
+              <Link
+                href={n.href}
+                onMouseEnter={() => setHover(n.slug)}
+                className={pathname.startsWith(n.href) ? "border-b border-[var(--kb-ink)] pb-1 text-[var(--kb-ink)]" : ""}
+              >
+                {n.title}
+              </Link>
+              {n.slug === "rare-bags" ? (
+                <Link
+                  href={limitedHref}
+                  onMouseEnter={() => setHover(null)}
+                  className={`text-[#A8884F] ${pathname.startsWith(limitedHref) ? "border-b border-[#A8884F] pb-1" : ""}`}
+                >
+                  ✦ {locale === "ar" ? "محدود" : "Limited"}
+                </Link>
+              ) : null}
+            </Fragment>
           ))}
         </nav>
         <div className="ml-auto lg:ml-0">{Icons}</div>
@@ -115,9 +126,16 @@ export function Header() {
           <div className="w-60">
             <div className="kb-mono mb-2.5 text-[10.5px] text-[var(--kb-gold)]">{t(locale, "Shop")}</div>
             {nav.map((n) => (
-              <Link key={n.slug} href={n.href} className="kb-serif flex justify-between border-b border-[var(--kb-line)] py-2 text-[17px]">
+              <Fragment key={n.slug}>
+              <Link href={n.href} className="kb-serif flex justify-between border-b border-[var(--kb-line)] py-2 text-[17px]">
                 {n.title} <ChevronRight size={14} className="text-[#8A8378]" />
               </Link>
+              {n.slug === "rare-bags" ? (
+                <Link href={limitedHref} className="kb-serif flex justify-between border-b border-[var(--kb-line)] py-2 text-[17px] text-[#A8884F]">
+                  ✦ {t(locale, "Limited Edition")} <ChevronRight size={14} />
+                </Link>
+              ) : null}
+              </Fragment>
             ))}
           </div>
           <div className="w-44">
@@ -192,9 +210,20 @@ export function Header() {
           <div className="px-5">
             {tab === "shop"
               ? nav.map((n) => (
-                  <Link key={n.slug} href={n.href} className="flex items-center justify-between border-b border-[var(--kb-line)] py-4 text-[16px]">
-                    {n.title} <ChevronRight size={16} className="text-[#8A8378]" />
-                  </Link>
+                  <Fragment key={n.slug}>
+                    <Link href={n.href} className="flex items-center justify-between border-b border-[var(--kb-line)] py-4 text-[16px]">
+                      {n.title} <ChevronRight size={16} className="text-[#8A8378]" />
+                    </Link>
+                    {n.slug === "rare-bags" ? (
+                      <Link href={limitedHref} className="flex items-center justify-between border-b border-[var(--kb-line)] py-4 text-[16px] text-[#A8884F]">
+                        <span className="flex items-center gap-2.5">
+                          ✦ {t(locale, "Limited Edition")}
+                          <span className="kb-mono bg-[#C9A96E] px-1.5 py-0.5 text-[8.5px] text-[#0E0D0B]">{t(locale, "NEW")}</span>
+                        </span>
+                        <ChevronRight size={16} />
+                      </Link>
+                    ) : null}
+                  </Fragment>
                 ))
               : tab === "brands"
                 ? DEPTS.flatMap((d) =>

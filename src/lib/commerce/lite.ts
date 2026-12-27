@@ -23,5 +23,6 @@ export function lite(p: Product): Product {
     filterMeta: p.filterMeta,
     variants: [],
     viewsCount: p.viewsCount,
+    limited: p.limited,
   };
 }
