@@ -285,10 +285,28 @@ function normalizeModelKey(p: Product): string {
   return "";
 }
 
+/** Bags: colour swatches only between true colour variants — same model, same size, same edition
+ *  (Shadow, Cargo, Touch, Sellier…) and same leather family (crocodile / alligator / ostrich / lizard / leather). */
+const BAG_EDITIONS = /\b(shadow|cargo|touch|sellier|retourn[eé]|mini|micro|nano|pochette|faubourg|picnic|in[- ]and[- ]out|so black|verso|himalaya|bicolor|tricolor|casaque|wicker|eclat|[eé]clat|lucky daisy)\b/gi;
+function bagVariantKey(p: Product): string {
+  const name = (p.rawName || p.name || "").toLowerCase();
+  const model = String(p.filterMeta.model || "").trim().toLowerCase() || (normalizeModelKey(p) || "").replace(/\d+$/, "");
+  if (!model) return "";
+  const size = (name.match(/\b(\d{2})\s?(cm)?\b/) || [])[1] || "";
+  const editions = Array.from(new Set((name.match(BAG_EDITIONS) || []).map((w) => w.replace(/é/g, "e")))).sort().join("+");
+  const embossed = /(pattern|embossed|print)/.test(name);
+  const leather = embossed ? "leather"
+    : /(crocodile|croc\b|niloticus|porosus)/.test(name) ? "croc"
+    : /alligator/.test(name) ? "alligator"
+    : /ostrich/.test(name) ? "ostrich"
+    : /lizard/.test(name) ? "lizard" : "leather";
+  return `${model.replace(/[^a-z0-9]+/g, "")}|${size}|${editions}|${leather}`;
+}
+
 function attachColorVariations(products: Product[]): Product[] {
   const groups = new Map<string, Product[]>();
   for (const p of products) {
-    const modelKey = normalizeModelKey(p);
+    const modelKey = p.world === "rare-bags" ? bagVariantKey(p) : normalizeModelKey(p);
     if (!modelKey) continue;
     const brandKey = (p.brand || p.world).toLowerCase().replace(/[^a-z0-9]+/g, "");
     const key = `${p.world}::${brandKey}::${modelKey}`;
@@ -349,8 +367,10 @@ interface RawRow {
 /** Panel category left empty: guess it from the product name so nothing lands in the wrong place. */
 /** Limited Edition flag from the panel: metadata.limited = true or { no, of, hidePrice, sold }.
  *  LIMITED_PREVIEW (local preview only, never set on the live site): name fragments marked limited, "!" in front = price hidden. */
-function readLimited(meta: Record<string, unknown>, rawName: string): Product["limited"] | undefined {
+function readLimited(meta: Record<string, unknown>, rawName: string, rawCat = ""): Product["limited"] | undefined {
   const v = meta.limited as unknown;
+  if (v === null || v === false) return undefined;
+  if (v === undefined && /^limited edition/i.test(rawCat)) return {};
   if (v === true || v === "true") return {};
   if (v && typeof v === "object") {
     const o = v as Record<string, unknown>;
@@ -389,7 +409,7 @@ const ACC_COLLECTIONS = [
 ];
 function classifyWorld(rawCategory: string): { world: WorldSlug; label: string } {
   const c = rawCategory.toLowerCase().trim();
-  if (c === "rare bags" || c === "bags") return { world: "rare-bags", label: "Rare Bags" };
+  if (c === "rare bags" || c === "bags" || c.startsWith("limited edition")) return { world: "rare-bags", label: "Rare Bags" };
   if (c === "jewellery" || c === "jewelry") return { world: "jewellery", label: "Jewellery" };
   if (c === "personalization")
     return { world: "personalization", label: "Personalization" };
@@ -479,6 +499,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
 
     const isGenericWorld =
       rawCat.toLowerCase() === label.toLowerCase() ||
+      rawCat.toLowerCase().startsWith("limited edition") ||
       ["rare bags", "bags", "jewellery", "jewelry", "personalization", "old money", "clothing & shoes", "clothing", "shoes", ...ACC_COLLECTIONS].includes(
         rawCat.toLowerCase()
       );
@@ -496,8 +517,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       color: String(meta.color || "").trim(),
     };
 
-    // Products in the panel's "Limited Edition Bags" collection count as Limited even without metadata.limited.
-    const limited = readLimited(meta, rawName) ?? (/^limited edition/i.test(rawCat) ? {} : undefined);
+    const limited = readLimited(meta, rawName, rawCat);
     const slug = `${proprietary.reference.toLowerCase()}-${scene.toLowerCase()}`;
     const legacySlug = row.slug ? String(row.slug) : null;
 
