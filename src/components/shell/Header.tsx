@@ -253,10 +253,14 @@ export function Header() {
               </Link>
             ))}
           </div>
-          <a href="https://wa.me/905306044763" className="mx-5 my-6 flex items-center gap-3.5 rounded-[4px] border border-[#B9D3C1] bg-[#E3EDE6] px-4 py-3.5">
+          <a href="https://wa.me/905306044763" className="mx-5 mt-6 flex items-center gap-3.5 rounded-[4px] border border-[#B9D3C1] bg-[#E3EDE6] px-4 py-3.5">
             <span className="kb-mono text-[10px]">WhatsApp</span>
             <span className="flex-1 text-[14px]">Order or ask · we reply in minutes</span>→
           </a>
+          <Link href={`/${locale}/about`} className="mx-5 mb-6 mt-3 flex items-center gap-3.5 rounded-[4px] border border-[#D8CBB0] bg-[#F3EDE1] px-4 py-3.5">
+            <span className="kb-mono text-[10px] text-[var(--kb-gold)]">About us</span>
+            <span className="flex-1 text-[14px]">Our story · boutiques · FAQ</span>→
+          </Link>
         </div>
       ) : null}
     </div>
