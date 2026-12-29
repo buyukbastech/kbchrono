@@ -188,7 +188,7 @@ export function Header() {
 
       {/* Phone menu */}
       {open ? (
-        <div className="kb fixed inset-0 z-[90] overflow-y-auto lg:hidden">
+        <div className="kb fixed inset-0 z-[90] overflow-y-auto lg:hidden" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
           <div className="flex h-[60px] items-center border-b border-[var(--kb-line)] px-4">
             <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="mr-3">
               <X size={22} strokeWidth={1.3} />
