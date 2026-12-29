@@ -281,7 +281,7 @@ export function ProductView({ product, related, parts }: { product: Product; rel
         </div>
       ) : null}
 
-      <RecentlyViewed exclude={product.id} className="px-3 pt-10 md:px-14 md:pt-16" />
+      <RecentlyViewed always exclude={product.id} className="px-3 pt-10 md:px-14 md:pt-16" />
 
       {/* Phone: sticky buttons */}
       {product.limited ? (
