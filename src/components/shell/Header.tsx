@@ -12,6 +12,7 @@ import { formatPrice } from "@/lib/currency";
 import { arBrand, arText, t } from "@/lib/kb/ar";
 
 const SERVICES = [
+  ["About us", "/about"],
   ["Request a piece", "https://wa.me/905306044763"],
   ["Sell / trade", "https://wa.me/905306044763"],
   ["Strap fitting", "/personalization"],

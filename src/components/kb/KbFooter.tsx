@@ -1,9 +1,9 @@
 import Link from "next/link";
 
-const PAY = ["Cash", "Visa", "Mastercard", "Amex", "Payment link", "Crypto", "PayPal"];
+const PAY = ["Cash", "Visa", "Mastercard", "Amex", "Apple Pay", "Google Pay", "Payment link", "Crypto", "PayPal", "Tabby"];
 
 /** Footer on every page. Hours, e-mail, licence and TRN are filled in once Muhammed sends them. */
-const AR: Record<string, string> = {"New arrivals, first.": "الجديد أولاً.", "Join our WhatsApp channel. One message when something special arrives.": "انضم إلى قناتنا على واتساب. رسالة واحدة عند وصول قطعة مميزة.", "Join the channel": "انضم إلى القناة", "We accept": "نقبل", "Every piece arrives in its original box.": "كل قطعة تصل في علبتها الأصلية.", "Dubai boutique": "بوتيك دبي", "Istanbul boutique": "بوتيك إسطنبول", "Get directions": "الاتجاهات", "Contact": "تواصل", "Reply within 15 minutes": "نرد خلال 15 دقيقة", "Help": "مساعدة", "Delivery & returns": "التوصيل والإرجاع", "FAQ": "الأسئلة الشائعة", "Terms": "الشروط", "Privacy": "الخصوصية", "Shop": "تسوّق", "Cash": "نقداً", "Payment link": "رابط دفع", "Crypto": "عملات رقمية", "Timepieces": "الساعات", "Rare Bags": "حقائب نادرة", "Jewellery": "المجوهرات", "Clothing & Shoes": "ملابس وأحذية", "Accessories": "إكسسوارات"};
+const AR: Record<string, string> = {"New arrivals, first.": "الجديد أولاً.", "Join our WhatsApp channel. One message when something special arrives.": "انضم إلى قناتنا على واتساب. رسالة واحدة عند وصول قطعة مميزة.", "Join the channel": "انضم إلى القناة", "We accept": "نقبل", "Every piece arrives in its original box.": "كل قطعة تصل في علبتها الأصلية.", "Dubai boutique": "بوتيك دبي", "Istanbul boutique": "بوتيك إسطنبول", "Get directions": "الاتجاهات", "Contact": "تواصل", "Reply within 15 minutes": "نرد خلال 15 دقيقة", "Help": "مساعدة", "About us": "من نحن", "Delivery & returns": "التوصيل والإرجاع", "FAQ": "الأسئلة الشائعة", "Terms": "الشروط", "Privacy": "الخصوصية", "Shop": "تسوّق", "Cash": "نقداً", "Payment link": "رابط دفع", "Crypto": "عملات رقمية", "Timepieces": "الساعات", "Rare Bags": "حقائب نادرة", "Jewellery": "المجوهرات", "Clothing & Shoes": "ملابس وأحذية", "Accessories": "إكسسوارات"};
 
 export function KbFooter({ locale }: { locale: string }) {
   const tx = (s: string) => (locale === "ar" ? AR[s] || s : s);
@@ -33,7 +33,7 @@ export function KbFooter({ locale }: { locale: string }) {
         {col("Istanbul boutique", [["Vezirköşkü Sokak, Bebek"], ["Get directions", "https://maps.google.com/?q=Vezirk%C3%B6%C5%9Fk%C3%BC+Sokak+Bebek+Istanbul"]])}
         {col("Contact", [["WhatsApp +90 530 604 47 63", "https://wa.me/905306044763"], ["Reply within 15 minutes"]])}
         {col("Shop", [["Timepieces", `/${locale}/collections`], ["Rare Bags", `/${locale}/rare-bags`], ["Jewellery", `/${locale}/jewellery`], ["Clothing & Shoes", `/${locale}/clothing-shoes`], ["Accessories", `/${locale}/accessories`]])}
-        {col("Help", [["Delivery & returns", `/${locale}/delivery-returns`], ["FAQ", `/${locale}/faq`], ["Terms", `/${locale}/terms`], ["Privacy", `/${locale}/privacy`]])}
+        {col("Help", [["About us", `/${locale}/about`], ["Delivery & returns", `/${locale}/delivery-returns`], ["FAQ", `/${locale}/faq`], ["Terms", `/${locale}/terms`], ["Privacy", `/${locale}/privacy`]])}
       </div>
       <div className="flex flex-wrap items-center gap-3 border-y border-[#2A2A2A] py-5">
         <span className="kb-mono mr-2 text-[10px] text-[#C9A96E]">{tx("We accept")}</span>
