@@ -133,7 +133,7 @@ const UI: Record<string, string> = {
   Travel: "السفر", TRAVEL: "السفر",
   Personalize: "خصّصها", "Make it yours": "اجعلها لك", Video: "فيديو", "Also in 18K gold": "متوفر أيضاً بذهب عيار 18",
   "Limited Edition": "إصدار محدود", Days: "يوم", Hours: "ساعة", Min: "دقيقة", Sec: "ثانية", "Next drop": "الإصدار القادم",
-  "Notify me on WhatsApp": "أبلغني عبر واتساب", "Rare pieces, one of each. Viewing by private appointment in Dubai.": "قطع نادرة، قطعة واحدة من كل منها. المعاينة بموعد خاص في دبي.",
+  "Notify me on WhatsApp": "أبلغني عبر واتساب", "Notify me when available": "أبلغني عند توفره", "Rare pieces, one of each. Viewing by private appointment in Dubai.": "قطع نادرة، قطعة واحدة من كل منها. المعاينة بموعد خاص في دبي.",
   "One of each": "قطعة واحدة من كل منها", "Private Viewing": "معاينة خاصة", "See it before you decide": "شاهدها قبل أن تقرر",
   "In our Business Bay boutique or on a live video call. We reply in minutes.": "في متجرنا في الخليج التجاري أو عبر مكالمة فيديو مباشرة. نرد خلال دقائق.",
   "Book a private viewing": "احجز معاينة خاصة", "The first pieces are being prepared.": "يتم تجهيز القطع الأولى.", NEW: "جديد",

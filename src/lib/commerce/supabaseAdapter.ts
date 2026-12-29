@@ -585,6 +585,7 @@ function mapRawRowsToProducts(rows: RawRow[]): Product[] {
       viewsCount: Number(row.views_count || 0),
       ...(limited ? { limited } : {}),
       video: typeof meta.video === "string" && /^https?:\/\//.test(meta.video) ? meta.video : undefined,
+      soldOut: (meta.stock as { status?: string } | undefined)?.status === "sold" || undefined,
       sizes: readSizes(meta.sizes),
       localized,
     };

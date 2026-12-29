@@ -85,6 +85,8 @@ export interface Product {
   viewsCount: number;
   /** Product video from the panel: Instagram / TikTok / YouTube link or an uploaded video file. */
   video?: string;
+  /** Panel stock status "Satıldı": buy buttons become "Notify me when available". */
+  soldOut?: boolean;
   /** Sizes from the panel: `in` = in stock, `out` = shown grey, asked on WhatsApp. */
   sizes?: { in: string[]; out: string[] };
   localized?: Partial<Record<LocaleCode, ProductLocaleOverride>>;

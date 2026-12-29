@@ -73,6 +73,7 @@ export function ProductView({ product, related, parts }: { product: Product; rel
     setBagOpen(true);
     track("AddToCart", { content_ids: [product.id], content_name: product.rawName, content_type: "product", value: product.priceUsd || undefined, currency: "USD" });
   };
+  const soldHref = `https://wa.me/${WA}?text=${encodeURIComponent(`Hello KBCHRONO, please let me know when this piece is available again:\n${product.rawName}\n${url}`)}`;
   const notifyHref = `https://wa.me/${WA}?text=${encodeURIComponent(`Hello KBCHRONO, please let me know when new colours or new pieces of ${model ? `${brand} ${model}` : product.rawName} arrive.\n${url}`)}`;
   const waText = encodeURIComponent(
     `Hello KBCHRONO, I would like to order:\n${product.rawName}${size ? `\nSize: ${size}` : ""}${partItem ? `\n+ ${partItem.rawName}` : ""}\n${price}\n${url}`
@@ -179,6 +180,12 @@ export function ProductView({ product, related, parts }: { product: Product; rel
                 </button>
               ) : null}
             </div>
+          ) : product.soldOut ? (
+            <div className="mt-5 hidden md:flex">
+              <a href={soldHref} data-wa="notify" onClick={() => track("Lead", { content_ids: [product.id], content_name: product.rawName })} className="kb-mono flex h-14 flex-1 items-center justify-center gap-2 bg-[var(--kb-green)] text-[11.5px] text-white">
+                <Bell size={16} /> {t(locale, "Notify me when available")}
+              </a>
+            </div>
           ) : (
           <div className="mt-5 hidden gap-2.5 md:flex">
             <a href={`https://wa.me/${WA}?text=${waText}`} className="kb-mono flex h-14 flex-1 items-center justify-center gap-2 bg-[var(--kb-green)] text-[11.5px] text-white">
@@ -274,7 +281,7 @@ export function ProductView({ product, related, parts }: { product: Product; rel
         </div>
       ) : null}
 
-      {preview ? <RecentlyViewed exclude={product.id} className="px-3 pt-10 md:px-14 md:pt-16" /> : null}
+      <RecentlyViewed exclude={product.id} className="px-3 pt-10 md:px-14 md:pt-16" />
 
       {/* Phone: sticky buttons */}
       {product.limited ? (
@@ -287,6 +294,12 @@ export function ProductView({ product, related, parts }: { product: Product; rel
               {t(locale, "Add to bag")}
             </button>
           ) : null}
+        </div>
+      ) : product.soldOut ? (
+        <div className="fixed bottom-0 left-0 right-0 z-40 flex bg-[var(--kb-bg)] px-3 py-2.5 md:hidden">
+          <a href={soldHref} data-wa="notify" onClick={() => track("Lead", { content_ids: [product.id], content_name: product.rawName })} className="kb-mono flex h-12 flex-1 items-center justify-center gap-2 bg-[var(--kb-green)] text-[10.5px] text-white">
+            <Bell size={15} /> {t(locale, "Notify me when available")}
+          </a>
         </div>
       ) : (
       <div className="fixed bottom-0 left-0 right-0 z-40 flex gap-2 bg-[var(--kb-bg)] px-3 py-2.5 md:hidden">
