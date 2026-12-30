@@ -59,7 +59,7 @@ export function TryOn() {
 
   const load = useCallback(async (runningMode: "VIDEO" | "IMAGE") => {
     if (!lmRef.current) {
-      setStatus("Loading…");
+      setStatus("Preparing try-on… (a few seconds)");
       const v = await dyn(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VER}/vision_bundle.mjs`);
       const fs = await v.FilesetResolver.forVisionTasks(WASM);
       lmRef.current = await v.HandLandmarker.createFromOptions(fs, {
@@ -177,7 +177,7 @@ export function TryOn() {
 
       <div className="relative mt-4 aspect-[3/4] w-full overflow-hidden bg-[#111]">
         <video ref={video} playsInline muted className="hidden" />
-        <canvas ref={canvas} className="h-full w-full object-cover" />
+        <canvas ref={canvas} className="h-full w-full object-contain" />
         {mode === "idle" ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-8 text-center text-[#F3EFE7]">
             <div className="kb-serif text-[22px]">Point your camera at your wrist</div>
