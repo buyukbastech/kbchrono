@@ -115,7 +115,45 @@ function analyse(im: HTMLImageElement) {
   const sd = sg.getImageData(0, 0, strap.width, K);
   for (let i = 3; i < sd.data.length; i += 4) sd.data[i] = 255;
   sg.putImageData(sd, 0, 0);
-  return { w, h, y0, y1, maxW, strap, strapCols: sx1 - sx0, K };
+  return { w, h, y0, y1, maxW, strap, strapCols: sx1 - sx0, K, outline: traceOutline(d, w, y0, y1) };
+}
+
+
+/* trace the outline of the watch case from the photo's alpha (Moore neighbour tracing + simplification) */
+function traceOutline(d: Uint8ClampedArray, w: number, y0: number, y1: number, step = 2): [number, number][] {
+  const gw = Math.floor(w / step), gy0 = Math.ceil(y0 / step), gy1 = Math.floor(y1 / step);
+  const filled = (gx: number, gy: number) =>
+    gx >= 0 && gx < gw && gy >= gy0 && gy <= gy1 && d[((gy * step) * w + gx * step) * 4 + 3] >= 200;
+  let sx = -1, sy = -1;
+  outer: for (let gy = gy0; gy <= gy1; gy++) for (let gx = 0; gx < gw; gx++) if (filled(gx, gy)) { sx = gx; sy = gy; break outer; }
+  if (sx < 0) return [];
+  const D = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+  const pts: [number, number][] = [[sx, sy]];
+  let cx = sx, cy = sy, dir = 0;
+  for (let n = 0; n < 40000; n++) {
+    let found = false;
+    for (let k = 0; k < 8; k++) {
+      const nd = (dir + 6 + k) % 8, nx = cx + D[nd][0], ny = cy + D[nd][1];
+      if (filled(nx, ny)) { cx = nx; cy = ny; dir = nd; found = true; break; }
+    }
+    if (!found || (cx === sx && cy === sy)) break;
+    pts.push([cx, cy]);
+  }
+  const simp = (p: [number, number][], eps: number): [number, number][] => {
+    if (p.length < 3) return p;
+    const [ax, ay] = p[0], [bx, by] = p[p.length - 1];
+    let mi = 0, md = 0;
+    const L = Math.hypot(bx - ax, by - ay) || 1;
+    for (let i = 1; i < p.length - 1; i++) {
+      const dd = Math.abs((bx - ax) * (ay - p[i][1]) - (ax - p[i][0]) * (by - ay)) / L;
+      if (dd > md) { md = dd; mi = i; }
+    }
+    if (md <= eps) return [p[0], p[p.length - 1]];
+    return [...simp(p.slice(0, mi + 1), eps).slice(0, -1), ...simp(p.slice(mi), eps)];
+  };
+  const half = Math.floor(pts.length / 2);
+  const out = [...simp(pts.slice(0, half + 1), 0.6).slice(0, -1), ...simp(pts.slice(half), 0.6).slice(0, -1)];
+  return out.map(([x, y]) => [x * step, y * step]);
 }
 
 function quad(T: any, x0: number, x1: number, y0: number, y1: number, z: number, uv: number[]) {
@@ -230,28 +268,39 @@ class Engine {
       const an = this.cache[item.src + "#a"] ?? (this.cache[item.src + "#a"] = analyse(im));
       const tex = this.cache[item.src + "#t"] ?? (this.cache[item.src + "#t"] = Object.assign(new T.Texture(im), { colorSpace: T.SRGBColorSpace, anisotropy: 8, needsUpdate: true }));
       const mpp = (item.mm * 1.08) / 1000 / an.maxW;
-      const xTop = -(an.h / 2) * mpp, xBot = (an.h / 2) * mpp; // image 12 o'clock → -x (across wrist)
-      const yL = -(an.w / 2) * mpp, yR = (an.w / 2) * mpp; // crown (3 o'clock) → +y (towards the hand)
-      const cy = ((an.y0 + an.y1) / 2 - an.h / 2) * mpp;
       const h0 = ((an.y1 - an.y0) / 2) * mpp;
-      const th = (item.thick / 1000) * 0.75;
-      const uv = [0, 1, 0, 0, 1, 0, 1, 1]; // (x0,y0)=img top-left …
-      const mkCase = (z: number, shade: number, order: number) => {
-        const geo = quad(T, -h0, h0, yL, yR, z, uv);
-        // map: x = image row (top→bottom), y = image column (left→right)
-        const p = geo.attributes.position.array as Float32Array;
-        const uvs: number[] = [];
-        for (let i = 0; i < 4; i++) { const x = p[i * 3] + cy, y = p[i * 3 + 1]; uvs.push((y - yL) / (yR - yL), 1 - (x - xTop) / (xBot - xTop)); } // rows y0..y1 only
-        geo.setAttribute("uv", new T.Float32BufferAttribute(uvs, 2));
-        const opts = { map: tex, transparent: true, alphaTest: 0.5, color: new T.Color(shade, shade, shade) };
-        const m = new T.Mesh(geo, shade >= 1 ? new T.MeshBasicMaterial(opts) : new T.MeshLambertMaterial(opts));
-        m.renderOrder = order;
-        return m;
-      };
+      const th = item.thick / 1000;
       const zb = b + 0.0015;
-      const layers = 28;
-      for (let i = 0; i < layers; i++) g.add(mkCase(zb + (th * i) / layers, 0.6 + 0.3 * (i / layers), 1));
-      g.add(mkCase(zb + th, 1, 2));
+      // solid case: the photo's own silhouette extruded into 3D, with bevelled metal edges
+      const rc = (an.y0 + an.y1) / 2;
+      const toLocal = (col: number, row: number) => new T.Vector2((row - rc) * mpp, (col - an.w / 2) * mpp);
+      const shape = new T.Shape(an.outline.map(([c, r]: [number, number]) => toLocal(c, r)));
+      const bevT = th * 0.22, bevS = 0.0007;
+      const geo = new T.ExtrudeGeometry(shape, { depth: th - 2 * bevT, bevelEnabled: true, bevelThickness: bevT, bevelSize: bevS, bevelOffset: -bevS, bevelSegments: 4, curveSegments: 1 });
+      const pos = geo.attributes.position, uvs = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i);
+        uvs[i * 2] = (y / mpp + an.w / 2) / an.w;
+        uvs[i * 2 + 1] = 1 - (x / mpp + rc) / an.h;
+      }
+      geo.setAttribute("uv", new T.BufferAttribute(uvs, 2));
+      geo.computeVertexNormals();
+      const capMat = new T.MeshBasicMaterial({ map: tex });
+      const sideMat = new T.MeshStandardMaterial({ map: tex, metalness: 0.55, roughness: 0.32, envMapIntensity: 1 });
+      const body = new T.Mesh(geo, [capMat, sideMat]);
+      body.position.z = zb + bevT;
+      g.add(body);
+      // soft contact shadow on the skin under the case
+      const sc = document.createElement("canvas");
+      sc.width = sc.height = 128;
+      const sg2 = sc.getContext("2d")!;
+      const rg = sg2.createRadialGradient(64, 64, 10, 64, 64, 64);
+      rg.addColorStop(0, "rgba(0,0,0,.5)"); rg.addColorStop(0.6, "rgba(0,0,0,.25)"); rg.addColorStop(1, "rgba(0,0,0,0)");
+      sg2.fillStyle = rg; sg2.fillRect(0, 0, 128, 128);
+      const cw = an.maxW * mpp;
+      const shadow = new T.Mesh(new T.PlaneGeometry(h0 * 2.5, cw * 1.35), new T.MeshBasicMaterial({ map: new T.CanvasTexture(sc), transparent: true, depthWrite: false }));
+      shadow.position.set(0.001, -0.001, b + 0.0004);
+      g.add(shadow);
       // strap / bracelet: continues from the lugs and wraps round the wrist
       const st = this.cache[item.src + "#s"] ?? (this.cache[item.src + "#s"] = Object.assign(new T.CanvasTexture(an.strap), { colorSpace: T.SRGBColorSpace, wrapT: T.MirroredRepeatWrapping }));
       const sw = an.strapCols * mpp, tile = an.K * mpp;
@@ -309,8 +358,8 @@ function computePose(T: any, lm: any[], wl: any[], label: string | undefined, W:
   Z.sub(Y.clone().multiplyScalar(Z.dot(Y))).normalize();
   const U = new T.Vector3().crossVectors(Y, Z).normalize();
   const q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(U, Y, Z));
-  // keep the product's real shape: never tilt the watch face more than ~28° away from the camera
-  const cosMax = 0.88, view = new T.Vector3(0, 0, 1);
+  // guard against wild depth estimates: never tilt the face more than ~57° away from the camera
+  const cosMax = 0.55, view = new T.Vector3(0, 0, 1);
   if (Z.z > -0.2 && Z.z < cosMax) {
     const axis = new T.Vector3().crossVectors(Z, view).normalize();
     const extra = Math.acos(Math.max(-1, Math.min(1, Z.z))) - Math.acos(cosMax);
