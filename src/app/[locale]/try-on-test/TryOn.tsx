@@ -234,7 +234,7 @@ class Engine {
       const yL = -(an.w / 2) * mpp, yR = (an.w / 2) * mpp; // crown (3 o'clock) → +y (towards the hand)
       const cy = ((an.y0 + an.y1) / 2 - an.h / 2) * mpp;
       const h0 = ((an.y1 - an.y0) / 2) * mpp;
-      const th = item.thick / 1000;
+      const th = (item.thick / 1000) * 0.75;
       const uv = [0, 1, 0, 0, 1, 0, 1, 1]; // (x0,y0)=img top-left …
       const mkCase = (z: number, shade: number, order: number) => {
         const geo = quad(T, -h0, h0, yL, yR, z, uv);
@@ -249,7 +249,7 @@ class Engine {
         return m;
       };
       const zb = b + 0.0015;
-      const layers = 18;
+      const layers = 28;
       for (let i = 0; i < layers; i++) g.add(mkCase(zb + (th * i) / layers, 0.6 + 0.3 * (i / layers), 1));
       g.add(mkCase(zb + th, 1, 2));
       // strap / bracelet: continues from the lugs and wraps round the wrist
@@ -309,6 +309,13 @@ function computePose(T: any, lm: any[], wl: any[], label: string | undefined, W:
   Z.sub(Y.clone().multiplyScalar(Z.dot(Y))).normalize();
   const U = new T.Vector3().crossVectors(Y, Z).normalize();
   const q = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(U, Y, Z));
+  // keep the product's real shape: never tilt the watch face more than ~28° away from the camera
+  const cosMax = 0.88, view = new T.Vector3(0, 0, 1);
+  if (Z.z > -0.2 && Z.z < cosMax) {
+    const axis = new T.Vector3().crossVectors(Z, view).normalize();
+    const extra = Math.acos(Math.max(-1, Math.min(1, Z.z))) - Math.acos(cosMax);
+    q.premultiply(new T.Quaternion().setFromAxisAngle(axis, extra));
+  }
   let pix = 0, met = 0;
   for (const [i, j] of [[0, 5], [0, 17], [5, 17], [0, 9]]) {
     const a = P(i), b = P(j), A = t(i), B = t(j);
