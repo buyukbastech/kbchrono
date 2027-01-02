@@ -115,7 +115,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { data, error } = await getSupabaseBrowser().auth.signUp({
         email,
         password,
-        options: { data: { full_name: name, phone, source: "website" } },
+        options: {
+          data: { full_name: name, phone, source: "website" },
+          // send the confirmation link back to the live site (not the Supabase default Site URL)
+          emailRedirectTo:
+            typeof window !== "undefined"
+              ? `${window.location.origin}/${window.location.pathname.split("/")[1] || "en"}`
+              : "https://www.kbchrono.com/en",
+        },
       });
       if (error) return { ok: false, message: error.message };
       if (!data.session) return { ok: true, needsConfirm: true };
